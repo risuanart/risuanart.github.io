@@ -25,7 +25,8 @@
     </form>
     <h2 id="material-offer-title">${earlyBird ? "春聯材料包早鳥至 12/15" : "材料包購物優惠"}</h2>
     <p>商品折抵後，超商滿 <strong>NT$1,300</strong>、宅配滿 <strong>NT$3,000</strong> 免運。</p>
-    <a class="material-offer__link" href="/account/">登入／加入會員</a>
+    <p>新加入會員登入即贈 <strong>50 點</strong>，可在之後的訂單折抵現金。</p>
+    <a class="material-offer__link" href="/account/">登入／加入會員，領 50 點新會員禮</a>
   `;
   document.body.append(dialog);
   dialog.showModal();
