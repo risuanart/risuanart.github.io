@@ -103,13 +103,30 @@
     cartCollapseTotal.textContent = total;
     headerOrderTotal.textContent = total;
   }
-  function renderDiscountRows(order, earlyBirdRow, couponRow) {
+  // 早鳥折扣跟 Meta 商品目錄（feeds/instagram-shop.csv）裡宣告的
+  // sale_price 是同一個數字，所以「小計」要直接顯示早鳥折扣後的金額、
+  // 原價用刪除線附註，不能把早鳥折扣額另外拆成一行寫在小計下面——不然
+  // Meta 結帳功能測試拿目錄促銷價去對小計欄位會對不起來，判定成
+  // 「小計不正確」（2026-12-02）。優惠碼折抵是站內專屬的活動，不在
+  // Meta 目錄資料裡，所以還是維持原本拆開列一行的寫法。
+  function earlyBirdSplit(order) {
     const totalDiscount = order.discountAmount || 0;
     const coupon = Math.max(0, Math.min(order.thresholdDiscount || 0, totalDiscount));
-    const earlyBird = totalDiscount - coupon;
-    earlyBirdRow.hidden = earlyBird === 0;
-    earlyBirdRow.querySelector("dt").textContent = coupon ? "早鳥預購優惠" : order.discountLabel;
-    earlyBirdRow.querySelector("dd").textContent = earlyBird ? `-${formatMoney(earlyBird)}` : "";
+    return { earlyBird: totalDiscount - coupon, coupon };
+  }
+
+  function renderSubtotalRow(order, el) {
+    const original = order.originalItemsTotal ?? order.itemsTotal;
+    const { earlyBird } = earlyBirdSplit(order);
+    const netBeforeCoupon = original - earlyBird;
+    el.innerHTML = earlyBird
+      ? `<s class="price-discount__original">${formatMoney(original)}</s> <span class="price-discount__final">${formatMoney(netBeforeCoupon)}</span>`
+      : formatMoney(original);
+  }
+
+  function renderDiscountRows(order, earlyBirdRow, couponRow) {
+    const { coupon } = earlyBirdSplit(order);
+    earlyBirdRow.hidden = true;
     couponRow.hidden = coupon === 0;
     couponRow.querySelector("dd").textContent = coupon ? `-${formatMoney(coupon)}` : "";
   }
@@ -118,7 +135,7 @@
     const fee = shippingFee(order, method);
     const redeemed = appliedPoints(order, method);
     renderFreeShipping(document.getElementById("confirm-free-shipping"), order.itemsTotal - redeemed, method);
-    document.getElementById("confirm-total-subtotal").textContent = formatMoney(order.originalItemsTotal ?? order.itemsTotal);
+    renderSubtotalRow(order, document.getElementById("confirm-total-subtotal"));
     renderDiscountRows(
       order,
       document.getElementById("confirm-total-discount-row"),
@@ -235,7 +252,7 @@
 
 
 
-    orderSheetSubtotal.textContent = formatMoney(order.originalItemsTotal ?? order.itemsTotal);
+    renderSubtotalRow(order, orderSheetSubtotal);
     renderDiscountRows(order, orderSheetDiscountRow, orderSheetCouponRow);
     orderSheetShipping.textContent = fee === null ? "選擇送貨方式後計算" : formatMoney(fee);
     const redeemed = appliedPoints(order, method);
