@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261203-fix">
+  <link rel="stylesheet" href="../css/booking.css?v=20261203-fix2">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -147,27 +147,12 @@
         <p class="chapter__meta"><span class="chapter__meta-duration">1.5 小時</span><span class="chapter__meta-price">NT$980</span></p>
         <p class="chapter__prose">經典紅、迎春粉、珍珠光、極光紅，4 款春聯配色的顏料現場都可以用，扣掉重複的顏色，總共有 13 色能自由混搭。<br>做出來的紋路每次都不一樣，<br>完成後可以從幻彩福、金色福、黑色春、黑色福（方）、黑色福（直）這 5 款字貼裡，自己挑一張最搭的帶回家加工。</p>
       </div>
-      <div class="chapter__banner-photo fluid-mobile-only"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-styled.jpg" alt="流動畫春聯限定款完成作品，粉色流動紋路配上春字貼"></div>
-      <div class="ent-gallery fluid-mobile-only" data-autoplay="4000">
-        <div class="ent-gallery__viewport">
-          <div class="ent-gallery__slide is-active"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-01.webp" alt="流動畫春聯限定款製作過程"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-03.webp" alt="流動畫春聯限定款倒色過程"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-detail.jpg" alt="流動畫春聯限定款紋路特寫"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/fluid-art/fluid-art-red-fu-finished-held.jpg" alt="流動畫春聯限定款紅色福字款完成作品，手持展示"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/fluid-art/fluid-art-red-fu-gold-detail.jpg" alt="流動畫春聯限定款紅色福字款金色紋路特寫"></div>
-        </div>
-        <div class="ent-gallery__dots" role="tablist" aria-label="流動畫春聯限定班作品輪播切換">
-          <button type="button" class="is-active" data-index="0" role="tab" aria-selected="true" aria-label="第 1 張"></button>
-          <button type="button" data-index="1" role="tab" aria-selected="false" aria-label="第 2 張"></button>
-          <button type="button" data-index="2" role="tab" aria-selected="false" aria-label="第 3 張"></button>
-          <button type="button" data-index="3" role="tab" aria-selected="false" aria-label="第 4 張"></button>
-          <button type="button" data-index="4" role="tab" aria-selected="false" aria-label="第 5 張"></button>
-        </div>
-      </div>
-      <!-- 桌機4色並排展示（2026-12-03新增）：手機維持上面的單張banner+
-           輪播（4支直式demo影片同時並排會太重），桌機寬度夠才換成4款
-           全展示影片橫向並排，見.fluid-desktop-video-row CSS。 -->
-      <div class="fluid-desktop-video-row">
+      <!-- 4色示範影片並排（2026-12-03新增，2026-12-03改成手機也顯示）：
+           手機2x2排列、桌機改成4欄橫向排列，見.fluid-video-row CSS。
+           影片preload="none"+video-inview.js的IntersectionObserver，
+           只有捲到這個區塊才會真的開始載入/播放，不會一進頁面就預先
+           抓4支直式影片。 -->
+      <div class="fluid-video-row">
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-red/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-red-demo-poster.jpg" aria-label="經典紅流動畫製作過程示範影片"></video>
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-pink/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-pink-demo-poster.jpg" aria-label="迎春粉流動畫製作過程示範影片"></video>
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-pearl/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-pearl-demo-poster.jpg" aria-label="珍珠光流動畫製作過程示範影片"></video>

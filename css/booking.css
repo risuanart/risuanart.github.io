@@ -932,20 +932,20 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-sm);
 }
 
-/* 春聯推廣頁「小孩限定」課程標題旁的小徽章（2026-12-03新增），跟時段
-   標籤同一套品牌色語彙，不另外發明新色票。 */
-/* 流動畫春聯限定班：桌機4色並排展示影片（2026-12-03新增）。手機
-   維持原本的banner圖+.ent-gallery輪播（4支直式demo影片一次全放
-   手機頻寬負擔太重），到桌機寬度（跟全站.content-container 840px
-   斷點一致）才切換成4款全展示demo影片橫向並排。預設display:none，
-   影片用video-inview.js的IntersectionObserver機制lazy載入/播放——
-   display:none的元素永遠不會被判定為「進入可視範圍」，所以手機版
-   不會白白預載這些影片，不用額外寫JS判斷螢幕寬度。 */
-.fluid-desktop-video-row {
-  display: none;
+/* 流動畫春聯限定班：4色並排展示影片（2026-12-03新增，2026-12-03
+   改成手機也同時顯示4支，不再只有桌機才有）。手機2x2排列、桌機
+   （跟全站.content-container 840px斷點一致）改成4欄橫向排列。
+   影片用video-inview.js的IntersectionObserver機制lazy載入/播放，
+   捲到這個區塊才會真的開始抓檔案，不會一進頁面就預先載入4支直式
+   影片增加流量負擔。 */
+.fluid-video-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 
-.fluid-desktop-video-row video {
+.fluid-video-row video {
   width: 100%;
   aspect-ratio: 9 / 16;
   object-fit: cover;
@@ -954,15 +954,9 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 
 @media (min-width: 841px) {
-  .fluid-mobile-only {
-    display: none;
-  }
-
-  .fluid-desktop-video-row {
-    display: grid;
+  .fluid-video-row {
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-4);
-    margin-top: var(--space-6);
   }
 }
 
