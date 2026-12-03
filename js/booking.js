@@ -163,7 +163,7 @@ function normalizeInstagram(value) {
       btn.setAttribute("aria-pressed", c.label === currentValue ? "true" : "false");
       btn.innerHTML = `<span>${c.label}</span><span class="price-text">${formatMoney(c.price)}</span>`;
       btn.addEventListener("click", () => {
-        if(attendeeSelections[activeAttendeeIndex]!==c.label){attendeeExtras[activeAttendeeIndex]=0;}
+        if(attendeeSelections[activeAttendeeIndex]!==c.label){attendeeExtras[activeAttendeeIndex]=0;attendeeAddonStyles[activeAttendeeIndex]="";}
         attendeeSelections[activeAttendeeIndex] = c.label;
         closeCoursePickerSheet();
         renderAttendeeCourses();
@@ -202,6 +202,11 @@ function normalizeInstagram(value) {
   let attendeeSelections = [];
   let attendeeExtras = [];
   let activePetAddonIndex = null;
+  // 加購第二幅要先指定款式才能享有優惠（2026-12-03新增，見
+  // renderAttendeeCourseRow()）——現場不一定每個款式都有現貨，先在
+  // 預約時收集這個人想加購的款式/顏色，送出時併進note欄位讓工作室
+  // 事先備貨，不是另外開一個新的後端欄位。
+  let attendeeAddonStyles = [];
 
 
   let presetCourse = null;
@@ -224,6 +229,26 @@ function normalizeInstagram(value) {
       </button>
     `;
     row.querySelector(".attendee-course-picker").addEventListener("click", () => openCoursePickerSheet(i));
+    if (existing.includes("加購第二幅")) {
+      const label = document.createElement("label");
+      label.className = "confirm-field booking-pet-addon";
+      label.append(document.createTextNode(`第${i + 1}位加購第二幅，想做的款式／顏色（現場視現貨供應，請務必先填寫）`));
+      const control = document.createElement("span");
+      control.className = "confirm-field__control";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 50;
+      // 不用 HTML required——原生表單驗證會在送出時直接擋住、跳出瀏覽器
+      // 自己的提示泡泡，不會走到下面 handleSubmit() 裡比較清楚的錯誤
+      // 訊息（「請幫第N位填寫加購想做的款式」），改成完全交給JS自己驗證。
+      input.placeholder = "例如：福字／粉色系";
+      input.value = attendeeAddonStyles[i] || "";
+      input.setAttribute("aria-label", `第${i + 1}位加購款式`);
+      input.addEventListener("input", () => { attendeeAddonStyles[i] = input.value; });
+      control.append(input);
+      label.append(control);
+      row.append(label);
+    }
     if(existing==='寵物油畫－大寵'||existing==='寵物油畫－小寵') {
       const label=document.createElement('label');label.className='confirm-field booking-pet-addon';
       const price=existing==='寵物油畫－大寵'?700:500;
@@ -602,10 +627,28 @@ function normalizeInstagram(value) {
       showError("請幫每一位參加者選擇課程");
       return;
     }
+    // 加購第二幅一定要先填想做的款式才能送出（見renderAttendeeCourseRow()
+    // 說明：現場不一定每個款式都有現貨，預約時沒先講清楚就無法保證
+    // 現場能加購）。
+    const missingAddonStyleIndex = attendeeSelections.findIndex((c, i) => String(c).includes("加購第二幅") && !String(attendeeAddonStyles[i] || "").trim());
+    if (missingAddonStyleIndex !== -1) {
+      showError(`請幫第${missingAddonStyleIndex + 1}位填寫加購想做的款式／顏色`);
+      return;
+    }
     if (!agreeNoticeCheckbox.checked) {
       showError("請先閱讀並勾選同意課前預約須知");
       return;
     }
+
+    // 加購款式目前沒有獨立的後端欄位，併進note欄位讓工作室備貨時看得到
+    // （見attendeeAddonStyles的宣告說明），不影響既有note本身的自由
+    // 備註用途，只是在前面補一段。
+    const addonStyleNotes = attendeeSelections
+      .map((c, i) => (String(c).includes("加購第二幅") ? `第${i + 1}位加購款式：${attendeeAddonStyles[i].trim()}` : null))
+      .filter(Boolean)
+      .join("；");
+    const rawNote = document.getElementById("booking-note").value.trim();
+    const combinedNote = [addonStyleNotes, rawNote].filter(Boolean).join("　｜　");
 
     const payload = {
       companionEmails:Array.from(document.querySelectorAll('[name="companionEmail"]')).map(e=>e.value.trim()).filter(Boolean),
@@ -621,7 +664,7 @@ function normalizeInstagram(value) {
       email: document.getElementById("booking-email").value.trim(),
       ig: document.getElementById("booking-ig").value.trim(),
       platform: currentPlatform,
-      note: document.getElementById("booking-note").value.trim(),
+      note: combinedNote,
     };
 
     submitBtn.disabled = true;
