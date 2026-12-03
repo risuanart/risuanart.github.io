@@ -914,6 +914,29 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 /* 春聯推廣頁「小孩限定」課程標題旁的小徽章（2026-12-03新增），跟時段
    標籤同一套品牌色語彙，不另外發明新色票。 */
+/* 課程卡的時數／價格行（2026-12-03新增），從原本併在.chapter__prose
+   長句子開頭的「1.5 小時・NT$980。」拆出來獨立一行，價格才夠清楚、
+   不會被後面一整段文字淹沒。 */
+.chapter__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.chapter__meta-duration {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.chapter__meta-price {
+  font-family: var(--price-font-family);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-brand);
+  font-variant-numeric: tabular-nums;
+}
+
 /* 春聯頁開場簡介置中（2026-12-03新增），只加modifier class，不動
    全站共用的.chapter__intro本身（其他頁面都是靠左讀的長段落，這段
    是短短兩句介紹文，置中讀起來比較像標語）。 */
