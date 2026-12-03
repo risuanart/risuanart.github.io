@@ -1212,11 +1212,18 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 .course-feature__desc {
   margin: 0;
+  padding-left: 1.1em;
   font-size: var(--font-size-xs);
   line-height: 1.75;
   color: var(--color-text-secondary);
   grid-column: 2;
   grid-row: 2;
+}
+
+/* 現場限定卡的說明改成條列式（2026-12-03改版），使用者反映一整段
+   長文字很難快速抓到重點，拆成短句bullet。 */
+.course-feature__desc li + li {
+  margin-top: 2px;
 }
 
 /* 「場次一覽」改成真正的表格（2026-12-03新增），比條列bullet更容易
