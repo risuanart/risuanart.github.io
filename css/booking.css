@@ -1174,14 +1174,14 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   }
 }
 
+/* 2026-12-03拿掉圖示（沙畫調色盤／流動畫波浪），這兩個icon被使用者
+   要求移除，.course-feature改回單欄排版，不用再保留icon那欄。 */
 .course-feature {
   background: var(--color-surface-light);
   padding: var(--space-4) 2px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: var(--space-4);
-  row-gap: 4px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
 }
 
@@ -1189,25 +1189,14 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   .course-feature {
     border-bottom: none;
     padding: var(--space-6) var(--space-4);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-2);
   }
-}
-
-.course-feature__icon {
-  color: var(--color-brand);
-  grid-column: 1;
-  grid-row: 1 / 3;
-  margin-top: 1px;
 }
 
 .course-feature__title {
   margin: 0;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  grid-column: 2;
-  grid-row: 1;
 }
 
 .course-feature__desc {
@@ -1216,8 +1205,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-xs);
   line-height: 1.75;
   color: var(--color-text-secondary);
-  grid-column: 2;
-  grid-row: 2;
 }
 
 /* 現場限定卡的說明改成條列式（2026-12-03改版），使用者反映一整段
