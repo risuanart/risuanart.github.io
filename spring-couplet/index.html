@@ -147,8 +147,8 @@
         <p class="chapter__meta"><span class="chapter__meta-duration">1.5 小時</span><span class="chapter__meta-price">NT$980</span></p>
         <p class="chapter__prose">經典紅、迎春粉、珍珠光、極光紅，4 款春聯配色的顏料現場都可以用，扣掉重複的顏色，總共有 13 色能自由混搭。<br>做出來的紋路每次都不一樣，<br>完成後可以自己挑一張字貼帶回家加工。</p>
       </div>
-      <div class="chapter__banner-photo"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-styled.jpg" alt="流動畫春聯限定款完成作品，粉色流動紋路配上春字貼"></div>
-      <div class="ent-gallery" data-autoplay="4000">
+      <div class="chapter__banner-photo fluid-mobile-only"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-styled.jpg" alt="流動畫春聯限定款完成作品，粉色流動紋路配上春字貼"></div>
+      <div class="ent-gallery fluid-mobile-only" data-autoplay="4000">
         <div class="ent-gallery__viewport">
           <div class="ent-gallery__slide is-active"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-01.webp" alt="流動畫春聯限定款製作過程"></div>
           <div class="ent-gallery__slide"><img src="../assets/images/products/fluid-art/fluid-art-pink-chun-03.webp" alt="流動畫春聯限定款倒色過程"></div>
@@ -163,6 +163,15 @@
           <button type="button" data-index="3" role="tab" aria-selected="false" aria-label="第 4 張"></button>
           <button type="button" data-index="4" role="tab" aria-selected="false" aria-label="第 5 張"></button>
         </div>
+      </div>
+      <!-- 桌機4色並排展示（2026-12-03新增）：手機維持上面的單張banner+
+           輪播（4支直式demo影片同時並排會太重），桌機寬度夠才換成4款
+           全展示影片橫向並排，見.fluid-desktop-video-row CSS。 -->
+      <div class="fluid-desktop-video-row">
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-red/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-red-demo-poster.jpg" aria-label="經典紅流動畫製作過程示範影片"></video>
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-pink/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-pink-demo-poster.jpg" aria-label="迎春粉流動畫製作過程示範影片"></video>
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-pearl/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-pearl-demo-poster.jpg" aria-label="珍珠光流動畫製作過程示範影片"></video>
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-frost/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-frost-demo-poster.jpg" aria-label="極光紅流動畫製作過程示範影片"></video>
       </div>
     </section>
 
@@ -600,6 +609,7 @@
   <script src="../js/account-widget.js?v=20261121-fix"></script>
   <script src="../js/scroll-reveal.js?v=20261121-fix"></script>
   <script src="../js/enterprise-gallery.js?v=20261121-fix"></script>
+  <script src="../js/video-inview.js?v=20261121-fix"></script>
   <script src="../js/site-menu.js?v=20261121-fix"></script>
   <script>
     // 春聯檔期推廣頁專屬設定：只顯示label含「春聯」的時段、課程選單

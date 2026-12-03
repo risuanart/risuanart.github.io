@@ -914,6 +914,38 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 /* 春聯推廣頁「小孩限定」課程標題旁的小徽章（2026-12-03新增），跟時段
    標籤同一套品牌色語彙，不另外發明新色票。 */
+/* 流動畫春聯限定班：桌機4色並排展示影片（2026-12-03新增）。手機
+   維持原本的banner圖+.ent-gallery輪播（4支直式demo影片一次全放
+   手機頻寬負擔太重），到桌機寬度（跟全站.content-container 840px
+   斷點一致）才切換成4款全展示demo影片橫向並排。預設display:none，
+   影片用video-inview.js的IntersectionObserver機制lazy載入/播放——
+   display:none的元素永遠不會被判定為「進入可視範圍」，所以手機版
+   不會白白預載這些影片，不用額外寫JS判斷螢幕寬度。 */
+.fluid-desktop-video-row {
+  display: none;
+}
+
+.fluid-desktop-video-row video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius-sharp);
+  background: var(--color-surface-neutral);
+}
+
+@media (min-width: 841px) {
+  .fluid-mobile-only {
+    display: none;
+  }
+
+  .fluid-desktop-video-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+}
+
 /* 課程卡的時數／價格行（2026-12-03新增），從原本併在.chapter__prose
    長句子開頭的「1.5 小時・NT$980。」拆出來獨立一行，價格才夠清楚、
    不會被後面一整段文字淹沒。 */
