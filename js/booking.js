@@ -34,6 +34,17 @@ function normalizeInstagram(value) {
 (function () {
   const API_BASE = "https://risuan-checkout.vercel.app";
 
+  // 頁面層級的可選設定（2026-12-03新增，給春聯檔期推廣頁用）：通用
+  // booking/ 頁面完全不設定 window.BOOKING_PAGE_CONFIG，下面三個變數
+  // 都會是 null/undefined，這支script的行為跟改動前完全一樣。想做
+  // 「只顯示特定檔期時段、只能選特定課程」的專屬頁面，在載入這支
+  // script之前用一段inline <script>設定window.BOOKING_PAGE_CONFIG即可，
+  // 不用複製整份booking.js另外維護一份。
+  const PAGE_CONFIG = window.BOOKING_PAGE_CONFIG || {};
+  const SLOT_LABEL_FILTER = PAGE_CONFIG.slotLabelFilter || null;
+  const COURSE_CATALOG_OVERRIDE = Array.isArray(PAGE_CONFIG.courseCatalog) ? PAGE_CONFIG.courseCatalog : null;
+  const GROUP_PRICE_TIERS_OVERRIDE = PAGE_CONFIG.groupPriceTiers || null;
+
   const formView = document.getElementById("booking-form-view");
   if (!formView) return;
 
@@ -91,7 +102,7 @@ function normalizeInstagram(value) {
 
 
 
-  const COURSE_CATALOG = [
+  const COURSE_CATALOG = COURSE_CATALOG_OVERRIDE || [
     { label: "自選主題油畫", price: 1600 },
     { label: "石英砂肌理畫", price: 1600 },
     { label: "刮刀油畫", price: 1600 },
@@ -104,6 +115,18 @@ function normalizeInstagram(value) {
     { label: "抽象畫", price: 1800 },
   ];
   const COURSE_PRICE = Object.fromEntries(COURSE_CATALOG.map((c) => [c.label, c.price]));
+  // N人同行團體優惠（2026-12-03新增，見後端lib/course-catalog.js
+  // tieredCoursePrice()同款邏輯）：只有春聯頁的PAGE_CONFIG會帶
+  // groupPriceTiers，通用頁GROUP_PRICE_TIERS_OVERRIDE是null，
+  // tieredPrice()會直接退化成原本的COURSE_PRICE[label]單一價格。
+  function tieredPrice(label, qty) {
+    const tiers = GROUP_PRICE_TIERS_OVERRIDE && GROUP_PRICE_TIERS_OVERRIDE[label];
+    if (!tiers) return COURSE_PRICE[label] || 0;
+    const qtyNum = Number(qty) || 1;
+    if (qtyNum >= 4) return tiers[4];
+    if (qtyNum >= 2) return tiers[2];
+    return tiers[1];
+  }
 
 
   const DEPOSIT_AMOUNT = 500;
@@ -265,7 +288,7 @@ function normalizeInstagram(value) {
 
     petConsent.setCustomValidity(needs&&!petConsent.checked?'追加至第3隻前，請閱讀注意事項並勾選確認。':'');
     const totals=petExtraTotals();
-    const sum=totals.big*700+totals.small*500+attendeeSelections.reduce((total,course)=>total+(COURSE_PRICE[course]||0),0);
+    const sum=totals.big*700+totals.small*500+attendeeSelections.reduce((total,course)=>total+tieredPrice(course,attendeeSelections.length),0);
     const deposit = Math.min(DEPOSIT_AMOUNT * attendeeSelections.length, sum);
     totalPriceEl.textContent = formatMoney(sum);
     totalDepositEl.textContent = formatMoney(deposit);
@@ -509,6 +532,7 @@ function normalizeInstagram(value) {
       if (!res.ok) throw new Error(data.error || "載入可預約時段失敗");
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
+        if (SLOT_LABEL_FILTER && !String(s.label || "").includes(SLOT_LABEL_FILTER)) return;
         if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
         slotsByDate.get(s.date).push(s);
       });
