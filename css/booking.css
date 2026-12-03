@@ -258,6 +258,58 @@
   background: var(--color-interactive);
 }
 
+/* 限定主題班日期標示（2026-12-03新增）：通用預約頁的月曆上，有限定班
+   的日期要跟一般開放日期看起來不一樣，用跟時段標籤同一個強調色
+   （--color-copy-feedback），不要另外發明新色票。優先權高於
+   --available（同一天如果同時有限定班跟一般課程，一樣算主題日）。*/
+.booking-calendar__day--themed {
+  background: color-mix(in srgb, var(--color-copy-feedback) 16%, transparent);
+  font-weight: 700;
+}
+
+.booking-calendar__day--themed .booking-calendar__day-dot {
+  background: var(--color-copy-feedback);
+}
+
+.booking-calendar__day--themed[aria-pressed="true"] {
+  background: var(--color-copy-feedback);
+  color: var(--color-surface-light);
+}
+
+.booking-calendar__day--themed[aria-pressed="true"] .booking-calendar__day-dot {
+  background: var(--color-surface-light);
+}
+
+/* 限定主題班導購banner（2026-12-03新增）：預設hidden，js/booking.js
+   的updateThemeCourseBanner()偵測到真的有限定時段才會show出來。 */
+.theme-course-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-copy-feedback) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-copy-feedback) 30%, transparent);
+  color: var(--color-copy-feedback);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.theme-course-banner:hover {
+  background: color-mix(in srgb, var(--color-copy-feedback) 18%, transparent);
+}
+
+.theme-course-banner__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-copy-feedback);
+  flex-shrink: 0;
+}
+
 
 
 
@@ -409,6 +461,29 @@
 .booking-timeslot-inline[aria-pressed="true"] .booking-timeslot-inline__tag {
   background: color-mix(in srgb, var(--color-surface-light) 20%, transparent);
   color: var(--color-surface-light);
+}
+
+/* 限定主題班時段按鈕（2026-12-03新增）：使用者要求「按鈕一半不同
+   顏色」——上半（時間＋標籤）用強調色淺底，下半（剩餘人數）維持
+   原本白底，視覺上明顯跟一般時段分開，不用等使用者讀到小標籤文字
+   才發現這是限定班。選取狀態（aria-pressed）的規則要放在base版本
+   的pressed規則「之後」，兩者specificity一樣，靠程式碼順序決定
+   最後蓋過去的是哪一條。 */
+.booking-timeslot-inline--themed {
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--color-copy-feedback) 18%, var(--color-surface-light)) 0%,
+    color-mix(in srgb, var(--color-copy-feedback) 18%, var(--color-surface-light)) 55%,
+    var(--color-surface-light) 55%,
+    var(--color-surface-light) 100%);
+  border-color: color-mix(in srgb, var(--color-copy-feedback) 45%, transparent);
+}
+
+.booking-timeslot-inline--themed[aria-pressed="true"] {
+  background: linear-gradient(to bottom,
+    var(--color-copy-feedback) 0%,
+    var(--color-copy-feedback) 55%,
+    var(--color-text-primary) 55%,
+    var(--color-text-primary) 100%);
 }
 
 

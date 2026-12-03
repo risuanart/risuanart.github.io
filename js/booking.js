@@ -393,6 +393,13 @@ function normalizeInstagram(value) {
 
       const hasAvailability = daySlots.some((s) => s.remaining >= qty);
       const isPast = ds < todayStr;
+      // 這天有沒有限定主題班（2026-12-03新增）：只要當天任一時段有label，
+      // 就在月曆上標出來，讓在通用預約頁（沒套用SLOT_LABEL_FILTER、
+      // 所有課程時段混在一起顯示）瀏覽的學生，一眼看出「這天不只是
+      // 一般畫畫課」，進而被導去對應的限定班推廣頁——通用頁本身不知道
+      // 要連去哪個推廣頁，所以只做視覺提示＋下面的banner連結，不是把
+      // 一般時段藏起來。
+      const hasThemed = daySlots.some((s) => s.label);
 
 
 
@@ -402,7 +409,7 @@ function normalizeInstagram(value) {
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "booking-calendar__day" + (isFull ? " booking-calendar__day--full" : hasAvailability && !isPast ? " booking-calendar__day--available" : "");
+      btn.className = "booking-calendar__day" + (isFull ? " booking-calendar__day--full" : hasAvailability && !isPast ? " booking-calendar__day--available" : "") + (hasThemed && !isPast ? " booking-calendar__day--themed" : "");
       btn.disabled = isPast || !hasAvailability;
       btn.setAttribute("aria-pressed", ds === selectedDate ? "true" : "false");
       btn.innerHTML = isFull
@@ -451,7 +458,7 @@ function normalizeInstagram(value) {
         const enough = s.remaining >= qty;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "booking-timeslot-inline";
+        btn.className = "booking-timeslot-inline" + (s.label ? " booking-timeslot-inline--themed" : "");
         btn.disabled = !enough;
         btn.setAttribute("aria-pressed", ds === selectedDate && s.time === selectedTime ? "true" : "false");
 
@@ -538,9 +545,28 @@ function normalizeInstagram(value) {
       });
       renderCalendar();
       autoSelectFirstAvailableDate();
+      updateThemeCourseBanner();
     } catch (err) {
       showError(`載入可預約時段失敗：${err.message}`);
     }
+  }
+
+  // 限定主題班導購banner（2026-12-03新增）：通用預約頁的月曆跟時段
+  // 按鈕已經用booking-calendar__day--themed／booking-timeslot-inline--themed
+  // 標出哪天有限定班，但使用者可能還沒捲到那裡就先離開，這裡額外加一條
+  // 顯眼的導購banner直接連去推廣頁。只在「這個頁面本身沒有套用
+  // SLOT_LABEL_FILTER」（代表這是通用頁，不是某個限定班自己的推廣頁，
+  // 推廣頁本身已經全部是限定班，不需要再導購一次）且真的抓到有限定
+  // 時段時才顯示；找不到對應的banner元素就安靜跳過，不報錯——這樣
+  // 舊頁面在補上這段HTML之前也不會壞。
+  function updateThemeCourseBanner() {
+    const banner = document.getElementById("theme-course-banner");
+    if (!banner || SLOT_LABEL_FILTER) return;
+    let hasThemed = false;
+    for (const slots of slotsByDate.values()) {
+      if (slots.some((s) => s.label)) { hasThemed = true; break; }
+    }
+    banner.hidden = !hasThemed;
   }
 
 
