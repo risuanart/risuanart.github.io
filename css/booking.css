@@ -966,9 +966,27 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   }
 }
 
-/* 課程卡的時數／價格行（2026-12-03新增），從原本併在.chapter__prose
-   長句子開頭的「1.5 小時・NT$980。」拆出來獨立一行，價格才夠清楚、
-   不會被後面一整段文字淹沒。 */
+/* 首圖「限時檔期」字眼加強顯眼度（2026-12-03新增，只加modifier
+   class，不動全站共用的.ent-hero__eyebrow本身——其他企業活動頁的
+   eyebrow都是安靜的小標籤，不該被這裡改掉）。原本只是跟內文一樣
+   的小灰字，改成實心底色的徽章，跟早鳥價同一套橘紅色，強調「限時」
+   的急迫感。 */
+.ent-hero__eyebrow--badge {
+  display: inline-block;
+  padding: 3px 14px;
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-surface-light);
+  background: var(--color-effort);
+}
+
+/* 課程卡的時數／價格行（2026-12-03新增，2026-12-03再統一4張卡的
+   排版），從原本併在.chapter__prose長句子開頭的「1.5 小時・NT$980。」
+   拆出來獨立一行，價格才夠清楚、不會被後面一整段文字淹沒。價格用
+   --color-effort（早鳥優惠慣用的橘紅色），跟團體優惠卡的品牌綠區分
+   開——這裡標的是原價，不是「划算」的級距優惠，用色不同才不會混淆。 */
 .chapter__meta {
   display: flex;
   align-items: baseline;
@@ -985,7 +1003,7 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-family: var(--price-font-family);
   font-size: var(--font-size-lg);
   font-weight: 700;
-  color: var(--color-brand);
+  color: var(--color-effort);
   font-variant-numeric: tabular-nums;
 }
 
