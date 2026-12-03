@@ -343,6 +343,10 @@ function normalizeInstagram(value) {
   let todayStr = "";
   let selectedDate = null;
   let selectedTime = null;
+  // 選到的時段本身的label（2026-12-03新增，給下面formatSlotEndTime()
+  // 算真實時長用）——不同限定班時長不一樣（1.5小時／3.5小時），不能
+  // 再套用SLOT_DURATION_HOURS這個寫死的3小時常數。
+  let selectedSlotLabel = "";
 
 
 
@@ -358,18 +362,31 @@ function normalizeInstagram(value) {
 
 
 
-  const SLOT_DURATION_HOURS = 3;
+  // 常態課程沒有時段標籤可以讀時長，維持原本的3小時假設；春聯這類
+  // 限定班（2026-12-03新增）各自時長不同（1.5／3.5小時），要從時段
+  // 標籤文字裡的「（N小時）」解析出真正的時長，不能整批套用同一個
+  // 寫死的常數，否則課程頁顯示的下課時間會跟標籤寫的時長對不起來。
+  const DEFAULT_SLOT_DURATION_HOURS = 3;
 
-  function formatSlotEndTime(time) {
+  function slotDurationHours(label) {
+    const match = String(label || "").match(/([\d.]+)\s*小時/);
+    const parsed = match ? Number(match[1]) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SLOT_DURATION_HOURS;
+  }
+
+  function formatSlotEndTime(time, durationHours) {
     const [hour, minute] = (time || "").split(":").map(Number);
     if (Number.isNaN(hour) || Number.isNaN(minute)) return "";
-    const endHour = (hour + SLOT_DURATION_HOURS) % 24;
-    return `${String(endHour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    const totalMinutes = hour * 60 + minute + Math.round(durationHours * 60);
+    const endHour = Math.floor(totalMinutes / 60) % 24;
+    const endMinute = totalMinutes % 60;
+    return `${String(endHour).padStart(2, "0")}:${String(endMinute).padStart(2, "0")}`;
   }
 
   function updateSelectedSlotSummary() {
     if (selectedDate && selectedTime) {
-      selectedSlotTextEl.textContent = `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime)}`;
+      const duration = slotDurationHours(selectedSlotLabel);
+      selectedSlotTextEl.textContent = `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime, duration)}`;
       selectedSlotEl.hidden = false;
     } else {
       selectedSlotEl.hidden = true;
@@ -448,6 +465,7 @@ function normalizeInstagram(value) {
   function selectDate(ds) {
     selectedDate = ds;
     selectedTime = null;
+    selectedSlotLabel = "";
     slotIdInput.value = "";
     renderCalendar();
     renderTimeslotsForDate(ds);
@@ -509,6 +527,7 @@ function normalizeInstagram(value) {
         btn.addEventListener("click", () => {
           selectedDate = ds;
           selectedTime = s.time;
+          selectedSlotLabel = s.label || "";
           slotIdInput.value = `${ds}|${s.time}`;
           renderCalendar();
           renderTimeslotsForDate(ds);
@@ -531,11 +550,13 @@ function normalizeInstagram(value) {
       if (!dateStillOk) {
         selectedDate = null;
         selectedTime = null;
+        selectedSlotLabel = "";
         slotIdInput.value = "";
       } else {
         const current = daySlots.find((s) => s.time === selectedTime);
         if (!current || current.remaining < qty) {
           selectedTime = null;
+          selectedSlotLabel = "";
           slotIdInput.value = "";
         }
       }

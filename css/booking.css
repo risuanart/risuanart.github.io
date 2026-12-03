@@ -486,12 +486,11 @@
   border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
 }
 
+/* 選取狀態改成純色品牌綠，不要再切一半黑色——使用者反映綠配黑的
+   漸層很醜，而且選取狀態本來就只是要清楚標示「這個是目前選的」，
+   不需要保留「上下分色」這個用來吸引注意力的設計，純色反而更乾淨。 */
 .booking-timeslot-inline--themed[aria-pressed="true"] {
-  background: linear-gradient(to bottom,
-    var(--color-brand) 0%,
-    var(--color-brand) 55%,
-    var(--color-text-primary) 55%,
-    var(--color-text-primary) 100%);
+  background: var(--color-brand);
 }
 
 
@@ -760,6 +759,67 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 #booking-notice-link { color:inherit; text-decoration:underline; text-underline-offset:0.2em; }
 
 .pet-consent-error { color:var(--color-warning); font-size:var(--font-size-xs); line-height:1.7; margin:var(--space-2) 0 0; }
+
+/* 小型款式縮圖格（2026-12-03新增，從products/index.html的
+   .shop-product-grid／.shop-product-card系列樣式抄過來，給春聯推廣頁
+   沙畫區塊展示「有哪些圖樣可以參考」用——使用者反映沙畫區塊原本放一張
+   滿版大圖太誇張，改成跟材料包頁同一種小縮圖格排列比較合適。這裡故意
+   不用<a>連結（不是連去材料包購買頁，純粹展示用），所以不需要複製
+   products/index.html那邊carousel相關的[data-hero-carousel]規則。 */
+.shop-product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px 28px;
+  margin-top: var(--space-4);
+}
+
+.shop-product-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+.shop-product-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  filter: drop-shadow(0 10px 14px rgba(20, 20, 10, 0.16));
+}
+
+.shop-product-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shop-product-card__name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.shop-product-card__name-cn {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.shop-product-card__name-en {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
 
 /* 春聯推廣頁「小孩限定」課程標題旁的小徽章（2026-12-03新增），跟時段
    標籤同一套品牌色語彙，不另外發明新色票。 */
