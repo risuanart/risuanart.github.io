@@ -880,6 +880,26 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   outline-offset: 3px;
 }
 
+/* 沙畫圖樣縮圖3色自動輪播（2026-12-03新增，抄自products/index.html
+   inline <style> 的[data-hero-carousel]規則——那份CSS只存在那一頁的
+   inline style裡，這頁要自己補一份才能用js/hero-colorway-carousel.js
+   驅動同一套輪播效果，不是重新發明一套新元件）。 */
+.shop-product-card__media[data-hero-carousel] img[data-carousel-frame] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(var(--colorway-scale, 1.44));
+  transition: opacity 1.1s ease, transform var(--duration-normal, 0.3s) ease;
+}
+
+.shop-product-card__media[data-hero-carousel] img[data-carousel-frame].is-active {
+  opacity: 1;
+}
+
+.shop-product-card:hover .shop-product-card__media[data-hero-carousel] img[data-carousel-frame] {
+  transform: scale(var(--colorway-scale, 1.44)) scale(1.04);
+}
+
 /* 已選款式／更換款式的小連結（2026-12-03新增），跟課程選擇按鈕放在
    同一排attendee-course-row裡，用底線文字區分它不是主要按鈕。 */
 .attendee-course-row__design-link {
