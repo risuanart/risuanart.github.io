@@ -467,7 +467,20 @@ function normalizeInstagram(value) {
         const remainingLabel = s.remaining === 0 ? "額滿" : enough ? `剩 ${s.remaining} 位` : `不足${qty}人`;
         const tagHtml = s.label ? `<span class="booking-timeslot-inline__tag"></span>` : "";
         btn.innerHTML = `<span class="booking-timeslot-inline__time">${s.time}</span>${tagHtml}<span class="booking-timeslot-inline__remaining">${remainingLabel}</span>`;
-        if (s.label) btn.querySelector(".booking-timeslot-inline__tag").textContent = s.label;
+        if (s.label) {
+          const tagEl = btn.querySelector(".booking-timeslot-inline__tag");
+          // 小孩限定班加一個小朋友線條圖示（2026-12-03新增，使用者要求
+          // 用線條圖示而不是文字/emoji，跟全站既有的icon風格一致）；
+          // label文字本身還是用appendChild文字節點塞進去，不是innerHTML，
+          // 避免後台填的標籤文字被當成HTML解析。
+          if (s.label.includes("小孩")) {
+            const icon = document.createElement("span");
+            icon.className = "booking-timeslot-inline__tag-icon";
+            icon.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M7 20c0-3 2-5 5-5s5 2 5 5"/></svg>';
+            tagEl.appendChild(icon);
+          }
+          tagEl.appendChild(document.createTextNode(s.label));
+        }
         btn.addEventListener("click", () => {
           selectedDate = ds;
           selectedTime = s.time;
