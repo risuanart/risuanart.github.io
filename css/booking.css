@@ -1144,33 +1144,72 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 「現場限定，比材料包更自由」改成兩張並排的賣點卡（2026-12-03新增），
-   跟上面價格卡用同一套邊框卡片語彙，維持整頁一致。 */
-.live-advantage-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-4);
+/* 「現場限定，比材料包更自由」改成跟courses/index.html「日宣的上課
+   方式」同一套格狀卡（2026-12-03改版）：圖示＋標題＋說明、格線分隔。
+   那份CSS原本只定義在css/courses-page.css（這頁沒有引入），所以把
+   .course-feature系列規則複製一份過來，不新發明元件。這裡只有2格
+   （沙畫／流動畫），桌機固定2欄，不套用原本3欄的版本。 */
+.live-advantage-features {
   margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
 }
 
-.live-advantage-card {
-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
-  border-radius: var(--radius-soft);
-  padding: var(--space-6) var(--space-4);
+@media (min-width: 841px) {
+  .live-advantage-features {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+  }
 }
 
-.live-advantage-card__name {
-  margin: 0 0 var(--space-2);
-  font-weight: 600;
-  font-size: var(--font-size-base);
+.course-feature {
+  background: var(--color-surface-light);
+  padding: var(--space-4) 2px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: 4px;
+  align-items: start;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+}
+
+@media (min-width: 841px) {
+  .course-feature {
+    border-bottom: none;
+    padding: var(--space-6) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+.course-feature__icon {
   color: var(--color-brand);
+  grid-column: 1;
+  grid-row: 1 / 3;
+  margin-top: 1px;
 }
 
-.live-advantage-card__body {
+.course-feature__title {
   margin: 0;
   font-size: var(--font-size-sm);
-  line-height: 1.8;
+  font-weight: 700;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.course-feature__desc {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.75;
   color: var(--color-text-secondary);
+  grid-column: 2;
+  grid-row: 2;
 }
 
 /* 「場次一覽」改成真正的表格（2026-12-03新增），比條列bullet更容易
