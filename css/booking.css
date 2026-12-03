@@ -821,6 +821,71 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
+/* 款式選擇彈窗（2026-12-03新增，同一人現場加購第二幅功能）：重用上面
+   的.shop-product-card視覺，但這裡是<button>（可點擊選款式），不是純
+   展示用的卡片，所以要額外清掉按鈕預設的邊框/背景/字型繼承問題。 */
+.booking-design-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.booking-design-picker-list .shop-product-card {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm, 4px);
+}
+
+.booking-design-picker-list .shop-product-card:hover .shop-product-card__media,
+.booking-design-picker-list .shop-product-card:focus-visible .shop-product-card__media {
+  filter: drop-shadow(0 10px 14px rgba(20, 20, 10, 0.16)) brightness(0.96);
+}
+
+.booking-design-picker-list .shop-product-card[aria-pressed="true"] .shop-product-card__media {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* 已選款式／更換款式的小連結（2026-12-03新增），跟課程選擇按鈕放在
+   同一排attendee-course-row裡，用底線文字區分它不是主要按鈕。 */
+.attendee-course-row__design-link {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  padding: 0;
+  margin-top: var(--space-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.attendee-addon-toggle small {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  margin-top: var(--space-1);
+}
+
+/* 「共N份作品」提示行（2026-12-03新增，headcount跟總份數拆開後才會
+   出現），跟其他總價行同一套排版，只是文字置中、顏色稍微淡化。 */
+.booking-total__row--pieces {
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
 /* 春聯推廣頁「小孩限定」課程標題旁的小徽章（2026-12-03新增），跟時段
    標籤同一套品牌色語彙，不另外發明新色票。 */
 .kid-badge {

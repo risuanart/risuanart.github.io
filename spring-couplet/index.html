@@ -446,6 +446,7 @@
           <div class="work__close-text">
             <p class="checkout-error" role="alert" hidden></p>
             <div class="booking-total" id="booking-total">
+              <p class="booking-total__row booking-total__row--pieces" id="booking-total-pieces" hidden></p>
               <p class="booking-total__row"><span>課程總價</span><span class="price-text" id="booking-total-price">$0</span></p>
               <p class="booking-total__row"><span>線上預約金（現在刷卡）</span><span class="price-text" id="booking-total-deposit">$0</span></p>
               <p class="booking-total__row booking-total__row--balance"><span>尾款（上課當天現金或轉帳）</span><span class="price-text" id="booking-total-balance">$0</span></p>
@@ -544,6 +545,19 @@
     </div>
   </div>
 
+  <div class="order-sheet" id="design-picker-sheet" hidden>
+    <div class="order-sheet__backdrop" data-order-sheet-close></div>
+    <div class="order-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="design-picker-title">
+      <div class="order-sheet__head">
+        <h2 class="order-sheet__title" id="design-picker-title">選擇款式圖案</h2>
+        <button type="button" class="order-sheet__close" data-order-sheet-close aria-label="關閉款式選擇">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <ul class="booking-design-picker-list shop-product-grid" id="design-picker-list"></ul>
+    </div>
+  </div>
+
   <form id="pay-form" method="POST" action="" hidden>
     <input type="hidden" name="bookingId" id="pay-form-booking-id">
   </form>
@@ -568,13 +582,33 @@
         { label: "流動畫春聯限定班（1.5小時）", price: 980 },
         { label: "沙畫春聯限定班（1.5小時）", price: 980 },
         { label: "羊Diss春聯限定班（3.5小時）", price: 1580 },
-        { label: "流動畫春聯限定班（加購第二幅）", price: 680 },
-        { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
       ],
       groupPriceTiers: {
         "流動畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
         "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
         "羊Diss春聯限定班（3.5小時）": { 1: 1580, 2: 1450, 4: 1370 },
+      },
+      // 同一人現場加購第二幅（2026-12-03新增）：羊Diss班3.5小時排不下
+      // 第二幅，所以只有流動畫／沙畫兩款有加購選項。款式縮圖沿用材料包
+      // 商品頁已經在用的真實成品圖（js/cart.js PRODUCTS 裡的款式命名）。
+      addonChoices: {
+        "流動畫春聯限定班（1.5小時）": { label: "流動畫春聯限定班（加購第二幅）", price: 680 },
+        "沙畫春聯限定班（1.5小時）": { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
+      },
+      courseDesigns: {
+        "流動畫春聯限定班（1.5小時）": [
+          { name: "經典紅", image: "../assets/images/products/fluid-art/fluid-art-red-fu-finished-held.jpg" },
+          { name: "迎春粉", image: "../assets/images/products/fluid-art/fluid-art-pink-chun-styled.jpg" },
+        ],
+        "沙畫春聯限定班（1.5小時）": [
+          { name: "福星 Starry Fu", image: "../assets/images/products/sand-art-fu/sand-art-fu-combo-1.png" },
+          { name: "春結 Chun Tied", image: "../assets/images/products/sand-art-chun/sand-art-chun-combo-1.png" },
+          { name: "花財 Cai in Bloom", image: "../assets/images/products/sand-art-cai/sand-art-cai-combo-1.png" },
+          { name: "格裡迎春 Checked in Chun", image: "../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-combo-1.png" },
+          { name: "格裡納福 Checked in Na Fu", image: "../assets/images/products/sand-art-na-fu/sand-art-na-fu-combo-1.png" },
+          { name: "燈上迎春 Lit in Chun", image: "../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" },
+          { name: "燈上納福 Lit in Na Fu", image: "../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" },
+        ],
       },
     };
   </script>

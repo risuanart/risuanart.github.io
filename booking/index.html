@@ -368,6 +368,7 @@
 
 
             <div class="booking-total" id="booking-total">
+              <p class="booking-total__row booking-total__row--pieces" id="booking-total-pieces" hidden></p>
               <p class="booking-total__row"><span>課程總價</span><span class="price-text" id="booking-total-price">$0</span></p>
               <p class="booking-total__row"><span>線上預約金（現在刷卡）</span><span class="price-text" id="booking-total-deposit">$0</span></p>
               <p class="booking-total__row booking-total__row--balance"><span>尾款（上課當天現金或轉帳）</span><span class="price-text" id="booking-total-balance">$0</span></p>
@@ -472,6 +473,19 @@
         </button>
       </div>
       <ul class="booking-course-picker-list" id="course-picker-list"></ul>
+    </div>
+  </div>
+
+  <div class="order-sheet" id="design-picker-sheet" hidden>
+    <div class="order-sheet__backdrop" data-order-sheet-close></div>
+    <div class="order-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="design-picker-title">
+      <div class="order-sheet__head">
+        <h2 class="order-sheet__title" id="design-picker-title">選擇款式圖案</h2>
+        <button type="button" class="order-sheet__close" data-order-sheet-close aria-label="關閉款式選擇">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <ul class="booking-design-picker-list shop-product-grid" id="design-picker-list"></ul>
     </div>
   </div>
 
