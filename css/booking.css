@@ -1078,12 +1078,12 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 
 .price-tier-card__row--best {
-  color: var(--color-brand) !important;
+  color: var(--color-effort) !important;
   font-weight: 600;
 }
 
 .price-tier-card__row--best .price-text {
-  color: var(--color-brand) !important;
+  color: var(--color-effort) !important;
   font-weight: 700;
 }
 
@@ -1104,7 +1104,7 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 
 .price-addon-banner__title .price-text {
-  color: var(--color-brand);
+  color: var(--color-effort);
   font-size: var(--font-size-lg);
 }
 
