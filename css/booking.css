@@ -395,6 +395,22 @@
   text-align: center;
 }
 
+.booking-timeslot-inline__tag {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--color-copy-feedback);
+  background: color-mix(in srgb, var(--color-copy-feedback) 12%, transparent);
+  border-radius: 999px;
+  padding: 1px 8px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.booking-timeslot-inline[aria-pressed="true"] .booking-timeslot-inline__tag {
+  background: color-mix(in srgb, var(--color-surface-light) 20%, transparent);
+  color: var(--color-surface-light);
+}
+
 
 
 .booking-timeslots-inline__empty {

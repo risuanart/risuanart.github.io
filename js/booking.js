@@ -435,7 +435,9 @@ function normalizeInstagram(value) {
 
 
         const remainingLabel = s.remaining === 0 ? "額滿" : enough ? `剩 ${s.remaining} 位` : `不足${qty}人`;
-        btn.innerHTML = `<span class="booking-timeslot-inline__time">${s.time}</span><span class="booking-timeslot-inline__remaining">${remainingLabel}</span>`;
+        const tagHtml = s.label ? `<span class="booking-timeslot-inline__tag"></span>` : "";
+        btn.innerHTML = `<span class="booking-timeslot-inline__time">${s.time}</span>${tagHtml}<span class="booking-timeslot-inline__remaining">${remainingLabel}</span>`;
+        if (s.label) btn.querySelector(".booking-timeslot-inline__tag").textContent = s.label;
         btn.addEventListener("click", () => {
           selectedDate = ds;
           selectedTime = s.time;
