@@ -1137,11 +1137,18 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   text-decoration: line-through;
 }
 
+/* 2026-12-03改成條列式（原本是一整段<p>+<br>），使用者反映長句子
+   很難短時間抓到重點，改成每句一個項目、搭配bullet符號。 */
 .price-addon-banner__note {
   margin: 0;
+  padding-left: 1.1em;
   font-size: var(--font-size-sm);
   line-height: 1.7;
   color: var(--color-text-secondary);
+}
+
+.price-addon-banner__note li + li {
+  margin-top: var(--space-1);
 }
 
 /* 「現場限定，比材料包更自由」改成跟courses/index.html「日宣的上課
