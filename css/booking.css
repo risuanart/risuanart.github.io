@@ -958,6 +958,13 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-4);
   }
+
+  /* 羊Diss只有紅／藍兩色，固定2欄，不要被上面4色那條規則在桌機
+     展開成4欄（會把2支影片硬塞進4欄格子裡，變得又窄又不對稱）。 */
+  .fluid-video-row.sheep-video-row {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 50%;
+  }
 }
 
 /* 首圖「限時檔期」字眼加強顯眼度（2026-12-03新增，只加modifier

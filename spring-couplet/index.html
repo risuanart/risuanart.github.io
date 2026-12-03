@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261203-fix2">
+  <link rel="stylesheet" href="../css/booking.css?v=20261203-fix3">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -246,7 +246,7 @@
           <p class="shop-product-card__name"><span class="shop-product-card__name-cn">燈上納福</span><span class="shop-product-card__name-en">Lit in Na Fu</span></p>
         </div>
       </div>
-      <p class="chapter__intro">現場備有全色沙，可以在圖樣既有的配色範圍內挑選、搭配使用，不是只能照這幾個固定配色做；但也不是打開72色讓大家自由創作（那樣會花太多時間），這裡的縮圖只是先讓大家看看圖樣本身長什麼樣子。</p>
+      <p class="chapter__intro">現場是全 72 色可以自由搭配，不是只能照這幾個固定配色做，這裡的縮圖只是先讓大家看看圖樣本身長什麼樣子。</p>
     </section>
 
     <section class="chapter fade-in delay-2">
@@ -255,20 +255,12 @@
         <p class="chapter__meta"><span class="chapter__meta-duration">3.5 小時</span><span class="chapter__meta-price">NT$1,580</span></p>
         <p class="chapter__prose">整個檔期只開一場的進階設計，圖案比一般款更複雜，需要比較長的製作時間，名額也比較少，<br>想參加要把握這唯一一場。</p>
       </div>
-      <div class="chapter__banner-photo"><img src="../assets/images/products/sand-art-artist/sand-art-artist-red-main.jpg" alt="羊Diss舞蹈設計沙畫完成作品，紅色款"></div>
-      <div class="ent-gallery" data-autoplay="4000">
-        <div class="ent-gallery__viewport">
-          <div class="ent-gallery__slide is-active"><img src="../assets/images/products/sand-art-artist/sand-art-artist-red-gallery-02.jpg" alt="羊Diss紅色款製作過程"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/sand-art-artist/sand-art-artist-red-gallery-04.jpg" alt="羊Diss紅色款完成作品特寫"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/sand-art-artist/sand-art-artist-blue-main.jpg" alt="羊Diss舞蹈設計沙畫完成作品，藍色款"></div>
-          <div class="ent-gallery__slide"><img src="../assets/images/products/sand-art-artist/sand-art-artist-blue-gallery-03.jpg" alt="羊Diss藍色款完成作品展示"></div>
-        </div>
-        <div class="ent-gallery__dots" role="tablist" aria-label="羊Diss春聯限定班作品輪播切換">
-          <button type="button" class="is-active" data-index="0" role="tab" aria-selected="true" aria-label="第 1 張"></button>
-          <button type="button" data-index="1" role="tab" aria-selected="false" aria-label="第 2 張"></button>
-          <button type="button" data-index="2" role="tab" aria-selected="false" aria-label="第 3 張"></button>
-          <button type="button" data-index="3" role="tab" aria-selected="false" aria-label="第 4 張"></button>
-        </div>
+      <!-- 2色示範影片並排（2026-12-03新增），跟上面流動畫卡同一套
+           .fluid-video-row排版，這裡只有紅／藍兩色所以直接固定2欄，
+           不用額外的手機/桌機欄數切換。 -->
+      <div class="fluid-video-row sheep-video-row">
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/sand-art-artist-sheep-red/full-demo.mp4" poster="../assets/images/products/sand-art-artist/sand-art-artist-red-demo-poster.jpg" aria-label="羊Diss舞蹈紅款製作過程示範影片"></video>
+        <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/sand-art-artist-sheep-blue/full-demo.mp4" poster="../assets/images/products/sand-art-artist/sand-art-artist-blue-demo-poster.jpg" aria-label="羊Diss舞蹈藍款製作過程示範影片"></video>
       </div>
     </section>
 
