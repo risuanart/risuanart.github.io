@@ -821,6 +821,32 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
+/* 款式選擇彈窗整體置中（2026-12-03使用者反映：共用.order-sheet元件
+   是從底部滑上來的半頁卡片，內容偏下不好閱覽；但.order-sheet是cart/
+   course-picker-sheet等多處共用的元件，不能直接改.order-sheet本身
+   （全站盤點過，会影響結帳購物車等既有彈窗），只針對#design-picker-sheet
+   這個ID疊加置中樣式，用自己的彈出動畫取代由下往上滑的動畫。 */
+#design-picker-sheet {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+#design-picker-sheet .order-sheet__panel {
+  max-width: 480px;
+  max-height: 80vh;
+  border-radius: 16px;
+  animation-name: design-picker-pop;
+}
+
+@keyframes design-picker-pop {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #design-picker-sheet .order-sheet__panel { animation: none; }
+}
+
 /* 款式選擇彈窗（2026-12-03新增，同一人現場加購第二幅功能）：重用上面
    的.shop-product-card視覺，但這裡是<button>（可點擊選款式），不是純
    展示用的卡片，所以要額外清掉按鈕預設的邊框/背景/字型繼承問題。 */
