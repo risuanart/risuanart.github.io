@@ -785,6 +785,29 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   width: 120px;
 }
 
+/* 流動畫字貼縮圖（2026-12-03新增）：手機寬度下使用者反映120px的卡片
+   太大，5張疊成2欄很佔版面，改成小尺寸、擠進同一排就好，不用跟沙畫
+   圖樣展示那組一樣大張（那組只有7張、本來就是用來主要展示用途，
+   這組字貼只是輔助說明「有這幾款可選」，不需要佔那麼大版面）。 */
+@media (max-width: 480px) {
+  .fluid-sticker-grid {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    justify-content: space-between;
+  }
+
+  .fluid-sticker-grid .shop-product-card {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .fluid-sticker-grid .shop-product-card__name {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+}
+
 .shop-product-card__media {
   position: relative;
   width: 100%;
