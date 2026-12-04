@@ -49,8 +49,40 @@ function normalizeInstagram(value) {
   // addonChoices給每款課程列出對應的加購選項（{全額label: {label,
   // price}}）。通用booking/頁面兩個都是null，完全不會出現縮圖彈窗或
   // 加購勾選框，行為跟改動前一模一樣。
-  const COURSE_DESIGNS_OVERRIDE = PAGE_CONFIG.courseDesigns || null;
-  const ADDON_CHOICES_OVERRIDE = PAGE_CONFIG.addonChoices || null;
+  // 春聯限定班的款式縮圖與加購第二幅（2026-12-04新增預設值）：通用
+  // booking/頁面選到春聯時段時，原本因為這兩個設定只存在於春聯專屬頁
+  // 的PAGE_CONFIG，選完課程不會跳出款式選擇、也沒有加購勾選框，跟
+  // spring-couplet/頁面體驗不一致。這裡把同一份資料放成預設值，春聯頁
+  // 自己的PAGE_CONFIG仍然優先；key都是春聯課程的label，常態課程查不到
+  // 就不會出現款式彈窗，行為不變。資料要跟spring-couplet/index.html
+  // 內嵌的PAGE_CONFIG保持一致。
+  const SPRING_COURSE_DESIGNS = {
+    "流動畫春聯限定班（1.5小時）": [
+      { name: "經典紅", image: "../assets/images/products/fluid-art/fluid-art-light-main-red.jpg" },
+      { name: "迎春粉", image: "../assets/images/products/fluid-art/fluid-art-light-main-pink.jpg" },
+      { name: "珍珠光", image: "../assets/images/products/fluid-art/fluid-art-light-main-pearl.jpg" },
+      { name: "極光紅", image: "../assets/images/products/fluid-art/fluid-art-light-main-frost.jpg" },
+    ],
+    "沙畫春聯限定班（1.5小時）": [
+      { name: "福星 Starry Fu", image: "../assets/images/products/sand-art-fu/sand-art-fu-combo-1.png" },
+      { name: "春結 Chun Tied", image: "../assets/images/products/sand-art-chun/sand-art-chun-combo-1.png" },
+      { name: "花財 Cai in Bloom", image: "../assets/images/products/sand-art-cai/sand-art-cai-combo-1.png" },
+      { name: "格裡迎春 Checked in Chun", image: "../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-combo-1.png" },
+      { name: "格裡納福 Checked in Na Fu", image: "../assets/images/products/sand-art-na-fu/sand-art-na-fu-combo-1.png" },
+      { name: "燈上迎春 Lit in Chun", image: "../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" },
+      { name: "燈上納福 Lit in Na Fu", image: "../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" },
+    ],
+    "羊Diss春聯限定班（3.5小時）": [
+      { name: "羊Diss舞蹈／紅", image: "../assets/images/products/sand-art-artist/sand-art-artist-red-main.jpg" },
+      { name: "羊Diss舞蹈／藍", image: "../assets/images/products/sand-art-artist/sand-art-artist-blue-main.jpg" },
+    ],
+  };
+  const SPRING_ADDON_CHOICES = {
+    "流動畫春聯限定班（1.5小時）": { label: "流動畫春聯限定班（加購第二幅）", price: 680 },
+    "沙畫春聯限定班（1.5小時）": { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
+  };
+  const COURSE_DESIGNS_OVERRIDE = PAGE_CONFIG.courseDesigns || SPRING_COURSE_DESIGNS;
+  const ADDON_CHOICES_OVERRIDE = PAGE_CONFIG.addonChoices || SPRING_ADDON_CHOICES;
 
   const formView = document.getElementById("booking-form-view");
   if (!formView) return;
