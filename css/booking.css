@@ -1450,9 +1450,8 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-effort);
 }
 
-/* 「現場限定」區塊裡強調有老師帶領（2026-12-04新增）：加粗＋早鳥橘紅色，
-   跟價格、特別場次說明同一個強調色。 */
+/* 「現場限定」區塊裡強調有老師帶領（2026-12-04新增）：加粗＋品牌色。 */
 .live-advantage__teacher {
   font-weight: 700;
-  color: var(--color-effort);
+  color: var(--color-brand);
 }
