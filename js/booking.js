@@ -120,18 +120,42 @@ function normalizeInstagram(value) {
     { label: "串珠課程－項鍊", price: 1280 },
     { label: "串珠課程－手鍊", price: 850 },
     { label: "抽象畫", price: 1800 },
+    // 春聯限定班（2026-12-04新增）：通用booking/頁面的時段日曆本來就
+    // 沒有用SLOT_LABEL_FILTER過濾，春聯檔期的時段一樣會顯示在這裡
+    // （搭配下方theme-course-banner導購去專屬頁），但課程選單原本
+    // 只有上面10款常態課程，選了春聯時段還是只能選到常態課程，送出
+    // 會被後端validateSpringCampaignMatch擋下，體驗上卡住又看不懂
+    // 為什麼。這裡補上3款春聯課程（不含加購，加購流程需要
+    // ADDON_CHOICES_OVERRIDE的勾選框機制，通用頁沒有這套，不在這裡
+    // 開放選加購），實際會不會出現在選單裡由openCoursePickerSheet()
+    // 依選到的時段label是否含「春聯」二字決定，不是每個時段都看得到。
+    { label: "流動畫春聯限定班（1.5小時）", price: 980 },
+    { label: "沙畫春聯限定班（1.5小時）", price: 980 },
+    { label: "羊Diss春聯限定班（3.5小時）", price: 1580 },
   ];
   const COURSE_PRICE = Object.fromEntries(COURSE_CATALOG.map((c) => [c.label, c.price]));
   // 加購選項的label/price本來就不在COURSE_CATALOG裡（不是「首選」可以
   // 選的課程），但算總價時flattenCourses()吐出來的份數陣列會包含加購
   // label，COURSE_PRICE要查得到才能算錢，這裡補進去。
   if (ADDON_CHOICES_OVERRIDE) Object.values(ADDON_CHOICES_OVERRIDE).forEach((a) => { COURSE_PRICE[a.label] = a.price; });
+  // 春聯限定班的N人同行級距（2026-12-04新增）：這3款課程無論在通用
+  // booking/頁面還是春聯頁spring-couplet都適用同一套級距（跟後端
+  // lib/course-catalog.js的GROUP_PRICE_TIERS保持一致），獨立於
+  // GROUP_PRICE_TIERS_OVERRIDE機制之外，這樣通用頁面也補上這3款課程
+  // 選項後，算出來的價格才會跟後端priceForAttendees()一致，不會前台
+  // 顯示980、後端卻收900/850。
+  const BASE_GROUP_PRICE_TIERS = {
+    "流動畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
+    "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
+    "羊Diss春聯限定班（3.5小時）": { 1: 1580, 2: 1450, 4: 1370 },
+  };
   // N人同行團體優惠（2026-12-03新增，見後端lib/course-catalog.js
-  // tieredCoursePrice()同款邏輯）：只有春聯頁的PAGE_CONFIG會帶
-  // groupPriceTiers，通用頁GROUP_PRICE_TIERS_OVERRIDE是null，
-  // tieredPrice()會直接退化成原本的COURSE_PRICE[label]單一價格。
+  // tieredCoursePrice()同款邏輯）：春聯頁的PAGE_CONFIG會帶
+  // groupPriceTiers（優先套用），通用頁GROUP_PRICE_TIERS_OVERRIDE是
+  // null時退回BASE_GROUP_PRICE_TIERS，兩邊這3款課程的級距都一樣，
+  // 不是只有春聯頁才算得出優惠價。
   function tieredPrice(label, qty) {
-    const tiers = GROUP_PRICE_TIERS_OVERRIDE && GROUP_PRICE_TIERS_OVERRIDE[label];
+    const tiers = (GROUP_PRICE_TIERS_OVERRIDE && GROUP_PRICE_TIERS_OVERRIDE[label]) || BASE_GROUP_PRICE_TIERS[label];
     if (!tiers) return COURSE_PRICE[label] || 0;
     const qtyNum = Number(qty) || 1;
     if (qtyNum >= 4) return tiers[4];
@@ -162,11 +186,21 @@ function normalizeInstagram(value) {
     if (e.key === "Escape" && !coursePickerSheet.hidden) closeCoursePickerSheet();
   });
 
+  // 選到的時段是不是春聯限定班（2026-12-04新增）：用時段label是否
+  // 含「春聯」二字判斷，跟後端validateSpringCampaignMatch()用同一個
+  // 關鍵字，課程選單才不會讓使用者選出一個送出後一定會被後端擋下的
+  // 組合（春聯時段配常態課程、或常態時段配春聯課程）。
+  function isSpringCampaignLabel(label) {
+    return String(label || "").includes("春聯");
+  }
+
   function openCoursePickerSheet(attendeeIndex) {
     activeAttendeeIndex = attendeeIndex;
     const currentValue = attendeeGroups[attendeeIndex].primary.course;
     coursePickerList.innerHTML = "";
-    COURSE_CATALOG.forEach((c) => {
+    const slotIsCampaign = isSpringCampaignLabel(selectedSlotLabel);
+    const options = COURSE_CATALOG.filter((c) => isSpringCampaignLabel(c.label) === slotIsCampaign);
+    options.forEach((c) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
@@ -730,9 +764,18 @@ function normalizeInstagram(value) {
           tagEl.appendChild(document.createTextNode(s.label));
         }
         btn.addEventListener("click", () => {
+          // 2026-12-04新增：如果在春聯時段／常態時段之間切換，先前選好
+          // 的課程會變成跟新時段對不上的組合（送出會被後端
+          // validateSpringCampaignMatch擋下），這裡直接清空重選，不要
+          // 讓使用者帶著一個送出一定失敗的選擇往下走。
+          const wasCampaign = isSpringCampaignLabel(selectedSlotLabel);
           selectedDate = ds;
           selectedTime = s.time;
           selectedSlotLabel = s.label || "";
+          if (isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
+            attendeeGroups.forEach((g) => { g.primary = { course: "", design: null }; g.addon = null; });
+            renderAttendeeCourses();
+          }
           slotIdInput.value = `${ds}|${s.time}`;
           renderCalendar();
           renderTimeslotsForDate(ds);
