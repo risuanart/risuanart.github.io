@@ -1937,7 +1937,7 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   margin: var(--space-4) 0;
 }
 .kid-design-row__label {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-4);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   text-align: center;
@@ -1947,15 +1947,24 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
-.kid-design-row__grid img {
-  display: block;
-  width: 100%;
+.kid-design-item {
+  position: relative;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
 }
-/* 燈上兩款沒有專用去背檔，透明PNG四周留白較多，放大讓視覺大小一致。 */
-.kid-design-row__grid img[src*="lantern-combo"] {
-  transform: scale(1.5);
+/* 每款圖樣3色自動輪播（跟下方沙畫圖樣卡同一套 js/hero-colorway-carousel.js）；
+   combo圖四周有留白，放大讓內容填滿格子。 */
+.kid-design-item img[data-carousel-frame] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(1.44);
+  transition: opacity 1.1s ease;
+}
+.kid-design-item img[data-carousel-frame].is-active {
+  opacity: 1;
 }
 
 /* 春聯頁開頭的材料包導購：沿用「預約一般畫畫課程」按鈕樣式，限制寬度並置中，
@@ -1999,4 +2008,51 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 .booking-selected-slot {
   justify-content: center;
+}
+
+/* 同行者Email改成按「新增」才出現（2026-12-04）。 */
+.companion-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-align: left;
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-text-secondary) 45%, transparent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.companion-add:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 14%, transparent);
+}
+.companion-add small {
+  flex-basis: 100%;
+  padding-left: 24px;
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.companion-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.companion-remove:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 14%, transparent);
+  color: var(--color-text-primary);
 }

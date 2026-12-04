@@ -557,10 +557,33 @@ function normalizeInstagram(value) {
     return row;
   }
 
-  function renderCompanionEmails(){
+  // 同行者Email（選填）：不一次全部展開，客人按「新增」才多一格，最多3位
+  // （後端 parseCompanionEmails 的上限）也不超過「人數-1」，每格可以自己移除。
+  let companionValues = [];
+  function companionMax() { return Math.max(0, Math.min(currentQty() - 1, 3)); }
+  // skipSync：新增／移除按鈕自己已經改好 companionValues，重畫時不能再從畫面
+  // 上讀一次（會把剛新增的空格蓋掉）；人數改變等其他情況才先同步畫面上已輸入的值。
+  function renderCompanionEmails(skipSync){
     const host=document.getElementById('booking-companion-emails');if(!host)return;
-    const values=Array.from(host.querySelectorAll('input')).map(e=>e.value);host.replaceChildren();
-    for(let i=1;i<currentQty();i++){const label=document.createElement('label');label.className='confirm-field';const text=document.createElement('span');text.textContent=`第${i+1}位同行者 Email（選填）`;const control=document.createElement('div');control.className='confirm-field__control';const input=document.createElement('input');input.type='email';input.name='companionEmail';input.maxLength=254;input.placeholder='選填，接收預約相關通知';input.value=values[i-1]||'';control.append(input);label.append(text,control);host.append(label);}
+    if(!skipSync){const inputs=Array.from(host.querySelectorAll('input[name="companionEmail"]'));if(inputs.length)companionValues=inputs.map(e=>e.value);}
+    companionValues=companionValues.slice(0,companionMax());
+    host.replaceChildren();
+    companionValues.forEach((value,i)=>{
+      const label=document.createElement('label');label.className='confirm-field';
+      const text=document.createElement('span');text.textContent=`第${i+2}位同行者 Email（選填）`;
+      const control=document.createElement('div');control.className='confirm-field__control';
+      const input=document.createElement('input');input.type='email';input.name='companionEmail';input.maxLength=254;input.placeholder='接收預約確認與課前說明';input.value=value;
+      const remove=document.createElement('button');remove.type='button';remove.className='companion-remove';remove.setAttribute('aria-label',`移除第${i+2}位同行者 Email`);
+      remove.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      remove.addEventListener('click',()=>{companionValues=Array.from(host.querySelectorAll('input[name="companionEmail"]')).map(e=>e.value);companionValues.splice(i,1);renderCompanionEmails(true);});
+      control.append(input,remove);label.append(text,control);host.append(label);
+    });
+    if(companionValues.length<companionMax()){
+      const add=document.createElement('button');add.type='button';add.className='companion-add';
+      add.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增同行者 Email（選填）</span><small>讓同行的人也收到預約確認與課前通知</small>';
+      add.addEventListener('click',()=>{companionValues=Array.from(host.querySelectorAll('input[name="companionEmail"]')).map(e=>e.value);companionValues.push('');renderCompanionEmails(true);const last=host.querySelectorAll('input[name="companionEmail"]');if(last.length)last[last.length-1].focus();});
+      host.append(add);
+    }
   }
   // 課程固定時，名稱與價格只在款式列表上方顯示一次（不要每位都重複一次），
   // 步驟說明文字也換成對應的說明。
@@ -1461,7 +1484,12 @@ function normalizeInstagram(value) {
     qtyInput.min = String(GROUP_QTY);
     qtyInput.value = String(GROUP_QTY);
     const qtyField = document.querySelector(".booking-qty-field");
-    if (qtyField) qtyField.hidden = true;
+    if (qtyField) {
+      qtyField.hidden = true;
+      // 步驟1的說明改成揪團專用：份數固定6份，不用再選人數。
+      const qtyIntro = qtyField.previousElementSibling;
+      if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = "親子班揪團固定為 6 份，已經幫你確認好，不用另外選人數。";
+    }
     const banner = document.getElementById("group-mode-banner");
     if (banner) banner.hidden = false;
     selectedSlotLabel = "";
