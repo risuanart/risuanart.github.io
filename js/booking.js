@@ -643,7 +643,25 @@ function normalizeInstagram(value) {
   qtyInput.addEventListener("input", () => {
     renderAttendeeCourses();
     onQtyChanged();
+    syncQtyButtons();
   });
+
+  // 人數加減按鈕（2026-12-04新增）：原生number輸入框的上下小箭頭太小、
+  // 手機上很難點，改成兩側各一顆大按鈕，輸入框仍可直接打字。
+  const qtyMinusBtn = document.getElementById("booking-qty-minus");
+  const qtyPlusBtn = document.getElementById("booking-qty-plus");
+  function syncQtyButtons() {
+    const n = currentQty();
+    if (qtyMinusBtn) qtyMinusBtn.disabled = n <= 1;
+    if (qtyPlusBtn) qtyPlusBtn.disabled = n >= MAX_QTY;
+  }
+  function stepQty(delta) {
+    qtyInput.value = String(Math.min(MAX_QTY, Math.max(1, currentQty() + delta)));
+    qtyInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if (qtyMinusBtn) qtyMinusBtn.addEventListener("click", () => stepQty(-1));
+  if (qtyPlusBtn) qtyPlusBtn.addEventListener("click", () => stepQty(1));
+  syncQtyButtons();
 
 
 

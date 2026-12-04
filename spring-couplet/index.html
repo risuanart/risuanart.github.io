@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix20">
+  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix26">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -273,7 +273,10 @@
           <p class="shop-product-card__name"><span class="shop-product-card__name-cn">燈上納福</span><span class="shop-product-card__name-en">Lit in Na Fu</span></p>
         </div>
       </div>
-      <p class="chapter__intro">現場有全 72 色可以自由搭配，不是只能照固定配色做，這裡的縮圖展示我們搭配好的材料包配色。</p>
+      <p class="chapter__intro">現場有全 72 色可以自由搭配，不是只能照固定配色做，這裡的縮圖展示我們搭配好的材料包配色，下圖是現場能用的全部 72 色。</p>
+      <figure class="full-color-set">
+        <img src="../assets/images/products/sand-art-24color/sand-art-72color-groups.jpg" alt="現場可自由搭配的 72 色沙畫全色組（A、B、C 三組各 24 色）" width="2000" height="533" loading="lazy" decoding="async">
+      </figure>
     </section>
 
     <section class="chapter fade-in delay-2">
@@ -418,12 +421,14 @@
         <section class="chapter fade-in delay-1" id="qty-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>報名人數</h2>
           <p class="chapter__intro">先選人數，才能篩出剩餘名額足夠的時段。</p>
-          <label class="confirm-field booking-qty-field" style="max-width: 20ch;">
-            <span>人數</span>
-            <div class="confirm-field__control">
-              <input type="number" id="booking-qty" min="1" max="4" value="1" inputmode="numeric">
+          <div class="confirm-field booking-qty-field">
+            <span id="booking-qty-label">人數（最多 4 人）</span>
+            <div class="booking-qty-stepper">
+              <button type="button" class="booking-qty-btn" id="booking-qty-minus" aria-label="減少人數"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input type="number" id="booking-qty" min="1" max="4" value="1" inputmode="numeric" aria-labelledby="booking-qty-label">
+              <button type="button" class="booking-qty-btn" id="booking-qty-plus" aria-label="增加人數"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
-          </label>
+          </div>
         </section>
 
         <section class="chapter fade-in delay-2" id="slot-section">
@@ -717,7 +722,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix9"></script>
+  <script src="../js/booking.js?v=20261204-fix10"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>

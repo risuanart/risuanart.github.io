@@ -492,7 +492,8 @@
 .booking-timeslot-inline--themed[aria-pressed="true"] {
   /* 2026-12-04：純品牌綠太鮮豔搶眼，改成78%品牌綠疊在白底上（等同
      套一層半透明），白字對比仍夠、視覺柔和。 */
-  background: color-mix(in srgb, var(--color-brand) 78%, var(--color-surface-light));
+  background: color-mix(in srgb, var(--color-brand) 22%, #55554f);
+  border-color: color-mix(in srgb, var(--color-brand) 22%, #55554f);
 }
 
 
@@ -505,8 +506,53 @@
 }
 
 
-.booking-qty-field input[type="number"] {
-  max-width: 6ch;
+.booking-qty-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.booking-qty-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.booking-qty-stepper input[type="number"] {
+  width: 4.5rem;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  text-align: center;
+  font-size: var(--font-size-lg, 1.125rem);
+  background: var(--color-surface-light, #fff);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
+  border-radius: 12px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.booking-qty-stepper input[type="number"]::-webkit-outer-spin-button,
+.booking-qty-stepper input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.booking-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.booking-qty-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
+}
+.booking-qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 
@@ -1454,4 +1500,15 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .live-advantage__teacher {
   font-weight: 700;
   color: var(--color-brand);
+}
+
+/* 沙畫春聯班下方的72色全色組圖（2026-12-04新增）。 */
+.full-color-set {
+  margin: var(--space-6) 0 0;
+}
+.full-color-set img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
 }
