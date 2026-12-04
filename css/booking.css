@@ -293,8 +293,9 @@
   margin: var(--space-2) 0 var(--space-4);
   padding: 10px 14px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  /* 2026-12-04：跟月曆上的春聯日期同一套過年配色（淡金底、金色邊框、紅色箭頭） */
+  background: #f5ead0;
+  border: 1px solid color-mix(in srgb, #b8892b 50%, transparent);
   color: var(--color-text-primary);
   text-decoration: none;
   transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
@@ -303,7 +304,7 @@
   display: none;
 }
 .theme-course-banner:hover {
-  background: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
+  background: #f0e0b8;
 }
 .theme-course-banner:active {
   transform: scale(0.99);
@@ -324,7 +325,7 @@
 }
 .theme-course-banner__sub {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: #7a6a45;
 }
 .theme-course-banner__arrow {
   display: inline-flex;
@@ -334,7 +335,8 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
+  border: 1px solid color-mix(in srgb, #b83a2e 55%, transparent);
+  color: #b83a2e;
 }
 .theme-course-banner__arrow svg {
   width: 14px;
@@ -1954,4 +1956,47 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 /* 燈上兩款沒有專用去背檔，透明PNG四周留白較多，放大讓視覺大小一致。 */
 .kid-design-row__grid img[src*="lantern-combo"] {
   transform: scale(1.5);
+}
+
+/* 春聯頁開頭的材料包導購：沿用「預約一般畫畫課程」按鈕樣式，限制寬度並置中，
+   跟上方置中的介紹文字對齊。 */
+.regular-booking-link--kit {
+  max-width: 420px;
+  margin: var(--space-6) auto 0;
+}
+
+/* 「加購第二幅」限同一人是大前提：放在清單第一條，加粗並用強調色。 */
+.price-addon-banner__must,
+.price-addon-banner__must strong {
+  color: var(--color-effort);
+  font-weight: 700;
+}
+
+/* 電腦版：課程下方的場次按鈕整排置中、寬度依內容（日期時間不換行），
+   手機維持原本的整齊欄位排列。 */
+@media (min-width: 768px) {
+  .course-slot-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .course-slot-chip {
+    width: auto;
+    min-width: 250px;
+  }
+  .course-slot-chips__empty {
+    text-align: center;
+    width: 100%;
+  }
+}
+
+/* 電腦版：預約日曆與「已選時段」摘要在內容區置中（它們有最大寬度，原本
+   靠左，跟置中的場次按鈕不對齊）；手機寬度本來就是滿版，不受影響。 */
+.booking-calendar,
+.booking-selected-slot {
+  margin-left: auto;
+  margin-right: auto;
+}
+.booking-selected-slot {
+  justify-content: center;
 }
