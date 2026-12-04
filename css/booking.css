@@ -262,17 +262,20 @@
    的日期要跟一般開放日期看起來不一樣，用跟時段標籤同一個強調色
    （--color-brand），不要另外發明新色票。優先權高於
    --available（同一天如果同時有限定班跟一般課程，一樣算主題日）。*/
+/* 2026-12-04：春聯限定日期改成過年配色「金底紅點」（原本是品牌綠，使用者
+   覺得不夠過年）：淡金底、紅點，選中變深紅。 */
 .booking-calendar__day--themed {
-  background: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  background: #f5ead0;
   font-weight: 700;
 }
 
 .booking-calendar__day--themed .booking-calendar__day-dot {
-  background: var(--color-brand);
+  background: #b83a2e;
 }
 
-.booking-calendar__day--themed[aria-pressed="true"] {
-  background: var(--color-brand);
+/* 兩個class疊在一起，優先權才會高過後面通用的 .booking-calendar__day[aria-pressed="true"]（黑底）。 */
+.booking-calendar__day.booking-calendar__day--themed[aria-pressed="true"] {
+  background: #a8322a;
   color: var(--color-surface-light);
 }
 
@@ -286,12 +289,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border-radius: 12px;
-  background: var(--color-text-primary);
-  color: var(--color-surface-light);
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  color: var(--color-text-primary);
   text-decoration: none;
   transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
@@ -299,7 +303,7 @@
   display: none;
 }
 .theme-course-banner:hover {
-  background: color-mix(in srgb, var(--color-text-primary) 85%, var(--color-brand));
+  background: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
 }
 .theme-course-banner:active {
   transform: scale(0.99);
@@ -311,26 +315,30 @@
 .theme-course-banner__text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 .theme-course-banner__title {
-  font-size: var(--font-size-base, 1rem);
+  font-size: var(--font-size-sm);
   font-weight: 700;
 }
 .theme-course-banner__sub {
-  font-size: var(--font-size-sm);
-  opacity: 0.8;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 .theme-course-banner__arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--color-surface-light) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
+}
+.theme-course-banner__arrow svg {
+  width: 14px;
+  height: 14px;
 }
 
 .booking-calendar__day--full:disabled {
@@ -472,8 +480,8 @@
   gap: 3px;
   font-size: 0.6rem;
   font-weight: 600;
-  color: var(--color-brand);
-  background: color-mix(in srgb, var(--color-brand) 12%, transparent);
+  color: #b83a2e;
+  background: rgba(184, 58, 46, 0.1);
   border-radius: 999px;
   padding: 1px 8px;
   line-height: 1.6;
@@ -498,11 +506,11 @@
    最後蓋過去的是哪一條。 */
 .booking-timeslot-inline--themed {
   background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-surface-light)) 0%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-surface-light)) 55%,
+    #f5ead0 0%,
+    #f5ead0 55%,
     var(--color-surface-light) 55%,
     var(--color-surface-light) 100%);
-  border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+  border-color: color-mix(in srgb, #b8892b 50%, transparent);
 }
 
 /* 選取狀態改成純色品牌綠，不要再切一半黑色——使用者反映綠配黑的
@@ -1395,7 +1403,7 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
    顏色跟限定班日期同為品牌色，選取時跟著反白。 */
 .booking-calendar__day-kid {
   display: inline-flex;
-  color: var(--color-brand);
+  color: #b83a2e;
   line-height: 0;
 }
 .booking-calendar__day[aria-pressed="true"] .booking-calendar__day-kid {

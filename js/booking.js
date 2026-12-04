@@ -964,11 +964,40 @@ function normalizeInstagram(value) {
     }
   });
 
+  // 本機預覽模式（2026-12-04新增）：正式站的預約API只允許 risuanart.com
+  // 呼叫，網址是 localhost 時抓不到時段，頁面上的月曆、場次按鈕、春聯導購
+  // 都看不到。只有「網址是 localhost／127.0.0.1」而且「帶 ?preview=1」才會
+  // 改用下面這份假資料，正式網站上這段永遠不會啟動。
+  const IS_LOCAL_PREVIEW = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) && new URLSearchParams(window.location.search).get("preview") === "1";
+  function previewSlots() {
+    const mk = (date, time, label, remaining) => ({ date, time, label, remaining, capacity: 8 });
+    return [
+      mk("2026-12-27", "10:00", "流動畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-02", "14:00", "沙畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-10", "14:00", "流動畫春聯限定班（1.5小時）", 0),
+      mk("2027-01-17", "14:00", "羊Diss春聯限定班（3.5小時）", 4),
+      mk("2027-01-23", "10:00", "沙畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-24", "14:00", "親子班・春聯沙畫班（1.5小時）", 4),
+      mk("2027-01-30", "14:00", "沙畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-31", "10:00", "流動畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-05", "10:00", "", 4),
+      mk("2027-01-05", "14:00", "", 4),
+    ];
+  }
+  function previewGroupOptions() {
+    return { label: "親子班・春聯沙畫班（自行揪團，6份開班）", qty: 6, course: "沙畫春聯限定班（1.5小時）",
+      slots: [{ date: "2027-01-05", time: "10:00" }, { date: "2027-01-05", time: "14:00" }, { date: "2027-01-06", time: "10:00" }, { date: "2027-01-09", time: "14:00" }] };
+  }
+
   async function loadAvailability() {
     try {
-      const res = await fetch(`${API_BASE}/api/course-booking?action=availability`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "載入可預約時段失敗");
+      let data;
+      if (IS_LOCAL_PREVIEW) { data = { slots: previewSlots() }; }
+      else {
+        const res = await fetch(`${API_BASE}/api/course-booking?action=availability`);
+        data = await res.json();
+        if (!res.ok) throw new Error(data.error || "載入可預約時段失敗");
+      }
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
         if (SLOT_LABEL_FILTER && !String(s.label || "").includes(SLOT_LABEL_FILTER)) return;
@@ -1306,9 +1335,13 @@ function normalizeInstagram(value) {
   // ---- 親子班自行揪團模式 ----
   async function loadGroupAvailability() {
     try {
-      const res = await fetch(`${API_BASE}/api/course-booking?action=group-options`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "載入揪團時段失敗");
+      let data;
+      if (IS_LOCAL_PREVIEW) { data = previewGroupOptions(); }
+      else {
+        const res = await fetch(`${API_BASE}/api/course-booking?action=group-options`);
+        data = await res.json();
+        if (!res.ok) throw new Error(data.error || "載入揪團時段失敗");
+      }
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
         const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: data.label || "親子班・春聯沙畫班（自行揪團，6份開班）" };
