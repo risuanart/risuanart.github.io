@@ -2077,3 +2077,106 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-effort);
   font-weight: 700;
 }
+
+/* 「自行揪團開班」入口區塊（2026-12-04）：大人班與親子班各一顆按鈕，旁邊說明適用對象，
+   避免大人誤點親子班（或反過來）。 */
+.group-start-block {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+}
+.group-start-block__title {
+  margin: 0;
+  font-weight: 700;
+}
+.group-start-block__text {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+.group-start-block__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+.group-start-block__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.group-start-block__option .work__cta {
+  width: 100%;
+  justify-content: center;
+}
+.group-start-block__option p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+/* 揪團入口區塊裡的次要按鈕（親子班）：白底加外框，跟主要按鈕（大人班，黑底）並排看得出都是按鈕。 */
+.group-start-block__option .work__cta:not(.work__cta--primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  color: var(--color-text-primary);
+  background: var(--color-surface-light);
+  border: 1px solid var(--color-text-primary);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.group-start-block__option .work__cta:not(.work__cta--primary):hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 12%, var(--color-surface-light));
+}
+
+/* 大人班揪團：整團選一種課程的按鈕列，以及還沒選課程時的提示。 */
+.group-course-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+.group-course-choice__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: var(--color-surface-light);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 35%, transparent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.group-course-choice__btn[aria-pressed="true"] {
+  color: var(--color-surface-light);
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+}
+.group-course-choice__name {
+  font-weight: 700;
+}
+.group-course-choice__price {
+  font-size: var(--font-size-xs);
+}
+.group-course-hint {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  border: 1px dashed color-mix(in srgb, var(--color-text-secondary) 45%, transparent);
+  border-radius: 10px;
+}
+.group-course-choice__dur {
+  font-size: var(--font-size-xs);
+  opacity: 0.75;
+}
+.group-course-choice__btn[aria-pressed="true"] .group-course-choice__price,
+.group-course-choice__btn[aria-pressed="true"] .group-course-choice__dur {
+  color: inherit;
+  opacity: 0.9;
+}

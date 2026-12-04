@@ -72,7 +72,7 @@ function normalizeInstagram(value) {
       { name: "燈上迎春 Lit in Chun", image: "../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" },
       { name: "燈上納福 Lit in Na Fu", image: "../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" },
     ],
-    "羊Diss春聯限定班（3.5小時）": [
+    "羊Diss春聯限定班（3小時）": [
       { name: "羊Diss舞蹈／紅", image: "../assets/images/products/sand-art-artist/sand-art-artist-red-main.jpg" },
       { name: "羊Diss舞蹈／藍", image: "../assets/images/products/sand-art-artist/sand-art-artist-blue-main.jpg" },
     ],
@@ -168,7 +168,7 @@ function normalizeInstagram(value) {
     // 依選到的時段label是否含「春聯」二字決定，不是每個時段都看得到。
     { label: "流動畫春聯限定班（1.5小時）", price: 980 },
     { label: "沙畫春聯限定班（1.5小時）", price: 980 },
-    { label: "羊Diss春聯限定班（3.5小時）", price: 1580 },
+    { label: "羊Diss春聯限定班（3小時）", price: 1580 },
   ];
   const COURSE_PRICE = Object.fromEntries(COURSE_CATALOG.map((c) => [c.label, c.price]));
   // 加購選項的label/price本來就不在COURSE_CATALOG裡（不是「首選」可以
@@ -184,7 +184,7 @@ function normalizeInstagram(value) {
   const BASE_GROUP_PRICE_TIERS = {
     "流動畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
     "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
-    "羊Diss春聯限定班（3.5小時）": { 1: 1580, 2: 1450, 4: 1370 },
+    "羊Diss春聯限定班（3小時）": { 1: 1580, 2: 1450, 4: 1370 },
   };
   // N人同行團體優惠（2026-12-03新增，見後端lib/course-catalog.js
   // tieredCoursePrice()同款邏輯）：春聯頁的PAGE_CONFIG會帶
@@ -237,7 +237,7 @@ function normalizeInstagram(value) {
     coursePickerList.innerHTML = "";
     const slotIsCampaign = isSpringCampaignLabel(selectedSlotLabel);
     const options = groupMode
-      ? COURSE_CATALOG.filter((c) => c.label === GROUP_COURSE)
+      ? COURSE_CATALOG.filter((c) => (groupType === "adult" ? GROUP_ADULT_COURSES.includes(c.label) : c.label === GROUP_COURSE))
       : COURSE_CATALOG.filter((c) => isSpringCampaignLabel(c.label) === slotIsCampaign);
     options.forEach((c) => {
       const li = document.createElement("li");
@@ -357,6 +357,15 @@ function normalizeInstagram(value) {
   const GROUP_QTY = 6;
   const GROUP_COURSE = "沙畫春聯限定班（1.5小時）";
   let groupMode = false;
+  // 揪團類型：kid＝親子班（固定沙畫春聯班、6份、需大人陪同）；adult＝大人班（6位高中含以上，
+  // 每人可選流動畫或沙畫春聯班）。兩種共用同一批可揪團時段與同一套預約流程。
+  let groupType = null;
+  const GROUP_ADULT_COURSES = ["流動畫春聯限定班（1.5小時）", "沙畫春聯限定班（1.5小時）", "羊Diss春聯限定班（3小時）"];
+  const isKidGroup = () => groupMode && groupType === "kid";
+  const isAdultGroup = () => groupMode && groupType === "adult";
+  // 大人班揪團「整團選一種課程」：一個時段只處理一種材料，所以不能每位各選各的，
+  // 先在上方選定課程，所有人都鎖定這一種，每位只選自己的款式。
+  let groupAdultCourse = null;
   function maxQty() { return groupMode ? GROUP_QTY : NORMAL_MAX_QTY; }
   // 單筆預約的總份數上限：一般4份；揪團6位出席、每人最多再加購1幅＝12份。
   function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
@@ -367,7 +376,7 @@ function normalizeInstagram(value) {
   // 維持原本自己選課程。揪團模式永遠鎖定沙畫春聯班。
   let lockedCourse = null;
   function courseForSlotLabel(label) {
-    if (groupMode) return GROUP_COURSE;
+    if (groupMode) return groupType === "kid" ? GROUP_COURSE : groupAdultCourse; // 大人班用上方選好的那一種
     const l = String(label || "");
     if (!l) return null;
     if (isKidClassLabel(l)) return GROUP_COURSE; // 親子班用的是沙畫春聯課程
@@ -483,7 +492,7 @@ function normalizeInstagram(value) {
       <span class="attendee-course-row__label">第${i + 1}位：課程</span>
       <button type="button" class="attendee-course-picker" data-attendee-index="${i}">
         <span class="attendee-course-picker__name">${existing || "請選擇課程"}</span>
-        ${picked ? `<span class="attendee-course-picker__price price-text">${formatMoney(picked.price)}</span>` : ""}
+        ${picked ? (groupMode ? `<span class="attendee-course-picker__price price-text"><s class="price-discount__original">${formatMoney(picked.price)}</s> <span class="price-discount__final">${formatMoney(tieredPrice(existing, GROUP_QTY))}</span></span>` : `<span class="attendee-course-picker__price price-text">${formatMoney(picked.price)}</span>`) : ""}
         <svg class="confirm-field__chevron" viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
       </button>
     `;
@@ -605,7 +614,7 @@ function normalizeInstagram(value) {
     let el = document.getElementById("course-lock-summary");
     if (!lockedCourse) {
       if (el) el.remove();
-      if (stepIntro && stepIntroOriginal !== null) stepIntro.textContent = stepIntroOriginal;
+      if (stepIntro && stepIntroOriginal !== null) stepIntro.textContent = isAdultGroup() ? "大人班揪團整團只做同一種課程，請先在上方選好，再為每一位選款式。" : stepIntroOriginal;
       return;
     }
     if (!el) {
@@ -617,16 +626,16 @@ function normalizeInstagram(value) {
     const headcount = currentQty();
     const base = COURSE_PRICE[lockedCourse] || 0;
     const paid = tieredPrice(lockedCourse, headcount);
-    const name = groupMode ? "親子班・春聯沙畫班（揪團）" : (isKidClassLabel(selectedSlotLabel) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
+    const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && isKidClassLabel(selectedSlotLabel) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
     const priceHtml = paid < base
       ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
       : formatMoney(paid);
-    el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${groupMode ? "份" : "人"}</span>`;
+    el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${isKidGroup() ? "份" : "人"}</span>`;
     el.querySelector("strong").textContent = name;
     if (stepIntro) {
       const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
       stepIntro.textContent = groupMode
-        ? "請為每一份選好想做的款式。想現場多做一幅，也可以在每一份下方勾選「加購第二幅」（限同一人）。"
+        ? (isKidGroup() ? "請為每一份選好想做的款式。" : "請為每一位選好想做的款式。") + (addonOk ? `想現場多做一幅，也可以在每一${isKidGroup() ? "份" : "位"}下方勾選「加購第二幅」（限同一人）。` : "")
         : `這個時段的課程已經固定，請為每一位選好想做的款式。${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
     }
   }
@@ -638,7 +647,15 @@ function normalizeInstagram(value) {
     if(sharedNotice)attendeeCoursesEl.after(sharedNotice);
     attendeeCoursesEl.innerHTML = "";
     const next = [];
-    for (let i = 0; i < qty; i++) {
+    // 大人班揪團還沒選課程時，不顯示每位的列，只顯示提示（款式要等課程決定）。
+    const waitingGroupCourse = isAdultGroup() && !lockedCourse;
+    if (waitingGroupCourse) {
+      const hint = document.createElement("p");
+      hint.className = "group-course-hint";
+      hint.textContent = "請先在上方選好這次揪團要做的課程，再為每一位選款式。";
+      attendeeCoursesEl.appendChild(hint);
+    }
+    for (let i = 0; i < (waitingGroupCourse ? 0 : qty); i++) {
       const g = attendeeGroups[i] || { primary: { course: lockedCourse || (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
       next.push(g);
       attendeeCoursesEl.appendChild(renderAttendeeCourseRow(i, g));
@@ -707,7 +724,7 @@ function normalizeInstagram(value) {
       const baseCourse = ADDON_CHOICES_OVERRIDE && Object.keys(ADDON_CHOICES_OVERRIDE).find((k) => ADDON_CHOICES_OVERRIDE[k].label === course);
       if (baseCourse) original = COURSE_PRICE[baseCourse] || original;
       const isGroupAddon = groupMode && ADDON_CHOICES_OVERRIDE && Object.values(ADDON_CHOICES_OVERRIDE).some((a) => a.label === course);
-      return { name: groupMode ? (isGroupAddon ? "親子班・春聯沙畫班（加購第二幅）" : "親子班・春聯沙畫班（揪團）") : course, paid, original };
+      return { name: isKidGroup() ? (isGroupAddon ? "親子班・春聯沙畫班（加購第二幅）" : "親子班・春聯沙畫班（揪團）") : course, paid, original };
     });
     const originalSum = petSum + lineItems.reduce((total, it) => total + it.original, 0);
     const savedTotal = originalSum - sum;
@@ -820,7 +837,7 @@ function normalizeInstagram(value) {
   let selectedDate = null;
   let selectedTime = null;
   // 選到的時段本身的label（2026-12-03新增，給下面formatSlotEndTime()
-  // 算真實時長用）——不同限定班時長不一樣（1.5小時／3.5小時），不能
+  // 算真實時長用）——不同限定班時長不一樣（1.5小時／3小時），不能
   // 再套用SLOT_DURATION_HOURS這個寫死的3小時常數。
   let selectedSlotLabel = "";
 
@@ -839,7 +856,7 @@ function normalizeInstagram(value) {
 
 
   // 常態課程沒有時段標籤可以讀時長，維持原本的3小時假設；春聯這類
-  // 限定班（2026-12-03新增）各自時長不同（1.5／3.5小時），要從時段
+  // 限定班（2026-12-03新增）各自時長不同（1.5／3小時），要從時段
   // 標籤文字裡的「（N小時）」解析出真正的時長，不能整批套用同一個
   // 寫死的常數，否則課程頁顯示的下課時間會跟標籤寫的時長對不起來。
   const DEFAULT_SLOT_DURATION_HOURS = 3;
@@ -857,7 +874,7 @@ function normalizeInstagram(value) {
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
     // 小孩限定・春聯沙畫班的label沒有寫「（N小時）」，實際是1.5小時
     // （2026-12-04補上，不然會被當成預設3小時，下課時間算錯）。
-    if (isKidClassLabel(label)) return 1.5;
+    if (isKidClassLabel(label) || String(label || "").includes("揪團")) return 1.5;
     return DEFAULT_SLOT_DURATION_HOURS;
   }
 
@@ -873,8 +890,12 @@ function normalizeInstagram(value) {
   function updateSelectedSlotSummary() {
     applySlotCourseLock();
     if (selectedDate && selectedTime) {
-      const duration = slotDurationHours(selectedSlotLabel);
-      selectedSlotTextEl.textContent = `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime, duration)}`;
+      const duration = isAdultGroup() && lockedCourse ? slotDurationHours(lockedCourse) : slotDurationHours(selectedSlotLabel);
+      // 大人班揪團每位可選不同課程（流動畫／沙畫1.5小時、羊Diss 3小時），沒有單一的下課時間，
+      // 只顯示開始時間與時長範圍。
+      selectedSlotTextEl.textContent = isAdultGroup() && !lockedCourse
+        ? `${selectedDate}　${selectedTime} 起（依所選課程約 1.5～3 小時）`
+        : `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime, duration)}`;
       selectedSlotEl.hidden = false;
     } else {
       selectedSlotEl.hidden = true;
@@ -1103,7 +1124,7 @@ function normalizeInstagram(value) {
       mk("2026-12-27", "10:00", "流動畫春聯限定班（1.5小時）", 4),
       mk("2027-01-02", "14:00", "沙畫春聯限定班（1.5小時）", 4),
       mk("2027-01-10", "14:00", "流動畫春聯限定班（1.5小時）", 0),
-      mk("2027-01-17", "14:00", "羊Diss春聯限定班（3.5小時）", 4),
+      mk("2027-01-17", "14:00", "羊Diss春聯限定班（3小時）", 4),
       mk("2027-01-23", "10:00", "沙畫春聯限定班（1.5小時）", 4),
       mk("2027-01-24", "14:00", "親子班・春聯沙畫班（1.5小時）", 4),
       mk("2027-01-30", "14:00", "沙畫春聯限定班（1.5小時）", 4),
@@ -1235,7 +1256,7 @@ function normalizeInstagram(value) {
     return true;
   }
 
-  function kidConfirmNeeded() { return groupMode || isKidClassLabel(selectedSlotLabel); }
+  function kidConfirmNeeded() { return isKidGroup() || (!groupMode && isKidClassLabel(selectedSlotLabel)); }
   function kidConfirmOk() { return !kidConfirmNeeded() || !kidConfirmCheckbox || kidConfirmCheckbox.checked; }
   function syncKidConfirm() {
     if (!kidConfirmWrap) return;
@@ -1302,7 +1323,7 @@ function normalizeInstagram(value) {
       platform: currentPlatform,
       note: combinedNote,
     };
-    if (groupMode) payload.groupClass = true;
+    if (groupMode) { payload.groupClass = true; payload.groupType = groupType; }
 
     submitBtn.disabled = true;
     submitBtn.querySelector("span").textContent = "處理中…";
@@ -1478,7 +1499,7 @@ function normalizeInstagram(value) {
       }
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
-        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: "親子班・揪團" }; // 按鈕上的標籤要短，完整名稱只存在後台時段
+        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: groupType === "adult" ? "春聯班・揪團" : "親子班・揪團" }; // 按鈕上的標籤要短，完整名稱只存在後台時段
         if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
         slotsByDate.get(s.date).push(slot);
       });
@@ -1492,12 +1513,54 @@ function normalizeInstagram(value) {
     }
   }
 
-  function enterGroupMode() {
+  // 大人班揪團：整團選一種課程的按鈕列（流動畫／沙畫／羊Diss，顯示4人以上同行價）。
+  function renderGroupCourseChoice() {
+    const banner = document.getElementById("group-mode-banner");
+    if (!banner) return;
+    let box = document.getElementById("group-course-choice");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "group-course-choice";
+      box.className = "group-course-choice";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "選擇這次揪團要做的課程");
+      const exit = document.getElementById("group-mode-exit");
+      banner.insertBefore(box, exit);
+    }
+    box.innerHTML = "";
+    GROUP_ADULT_COURSES.forEach((label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "group-course-choice__btn";
+      btn.setAttribute("aria-pressed", label === groupAdultCourse ? "true" : "false");
+      const name = document.createElement("span");
+      name.className = "group-course-choice__name";
+      name.textContent = label.split("春聯")[0];
+      const dur = document.createElement("span");
+      dur.className = "group-course-choice__dur";
+      dur.textContent = (label.match(/（([^）]+)）/) || [, ""])[1].replace("小時", " 小時");
+      const price = document.createElement("span");
+      price.className = "group-course-choice__price price-text";
+      price.textContent = `${formatMoney(tieredPrice(label, GROUP_QTY))}／位`;
+      btn.append(name, dur, price);
+      btn.addEventListener("click", () => {
+        groupAdultCourse = label;
+        applySlotCourseLock();
+        updateSelectedSlotSummary();
+        renderGroupCourseChoice();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function enterGroupMode(type) {
     if (groupMode) return;
     groupMode = true;
+    groupType = type === "adult" ? "adult" : "kid";
     attendeeGroups = [];
     attendeeExtras = [];
-    lockedCourse = GROUP_COURSE;
+    lockedCourse = groupType === "kid" ? GROUP_COURSE : null;
+    groupAdultCourse = null;
     // 數量欄位本身有max="4"，不放寬的話6會讓表單驗證失敗、按送出沒反應。
     qtyInput.max = String(GROUP_QTY);
     qtyInput.min = String(GROUP_QTY);
@@ -1507,10 +1570,22 @@ function normalizeInstagram(value) {
       qtyField.hidden = true;
       // 步驟1的說明改成揪團專用：份數固定6份，不用再選人數。
       const qtyIntro = qtyField.previousElementSibling;
-      if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = "親子班揪團固定為 6 份，已經幫你確認好，不用另外選人數。";
+      if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = groupType === "adult" ? "大人班揪團固定為 6 位，已經幫你確認好，不用另外選人數。" : "親子班揪團固定為 6 份，已經幫你確認好，不用另外選人數。";
     }
     const banner = document.getElementById("group-mode-banner");
-    if (banner) banner.hidden = false;
+    if (banner) {
+      banner.hidden = false;
+      const title = banner.querySelector(".group-mode-banner__title");
+      const text = banner.querySelector(".group-mode-banner__text");
+      if (groupType === "adult") {
+        if (title) title.textContent = "大人班自行揪團預約";
+        if (text) text.textContent = "整團 6 位一起預約，整團只做同一種課程（一個時段只處理一種材料），請先在下方選好；每位再選自己的款式，流動畫與沙畫的同一人可以加購第二幅（NT$680）。參加者須為高中（含）以上，不開放親友陪同、無法攜帶孩童入場。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。";
+      } else {
+        if (title) title.textContent = "親子班自行揪團預約";
+        if (text) text.textContent = "整團 6 份一起預約，課程為沙畫春聯班、每份 NT$850，請為每一份選好款式，同一人也可以加購第二幅（NT$680）。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。";
+      }
+    }
+    if (groupType === "adult") renderGroupCourseChoice();
     selectedSlotLabel = "";
     renderAttendeeCourses();
     loadGroupAvailability();
@@ -1519,8 +1594,11 @@ function normalizeInstagram(value) {
   }
 
   function bindGroupModeButtons() {
-    const startBtn = document.getElementById("group-class-start");
-    if (startBtn) startBtn.addEventListener("click", enterGroupMode);
+    // 所有 [data-group-start] 按鈕（親子班說明卡、「揪團開班」區塊的大人班／親子班）
+    // 依屬性值決定揪團類型。
+    document.querySelectorAll("[data-group-start]").forEach((btn) => {
+      btn.addEventListener("click", () => enterGroupMode(btn.getAttribute("data-group-start")));
+    });
     const exitBtn = document.getElementById("group-mode-exit");
     // 離開揪團模式直接重新載入頁面，回到一般預約的乾淨狀態（沒有填的資料
     // 會消失，但揪團模式本來就是另一種預約，混著用比較容易出錯）。
