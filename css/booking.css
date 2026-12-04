@@ -1423,16 +1423,23 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 /* 特別場次（本檔期唯一一場／親子限定）：整個日期時間格子套淡淡的品牌色底，
    底部補一行小字說明，取代原本課程欄旁邊不夠明顯的小徽章。 */
-.schedule-table td.schedule-table__cell--highlight {
-  background: color-mix(in srgb, var(--color-brand) 12%, transparent);
-  border-radius: 8px;
+.schedule-table tr.schedule-table__row--highlight td {
+  background: color-mix(in srgb, var(--color-text-secondary) 15%, transparent);
+}
+.schedule-table tr.schedule-table__row--highlight td:first-child {
+  border-radius: 8px 0 0 8px;
   padding-left: 0.75rem;
+}
+.schedule-table tr.schedule-table__row--highlight td:last-child {
+  border-radius: 0 8px 8px 0;
   padding-right: 0.75rem;
 }
 .schedule-table__note {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 4px;
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-brand);
+  color: var(--color-effort);
 }

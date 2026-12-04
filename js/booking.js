@@ -688,13 +688,20 @@ function normalizeInstagram(value) {
   // 寫死的常數，否則課程頁顯示的下課時間會跟標籤寫的時長對不起來。
   const DEFAULT_SLOT_DURATION_HOURS = 3;
 
+  // 親子班判斷（2026-12-04）：後台時段名稱可能叫「小孩限定・…」或
+  // 「親子班・…」，兩種寫法都認，之後改名不會讓圖示／下課時間失效。
+  function isKidClassLabel(label) {
+    const l = String(label || "");
+    return l.includes("小孩") || l.includes("親子班");
+  }
+
   function slotDurationHours(label) {
     const match = String(label || "").match(/([\d.]+)\s*小時/);
     const parsed = match ? Number(match[1]) : NaN;
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
     // 小孩限定・春聯沙畫班的label沒有寫「（N小時）」，實際是1.5小時
     // （2026-12-04補上，不然會被當成預設3小時，下課時間算錯）。
-    if (String(label || "").includes("小孩限定")) return 1.5;
+    if (isKidClassLabel(label)) return 1.5;
     return DEFAULT_SLOT_DURATION_HOURS;
   }
 
@@ -780,8 +787,8 @@ function normalizeInstagram(value) {
       btn.setAttribute("aria-pressed", ds === selectedDate ? "true" : "false");
       // 這天有小孩限定班就把小圓點換成小朋友線條圖示（2026-12-04新增，
       // 跟時段按鈕標籤上的圖示同一款），不用點進去才知道是親子場。
-      const hasKid = daySlots.some((s) => String(s.label || "").includes("小孩"));
-      const kidIcon = '<span class="booking-calendar__day-kid" aria-label="親子場"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M7 20c0-3 2-5 5-5s5 2 5 5"/></svg></span>';
+      const hasKid = daySlots.some((s) => isKidClassLabel(s.label));
+      const kidIcon = '<span class="booking-calendar__day-kid" aria-label="親子場"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg></span>';
       btn.innerHTML = isFull
         ? `<span>${d}</span><span class="booking-calendar__day-label">額滿</span>`
         : `<span>${d}</span>${hasKid && !isPast ? kidIcon : '<span class="booking-calendar__day-dot" aria-hidden="true"></span>'}`;
@@ -844,10 +851,10 @@ function normalizeInstagram(value) {
           // 用線條圖示而不是文字/emoji，跟全站既有的icon風格一致）；
           // label文字本身還是用appendChild文字節點塞進去，不是innerHTML，
           // 避免後台填的標籤文字被當成HTML解析。
-          if (s.label.includes("小孩")) {
+          if (isKidClassLabel(s.label)) {
             const icon = document.createElement("span");
             icon.className = "booking-timeslot-inline__tag-icon";
-            icon.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M7 20c0-3 2-5 5-5s5 2 5 5"/></svg>';
+            icon.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg>';
             tagEl.appendChild(icon);
           }
           tagEl.appendChild(document.createTextNode(s.label));
@@ -963,7 +970,7 @@ function normalizeInstagram(value) {
     holders.forEach((holder) => {
       const key = holder.getAttribute("data-course-slots");
       holder.innerHTML = "";
-      const matches = all.filter((sl) => sl.date >= todayStr && String(sl.label || "").includes(key));
+      const matches = all.filter((sl) => sl.date >= todayStr && key.split("|").some((k) => String(sl.label || "").includes(k)));
       if (!matches.length) {
         const empty = document.createElement("p");
         empty.className = "course-slot-chips__empty";
