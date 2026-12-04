@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix37">
+  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix39">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -348,6 +348,20 @@
           <li>家長也想自己動手做一份的話，建議先陪小朋友完成再接著做自己的，需報名兩份</li>
           <li>跟一般沙畫春聯班是同一套配色、同一個圖樣，差別只在這一場有家長陪同、步調會放慢一點</li>
         </ul>
+        <div class="group-class-card">
+          <p class="group-class-card__title">自行揪團開班</p>
+          <p class="group-class-card__lead">親子班也開放自行揪團，湊滿 6 份就能開班，揪好人之後再選日期與時段，整團一起預約。</p>
+          <ul class="course-bullets">
+            <li><strong>1 份</strong>＝1 位小孩加 1 位大人；1 位小孩加 2 位大人算 2 份</li>
+            <li>每位小孩都要有大人全程陪同輔助製作，小孩無法自己完成</li>
+            <li>不接受「2 位大人帶 4 位小孩」這類大人比小孩少的組合，現場無法代為照顧小孩</li>
+            <li>小學 6 年級到國中生（6～9 年級）可以自己參加，單獨算 1 份；高中生可直接預約一般場次</li>
+            <li>揪團價比照 4 人以上同行，<strong>NT$850／份</strong></li>
+            <li>現場須完成 6 份，預約後人數不可減少；如有人臨時無法出席，請自行找人遞補，或由同行者代為完成</li>
+            <li>僅限春聯沙畫班</li>
+          </ul>
+          <button type="button" class="work__cta work__cta--primary group-class-card__cta" id="group-class-start">我要揪團預約（6 份）</button>
+        </div>
       </div>
     </section>
 
@@ -457,6 +471,12 @@
     </section>
 
     <div class="booking-form-view" id="booking-form-view">
+      <div class="group-mode-banner" id="group-mode-banner" hidden>
+        <p class="group-mode-banner__title">親子班自行揪團預約</p>
+        <p class="group-mode-banner__text">整團 6 份一起預約，課程為沙畫春聯班、每份 NT$850，請為每一份選好款式。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。</p>
+        <p class="group-mode-banner__empty" id="group-mode-empty" hidden>目前沒有可以揪團的時段，請私訊我們協助安排。</p>
+        <button type="button" class="text-link" id="group-mode-exit">取消揪團，回到一般預約</button>
+      </div>
       <div class="chapter guest-entry-notice">
         <p><strong>免登入，直接預約。</strong>填寫下方資料並完成付款即可保留名額，確認信會寄到您填寫的 Email；信內附有免登入管理連結。</p>
         <p class="guest-entry-notice__member">想累積消費點數、提早知道活動優惠？可以先<a class="text-link" href="../account/">加入會員</a>（用 Email 驗證碼就能登入，不用設密碼）。課程與購物消費每滿 NT$100 回饋 1 點，課程點數於上完課後入帳，2026 年 12 月起的課程適用。</p>
@@ -775,7 +795,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix11"></script>
+  <script src="../js/booking.js?v=20261204-fix13"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>

@@ -231,7 +231,9 @@ function normalizeInstagram(value) {
     const currentValue = attendeeGroups[attendeeIndex].primary.course;
     coursePickerList.innerHTML = "";
     const slotIsCampaign = isSpringCampaignLabel(selectedSlotLabel);
-    const options = COURSE_CATALOG.filter((c) => isSpringCampaignLabel(c.label) === slotIsCampaign);
+    const options = groupMode
+      ? COURSE_CATALOG.filter((c) => c.label === GROUP_COURSE)
+      : COURSE_CATALOG.filter((c) => isSpringCampaignLabel(c.label) === slotIsCampaign);
     options.forEach((c) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
@@ -343,12 +345,21 @@ function normalizeInstagram(value) {
   const qtyInput = document.getElementById("booking-qty");
 
 
-  const MAX_QTY = 4;
+  // 親子班「自行揪團開班」模式（2026-12-04新增）：整團固定6份、課程固定
+  // 沙畫春聯限定班、時段只能選後台回報「可揪團」的空時段，一般預約維持
+  // 1～4人。進入／離開由春聯頁的按鈕觸發（見enterGroupMode()）。
+  const NORMAL_MAX_QTY = 4;
+  const GROUP_QTY = 6;
+  const GROUP_COURSE = "沙畫春聯限定班（1.5小時）";
+  let groupMode = false;
+  function maxQty() { return groupMode ? GROUP_QTY : NORMAL_MAX_QTY; }
+  const MAX_QTY = NORMAL_MAX_QTY; // 保留給註解／舊引用，實際請用maxQty()
 
   function currentQty() {
+    if (groupMode) return GROUP_QTY;
     const n = Number(qtyInput.value);
     if (!Number.isInteger(n) || n < 1) return 1;
-    if (n > MAX_QTY) return MAX_QTY;
+    if (n > maxQty()) return maxQty();
     return n;
   }
 
@@ -445,7 +456,7 @@ function normalizeInstagram(value) {
     // 把addon掛到同一個attendeeGroups[i]上面（不是多開一個attendee），
     // 立刻接著跳出款式選擇。單筆預約總份數（flattenCourses().length）
     // 達到MAX_QTY時停用勾選框，呼應後端qty<=MAX_QTY的硬性上限。
-    const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    const addonChoice = !groupMode && existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
       // .confirm-field是column排列（給文字輸入框用），勾選框要用
@@ -456,7 +467,7 @@ function normalizeInstagram(value) {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = Boolean(g.addon);
-      const atLimit = !g.addon && flattenCourses().length >= MAX_QTY;
+      const atLimit = !g.addon && flattenCourses().length >= maxQty();
       checkbox.disabled = atLimit;
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
@@ -471,7 +482,7 @@ function normalizeInstagram(value) {
       label.append(checkbox, document.createTextNode(`現場加購第二幅（同一人）＋${formatMoney(addonChoice.price)}`));
       if (atLimit) {
         const limitNote = document.createElement("small");
-        limitNote.textContent = `已達單筆預約上限${MAX_QTY}份作品`;
+        limitNote.textContent = `已達單筆預約上限${maxQty()}份作品`;
         label.append(limitNote);
       }
       row.append(label);
@@ -514,7 +525,7 @@ function normalizeInstagram(value) {
     attendeeCoursesEl.innerHTML = "";
     const next = [];
     for (let i = 0; i < qty; i++) {
-      const g = attendeeGroups[i] || { primary: { course: i === 0 && presetCourse ? presetCourse : "", design: null }, addon: null };
+      const g = attendeeGroups[i] || { primary: { course: groupMode ? GROUP_COURSE : (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
       next.push(g);
       attendeeCoursesEl.appendChild(renderAttendeeCourseRow(i, g));
     }
@@ -653,10 +664,10 @@ function normalizeInstagram(value) {
   function syncQtyButtons() {
     const n = currentQty();
     if (qtyMinusBtn) qtyMinusBtn.disabled = n <= 1;
-    if (qtyPlusBtn) qtyPlusBtn.disabled = n >= MAX_QTY;
+    if (qtyPlusBtn) qtyPlusBtn.disabled = n >= maxQty();
   }
   function stepQty(delta) {
-    qtyInput.value = String(Math.min(MAX_QTY, Math.max(1, currentQty() + delta)));
+    qtyInput.value = String(Math.min(maxQty(), Math.max(1, currentQty() + delta)));
     qtyInput.dispatchEvent(new Event("input", { bubbles: true }));
   }
   if (qtyMinusBtn) qtyMinusBtn.addEventListener("click", () => stepQty(-1));
@@ -886,7 +897,7 @@ function normalizeInstagram(value) {
           selectedDate = ds;
           selectedTime = s.time;
           selectedSlotLabel = s.label || "";
-          if (isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
+          if (!groupMode && isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
             attendeeGroups.forEach((g) => { g.primary = { course: "", design: null }; g.addon = null; });
             renderAttendeeCourses();
           }
@@ -1128,6 +1139,7 @@ function normalizeInstagram(value) {
       platform: currentPlatform,
       note: combinedNote,
     };
+    if (groupMode) payload.groupClass = true;
 
     submitBtn.disabled = true;
     submitBtn.querySelector("span").textContent = "處理中…";
@@ -1288,6 +1300,58 @@ function normalizeInstagram(value) {
     todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
     renderAttendeeCourses();
     loadAvailability();
+    bindGroupModeButtons();
+  }
+
+  // ---- 親子班自行揪團模式 ----
+  async function loadGroupAvailability() {
+    try {
+      const res = await fetch(`${API_BASE}/api/course-booking?action=group-options`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "載入揪團時段失敗");
+      slotsByDate = new Map();
+      (data.slots || []).forEach((s) => {
+        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: data.label || "親子班・春聯沙畫班（自行揪團，6份開班）" };
+        if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
+        slotsByDate.get(s.date).push(slot);
+      });
+      selectedDate = null; selectedTime = null; selectedSlotLabel = ""; slotIdInput.value = "";
+      renderCalendar();
+      autoSelectFirstAvailableDate();
+      const hint = document.getElementById("group-mode-empty");
+      if (hint) hint.hidden = slotsByDate.size > 0;
+    } catch (err) {
+      showError(`載入揪團時段失敗：${err.message}`);
+    }
+  }
+
+  function enterGroupMode() {
+    if (groupMode) return;
+    groupMode = true;
+    attendeeGroups = [];
+    attendeeExtras = [];
+    // 數量欄位本身有max="4"，不放寬的話6會讓表單驗證失敗、按送出沒反應。
+    qtyInput.max = String(GROUP_QTY);
+    qtyInput.min = String(GROUP_QTY);
+    qtyInput.value = String(GROUP_QTY);
+    const qtyField = document.querySelector(".booking-qty-field");
+    if (qtyField) qtyField.hidden = true;
+    const banner = document.getElementById("group-mode-banner");
+    if (banner) banner.hidden = false;
+    selectedSlotLabel = "";
+    renderAttendeeCourses();
+    loadGroupAvailability();
+    const target = document.getElementById("booking-form-view") || form;
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function bindGroupModeButtons() {
+    const startBtn = document.getElementById("group-class-start");
+    if (startBtn) startBtn.addEventListener("click", enterGroupMode);
+    const exitBtn = document.getElementById("group-mode-exit");
+    // 離開揪團模式直接重新載入頁面，回到一般預約的乾淨狀態（沒有填的資料
+    // 會消失，但揪團模式本來就是另一種預約，混著用比較容易出錯）。
+    if (exitBtn) exitBtn.addEventListener("click", () => { window.location.href = window.location.pathname + "#booking-form-view"; window.location.reload(); });
   }
 
   if (document.readyState === "loading") {

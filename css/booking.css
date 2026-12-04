@@ -1668,3 +1668,55 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .course-bullets li + li {
   margin-top: var(--space-2);
 }
+
+/* 親子班「自行揪團開班」說明卡（2026-12-04新增）。 */
+.group-class-card {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+}
+.group-class-card__title {
+  margin: 0;
+  font-weight: 700;
+}
+.group-class-card__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+/* 親子班自行揪團模式（2026-12-04新增）：說明卡按鈕、預約表單上方的模式提示。 */
+.group-class-card__cta {
+  margin-top: var(--space-4);
+}
+.group-mode-banner {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+}
+.group-mode-banner[hidden] {
+  display: none;
+}
+.group-mode-banner__title {
+  margin: 0;
+  font-weight: 700;
+}
+.group-mode-banner__text {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+.group-mode-banner__empty {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-effort);
+}
+.group-mode-banner__empty[hidden] {
+  display: none;
+}
+.booking-qty-field[hidden] {
+  display: none;
+}
