@@ -1273,8 +1273,16 @@ function normalizeInstagram(value) {
     });
   }
 
+  function scrollToBookingForm() {
+    const target = document.getElementById("booking-form-view") || form;
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function enterGroupMode(type) {
-    if (groupMode) return;
+    if (groupMode) {
+      scrollToBookingForm();
+      return;
+    }
     groupMode = true;
     groupType = type === "adult" ? "adult" : "kid";
     attendeeGroups = [];
@@ -1307,8 +1315,7 @@ function normalizeInstagram(value) {
     selectedSlotLabel = "";
     renderAttendeeCourses();
     loadGroupAvailability();
-    const target = document.getElementById("booking-form-view") || form;
-    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToBookingForm();
   }
 
   function bindGroupModeButtons() {
