@@ -222,6 +222,17 @@ function normalizeInstagram(value) {
     });
   }
 
+  // 依課程名稱＋已選款式名稱，查出對應的縮圖路徑（2026-12-04新增）：
+  // 「已選款式：OO（點擊更換）」原本只有文字，使用者反映看不出選了
+  // 什麼圖案，這裡讓文字連結旁邊能帶上一張小縮圖。查不到就回傳null，
+  // 呼叫端就不插入img，不會顯示破圖。
+  function findDesignImage(courseLabel, designName) {
+    const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[courseLabel];
+    if (!designs || !designName) return null;
+    const match = designs.find((d) => d.name === designName);
+    return match ? match.image : null;
+  }
+
   // slotKey: "primary"（首幅）或 "addon"（加購第二幅）。courseLabel固定
   // 用全額課程名稱查款式清單，加購的款式跟首幅共用同一份縮圖清單
   // （同一門課、同一套圖樣，不用為加購另外維護一份）。
@@ -355,7 +366,10 @@ function normalizeInstagram(value) {
       const designRow = document.createElement("button");
       designRow.type = "button";
       designRow.className = "attendee-course-row__design-link";
-      designRow.textContent = g.primary.design ? `已選款式：${g.primary.design}（點擊更換）` : "請選擇款式圖案";
+      const designImg = findDesignImage(existing, g.primary.design);
+      designRow.innerHTML = designImg
+        ? `<img src="${designImg}" alt="" aria-hidden="true"><span>已選款式：${g.primary.design}（點擊更換）</span>`
+        : `<span>${g.primary.design ? `已選款式：${g.primary.design}（點擊更換）` : "請選擇款式圖案"}</span>`;
       designRow.addEventListener("click", () => openDesignPickerSheet(i, "primary", existing));
       row.append(designRow);
     }
@@ -368,7 +382,11 @@ function normalizeInstagram(value) {
     const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
-      label.className = "confirm-field booking-pet-addon attendee-addon-toggle";
+      // .confirm-field是column排列（給文字輸入框用），勾選框要用
+      // .confirm-checkbox這個row排列的元件（跟#pet-addon-consent-label
+      // 同一套），不然checkbox會跑到文字上方而不是文字左邊
+      // （2026-12-04修正：原本誤用了.confirm-field）。
+      label.className = "confirm-checkbox attendee-addon-toggle";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = Boolean(g.addon);
@@ -396,7 +414,10 @@ function normalizeInstagram(value) {
           const addonDesignRow = document.createElement("button");
           addonDesignRow.type = "button";
           addonDesignRow.className = "attendee-course-row__design-link";
-          addonDesignRow.textContent = g.addon.design ? `加購款式：${g.addon.design}（點擊更換）` : "請選擇加購款式圖案";
+          const addonDesignImg = findDesignImage(existing, g.addon.design);
+          addonDesignRow.innerHTML = addonDesignImg
+            ? `<img src="${addonDesignImg}" alt="" aria-hidden="true"><span>加購款式：${g.addon.design}（點擊更換）</span>`
+            : `<span>${g.addon.design ? `加購款式：${g.addon.design}（點擊更換）` : "請選擇加購款式圖案"}</span>`;
           addonDesignRow.addEventListener("click", () => openDesignPickerSheet(i, "addon", existing));
           row.append(addonDesignRow);
         }
@@ -477,9 +498,20 @@ function normalizeInstagram(value) {
     // 2026-12-03：團體優惠級距要用headcount（實際出席人數），不是
     // pieces.length（總份數），否則1人加購2幅會被誤套2人同行價，跟
     // 後端priceForAttendees(courses, headcount)算出來的金額不一致。
-    const sum=totals.big*700+totals.small*500+pieces.reduce((total,course)=>total+tieredPrice(course,headcount),0);
+    const petSum = totals.big*700+totals.small*500;
+    const sum = petSum + pieces.reduce((total,course)=>total+tieredPrice(course,headcount),0);
+    // 2人／4人以上同行有團體優惠時，原價（1人價）打折前後都顯示出來
+    // （2026-12-03新增）：使用者反映要讓客人看到自己省了多少，不是
+    // 只顯示折扣後的總價，不然感受不到「揪越多人越划算」的誘因。沒有
+    // 優惠可比（通用booking/頁面、或剛好只有1人）時originalSum會跟
+    // sum一樣，就只顯示單一價格，不會無緣無故多出一個刪除線。
+    const originalSum = petSum + pieces.reduce((total,course)=>total+tieredPrice(course,1),0);
     const deposit = Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
-    totalPriceEl.textContent = formatMoney(sum);
+    if (originalSum > sum) {
+      totalPriceEl.innerHTML = `<s class="price-discount__original">${formatMoney(originalSum)}</s> <span class="price-discount__final">${formatMoney(sum)}</span>`;
+    } else {
+      totalPriceEl.textContent = formatMoney(sum);
+    }
     totalDepositEl.textContent = formatMoney(deposit);
     totalBalanceEl.textContent = formatMoney(sum - deposit);
     const piecesEl = document.getElementById('booking-total-pieces');

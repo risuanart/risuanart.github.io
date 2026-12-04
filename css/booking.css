@@ -923,11 +923,14 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   transform: scale(var(--colorway-scale, 1.44)) scale(1.04);
 }
 
-/* 已選款式／更換款式的小連結（2026-12-03新增），跟課程選擇按鈕放在
-   同一排attendee-course-row裡，用底線文字區分它不是主要按鈕。 */
+/* 已選款式／更換款式的小連結（2026-12-03新增，2026-12-04補上縮圖），
+   跟課程選擇按鈕放在同一排attendee-course-row裡，用底線文字區分它
+   不是主要按鈕。文字旁補一張小縮圖，讓客人一眼確認自己選的款式長
+   什麼樣子，不是只能靠款式名稱腦補。 */
 .attendee-course-row__design-link {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   border: none;
   background: none;
   padding: 0;
@@ -935,16 +938,34 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font: inherit;
   font-size: var(--font-size-sm);
   color: var(--color-brand);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
+.attendee-course-row__design-link span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.attendee-course-row__design-link img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(20, 20, 10, 0.16));
+}
+
+/* .confirm-checkbox本身不會換行（給短文案用），這裡的文字＋限制
+   提示比較長，改成允許換行，提示文字獨立佔一行、對齊在checkbox
+   右邊（跟文字對齊，不是貼著checkbox）。 */
+.attendee-addon-toggle {
+  flex-wrap: wrap;
+}
+
 .attendee-addon-toggle small {
-  display: block;
+  flex-basis: 100%;
+  margin-left: 24px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
-  margin-top: var(--space-1);
 }
 
 /* 「共N份作品」提示行（2026-12-03新增，headcount跟總份數拆開後才會
@@ -953,6 +974,21 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   justify-content: center;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+/* .booking-total__row本身是author normal規則的display:flex（手機寬度
+   下還有#booking-form .booking-total__row{display:grid}優先權更高），
+   都蓋過瀏覽器內建的[hidden]{display:none}（UA樣式永遠輸給作者樣式，
+   不管selector specificity），這個頁面先前就踩過同樣的雷
+   （見cart.css .order-sheet__line--discount[hidden]的註解）。這裡要
+   用一樣高的specificity（#booking-form起頭）蓋掉手機那條grid規則，
+   不然JS設定hidden=true時這行還是會顯示出來。 */
+.booking-total__row--pieces[hidden] {
+  display: none;
+}
+
+#booking-form .booking-total__row--pieces[hidden] {
+  display: none;
 }
 
 /* 流動畫春聯限定班：4色並排展示影片（2026-12-03新增，2026-12-03
