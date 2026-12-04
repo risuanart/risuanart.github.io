@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix26">
+  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix33">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -277,6 +277,17 @@
       <figure class="full-color-set">
         <img src="../assets/images/products/sand-art-24color/sand-art-72color-groups.jpg" alt="現場可自由搭配的 72 色沙畫全色組（A、B、C 三組各 24 色）" width="2000" height="533" loading="lazy" decoding="async">
       </figure>
+      <p class="chapter__intro">除了 72 色沙，現場也能使用金箔碎片和亮粉，替作品加上閃耀的點綴。</p>
+      <div class="live-extra-grid">
+        <figure class="live-extra">
+          <img src="../assets/images/products/sand-art-24color/live-foil-trio.jpg" alt="金箔碎片：金、銀、玫瑰金三色" loading="lazy" decoding="async">
+          <figcaption><strong>金箔碎片</strong><span>金、銀、玫瑰金</span></figcaption>
+        </figure>
+        <figure class="live-extra">
+          <img src="../assets/images/products/sand-art-24color/live-glitter-duo.jpg" alt="亮粉：鉑金、香檳銀兩色" loading="lazy" decoding="async">
+          <figcaption><strong>亮粉</strong><span>鉑金、香檳銀</span></figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="chapter fade-in delay-2">
@@ -415,6 +426,7 @@
     <div class="booking-form-view" id="booking-form-view">
       <div class="chapter guest-entry-notice">
         <p><strong>免登入，直接預約。</strong>填寫下方資料並完成付款即可保留名額，確認信會寄到您填寫的 Email；信內附有免登入管理連結。</p>
+        <p class="guest-entry-notice__member">想累積消費點數、提早知道活動優惠？可以先<a class="text-link" href="../account/">加入會員</a>（用 Email 驗證碼就能登入，不用設密碼）。課程與購物消費每滿 NT$100 回饋 1 點，課程點數於上完課後入帳，2026 年 12 月起的課程適用。</p>
       </div>
       <form id="booking-form">
 
@@ -424,9 +436,9 @@
           <div class="confirm-field booking-qty-field">
             <span id="booking-qty-label">人數（最多 4 人）</span>
             <div class="booking-qty-stepper">
-              <button type="button" class="booking-qty-btn" id="booking-qty-minus" aria-label="減少人數"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <button type="button" class="booking-qty-btn" id="booking-qty-minus" aria-label="減少人數"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
               <input type="number" id="booking-qty" min="1" max="4" value="1" inputmode="numeric" aria-labelledby="booking-qty-label">
-              <button type="button" class="booking-qty-btn" id="booking-qty-plus" aria-label="增加人數"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+              <button type="button" class="booking-qty-btn" id="booking-qty-plus" aria-label="增加人數"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
           </div>
         </section>
@@ -580,6 +592,14 @@
             </a>
           </div>
         </div>
+        <div class="booking-member-card" id="booking-member-card" hidden>
+          <span class="booking-member-card__icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"/></svg></span>
+          <div class="booking-member-card__body">
+            <p class="booking-member-card__title">加入會員，累積消費點數</p>
+            <p class="booking-member-card__text">這次的課程消費上完課後會累積點數（每滿 NT$100 回饋 1 點），也能第一時間知道活動與優惠。用預約時填的 Email 登入就能看到紀錄，不用設密碼。</p>
+            <a class="work__cta" href="../account/">前往加入會員</a>
+          </div>
+        </div>
         <p style="text-align:center;"><a class="text-link" href="../">回到首頁</a></p>
       </section>
       <section class="chapter" id="result-pending" hidden>
@@ -722,7 +742,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix10"></script>
+  <script src="../js/booking.js?v=20261204-fix11"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>

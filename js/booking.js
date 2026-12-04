@@ -1232,6 +1232,14 @@ function normalizeInstagram(value) {
           data.courses
         )}，已付預約金 ${formatMoney(data.depositAmount)}${balanceText}。期待與您見面！`;
         renderDmCard(data);
+        // 還不是會員的人，付款成功後多一張「加入會員累積點數」邀請卡
+        // （2026-12-04新增）；已登入就不顯示，不打擾。
+        const memberCard = document.getElementById("booking-member-card");
+        if (memberCard) {
+          let isMember = false;
+          try { isMember = !!(window.RisuanAccount && window.RisuanAccount.getCustomer && window.RisuanAccount.getCustomer()); } catch (e) { isMember = false; }
+          memberCard.hidden = isMember;
+        }
         return;
       }
       if (data.status === "pending" && attempt < 6) {
