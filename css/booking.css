@@ -1583,3 +1583,88 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 /* 兩張圖的背景白底色號略有不同，容器底色各自對色避免邊緣出現色差。 */
 .live-extra:nth-child(1) img { background: #f6f5f3; }
 .live-extra:nth-child(2) img { background: #f3f2f0; }
+
+/* 春聯限定課標題區（2026-12-04新增）：沿用一般課程頁hero的英文小標、
+   大標、價格／時間／尺寸三欄排版（字級直接沿用一般課程頁的 --page-title-font-size，不另外放大），這裡把課程標題區置中對齊，場次按鈕
+   接在下面。 */
+.course-heading {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+}
+.course-heading .kid-badge {
+  display: block;
+  width: fit-content;
+  margin: var(--space-2) auto 0;
+}
+.chapter__block .course-slot-chips {
+  margin-bottom: var(--space-4);
+}
+
+/* 春聯頁「揪越多人」價格卡合併成一格（2026-12-04）：左欄人數級距，右邊
+   兩欄分別是流動畫／沙畫與羊Diss的每人價格，4人以上那一列用強調色。 */
+.price-tier-grid--single {
+  grid-template-columns: 1fr;
+}
+.price-tier-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.price-tier-table__caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.price-tier-table th,
+.price-tier-table td {
+  padding: var(--space-4) var(--space-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-secondary) 18%, transparent);
+}
+.price-tier-table thead th {
+  border-top: none;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+.price-tier-table tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.price-tier-table td {
+  font-family: var(--price-font-family);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+.price-tier-table__best th,
+.price-tier-table__best td {
+  color: var(--color-effort);
+  font-weight: 700;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 課程說明條列式重點（2026-12-04新增）：親子班原本是一大段文字，
+   拆成短句bullet，字級比課前須知稍大、用主要文字色，重點好掃讀。 */
+.course-bullets {
+  margin: var(--space-4) 0 0;
+  padding-left: 1.2em;
+  font-size: var(--font-size-sm);
+  line-height: 1.75;
+  color: var(--color-text-primary);
+}
+.course-bullets li + li {
+  margin-top: var(--space-2);
+}
