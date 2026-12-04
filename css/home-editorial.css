@@ -243,8 +243,19 @@
 
 @media (min-width: 769px) {
   .home-entry-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
+}
+
+.home-entry--seasonal .home-entry__media img {
+  object-position: center 38%;
+}
+
+.home-entry--seasonal .home-entry__eyebrow {
+  color: color-mix(in srgb, var(--color-surface-light) 85%, transparent);
+  letter-spacing: 0.12em;
 }
 
 @media (max-width: 768px) {

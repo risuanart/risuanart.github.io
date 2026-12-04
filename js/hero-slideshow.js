@@ -1,3 +1,10 @@
+(function () {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
+  document.querySelectorAll("[data-visible-until]").forEach((el) => {
+    if (today > el.dataset.visibleUntil) el.remove();
+  });
+})();
+
 
 
 
