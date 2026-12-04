@@ -97,6 +97,10 @@ function normalizeInstagram(value) {
   const totalDepositEl = document.getElementById("booking-total-deposit");
   const totalBalanceEl = document.getElementById("booking-total-balance");
   const agreeNoticeCheckbox = document.getElementById("booking-agree-notice");
+  // 親子班（含揪團）送出前要多勾一個「小學4年級（含）以下一定要有大人陪同」確認
+  // （2026-12-04新增）：只有選到親子班時段或進入揪團模式才顯示，一般課程不受影響。
+  const kidConfirmWrap = document.getElementById("kid-confirm-wrap");
+  const kidConfirmCheckbox = document.getElementById("booking-kid-confirm");
 
 
 
@@ -137,6 +141,7 @@ function normalizeInstagram(value) {
     });
   });
   agreeNoticeCheckbox.addEventListener("change", updateSubmitState);
+  if (kidConfirmCheckbox) kidConfirmCheckbox.addEventListener("change", updateSubmitState);
 
 
 
@@ -446,8 +451,9 @@ function normalizeInstagram(value) {
   // 款式選擇卡（2026-12-04重新設計，取代原本底線文字連結）：左邊款式縮圖、
   // 中間「款式圖案」小標＋款式名稱（中文粗體、英文淡色小字）、右邊「更換／
   // 選擇」提示；還沒選時是虛線框＋「請選擇款式圖案」。整張卡都是按鈕。
-  function designPickerCardHtml(img, name, kind) {
-    const label = kind === "addon" ? "加購款式" : "款式圖案";
+  function designPickerCardHtml(img, name, kind, hasAddon) {
+    // 有加購時，第一幅與加購的卡片小標要分得出來：第一幅款式／第二幅（加購）款式
+    const label = kind === "addon" ? "第二幅（加購）款式" : (hasAddon ? "第一幅款式" : "款式圖案");
     const arrow = '<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
     if (!name) {
       return `<span class="design-picker-card__thumb design-picker-card__thumb--empty" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -493,7 +499,7 @@ function normalizeInstagram(value) {
       designRow.type = "button";
       designRow.className = "design-picker-card" + (g.primary.design ? "" : " is-empty");
       const designImg = findDesignImage(existing, g.primary.design);
-      designRow.innerHTML = designPickerCardHtml(designImg, g.primary.design, "primary");
+      designRow.innerHTML = designPickerCardHtml(designImg, g.primary.design, "primary", Boolean(g.addon));
       designRow.addEventListener("click", () => openDesignPickerSheet(i, "primary", existing));
       row.append(designRow);
     }
@@ -537,7 +543,7 @@ function normalizeInstagram(value) {
         if (designs) {
           const addonDesignRow = document.createElement("button");
           addonDesignRow.type = "button";
-          addonDesignRow.className = "design-picker-card" + (g.addon.design ? "" : " is-empty");
+          addonDesignRow.className = "design-picker-card design-picker-card--addon" + (g.addon.design ? "" : " is-empty");
           const addonDesignImg = findDesignImage(existing, g.addon.design);
           addonDesignRow.innerHTML = designPickerCardHtml(addonDesignImg, g.addon.design, "addon");
           addonDesignRow.addEventListener("click", () => openDesignPickerSheet(i, "addon", existing));
@@ -1229,10 +1235,19 @@ function normalizeInstagram(value) {
     return true;
   }
 
+  function kidConfirmNeeded() { return groupMode || isKidClassLabel(selectedSlotLabel); }
+  function kidConfirmOk() { return !kidConfirmNeeded() || !kidConfirmCheckbox || kidConfirmCheckbox.checked; }
+  function syncKidConfirm() {
+    if (!kidConfirmWrap) return;
+    const need = kidConfirmNeeded();
+    kidConfirmWrap.hidden = !need;
+    if (!need && kidConfirmCheckbox) kidConfirmCheckbox.checked = false;
+  }
   function updateSubmitState() {
+    syncKidConfirm();
     const qty = currentQty();
     const allCoursesPicked = attendeeGroups.length === qty && attendeeGroups.every(groupComplete);
-    submitBtn.disabled = !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked);
+    submitBtn.disabled = !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked && kidConfirmOk());
   }
 
   form.addEventListener("submit", async (event) => {
@@ -1251,6 +1266,10 @@ function normalizeInstagram(value) {
     const missingDesignIndex = attendeeGroups.findIndex((g) => !groupComplete(g));
     if (missingDesignIndex !== -1) {
       showError(`請幫第${missingDesignIndex + 1}位選擇想做的款式圖案`);
+      return;
+    }
+    if (!kidConfirmOk()) {
+      showError("請先勾選確認：每位小學 4 年級（含）以下的小朋友，都會有一位大人全程陪同");
       return;
     }
     if (!agreeNoticeCheckbox.checked) {

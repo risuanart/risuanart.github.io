@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix63">
+  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix65">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -351,6 +351,7 @@
           <li><strong>本檔期僅此一場：1/24（日）14:00</strong></li>
           <li>這一場特別開放親子同行；一般場次（流動畫、沙畫、羊Diss限定班）僅開放高中（含）以上學員，不開放親友陪同、無法攜帶孩童入場</li>
           <li>需由一位家長全程陪同參加，小朋友製作時家長在旁協助</li>
+          <li>小學 4 年級（含）以下的小朋友一定要有大人全程陪同；小學 5 年級以上可以自己操作</li>
           <li>一位大人帶一位小孩，一起完成一份作品，算一份</li>
           <li>一位小孩僅限一位家長陪同；第二位大人若想一起參加，需另外報名一份，自己動手做（預約時人數填 2 人）</li>
           <li>跟一般沙畫春聯班是同一套配色、同一個圖樣，差別只在這一場有家長陪同、步調會放慢一點</li>
@@ -362,7 +363,7 @@
             <li><strong>1 份</strong>＝1 位小孩加 1 位大人；1 位小孩加 2 位大人算 2 份</li>
             <li>每位小孩都要有大人全程陪同輔助製作，小孩無法自己完成</li>
             <li>不接受「2 位大人帶 4 位小孩」這類大人比小孩少的組合，現場無法代為照顧小孩</li>
-            <li>小學 6 年級到國中生（6～9 年級）可以自己參加，單獨算 1 份</li>
+            <li>小學 5 年級到國中生（5～9 年級）可以自己參加，單獨算 1 份；小學 4 年級（含）以下一定要有大人陪同</li>
             <li>揪團價比照 4 人以上同行，<strong>NT$850／份</strong></li>
             <li>現場須完成 6 份，預約後人數不可減少；如有人臨時無法出席，請自行找人遞補，或由同行者代為完成</li>
             <li>僅限春聯沙畫班</li>
@@ -603,7 +604,7 @@
           <label class="confirm-field">
             <span>備註（選填）</span>
             <div class="confirm-field__control">
-              <input type="text" id="booking-note" maxlength="100" placeholder="親子班可以在這裡備註孩子的年齡">
+              <input type="text" id="booking-note" maxlength="100" placeholder="有想提醒老師的事嗎？親子班可以寫孩子的年級">
             </div>
           </label>
         </section>
@@ -611,6 +612,11 @@
         <label class="confirm-checkbox fade-in delay-3">
           <input type="checkbox" id="booking-agree-notice">
           <span>我已閱讀並同意上方「<a href="#pre-class-notice" id="booking-notice-link">課前預約須知</a>」</span>
+        </label>
+
+        <label class="confirm-checkbox fade-in delay-3" id="kid-confirm-wrap" hidden>
+          <input type="checkbox" id="booking-kid-confirm">
+          <span>我確認每位小學 4 年級（含）以下的小朋友，都會有一位大人全程陪同協助製作</span>
         </label>
 
         <footer class="work__close fade-in delay-3">
@@ -807,7 +813,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix25"></script>
+  <script src="../js/booking.js?v=20261204-fix27"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>
