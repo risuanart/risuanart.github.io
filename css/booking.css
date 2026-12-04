@@ -490,7 +490,9 @@
    漸層很醜，而且選取狀態本來就只是要清楚標示「這個是目前選的」，
    不需要保留「上下分色」這個用來吸引注意力的設計，純色反而更乾淨。 */
 .booking-timeslot-inline--themed[aria-pressed="true"] {
-  background: var(--color-brand);
+  /* 2026-12-04：純品牌綠太鮮豔搶眼，改成78%品牌綠疊在白底上（等同
+     套一層半透明），白字對比仍夠、視覺柔和。 */
+  background: color-mix(in srgb, var(--color-brand) 78%, var(--color-surface-light));
 }
 
 
@@ -947,10 +949,11 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 
 .attendee-course-row__design-link img {
-  width: 32px;
-  height: 32px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   flex: none;
+  border-radius: 8px;
   filter: drop-shadow(0 2px 4px rgba(20, 20, 10, 0.16));
 }
 
@@ -1304,4 +1307,32 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   background: color-mix(in srgb, var(--color-brand) 14%, transparent);
   vertical-align: middle;
   white-space: nowrap;
+}
+
+/* 價格明細逐項列出（2026-12-04新增）：每份作品一行，下方接一條分隔線再接
+   原本的課程總價／預約金／尾款；「共省下」用品牌色強調。 */
+.booking-total__lines {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border, #d9d9d0);
+}
+.booking-total__row--line > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.booking-total__row--saved,
+.booking-total__row--saved .price-text {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+/* 月曆上有小孩限定班的日期：用小朋友線條圖示取代小圓點（2026-12-04新增），
+   顏色跟限定班日期同為品牌色，選取時跟著反白。 */
+.booking-calendar__day-kid {
+  display: inline-flex;
+  color: var(--color-brand);
+  line-height: 0;
+}
+.booking-calendar__day[aria-pressed="true"] .booking-calendar__day-kid {
+  color: var(--color-surface-light);
 }

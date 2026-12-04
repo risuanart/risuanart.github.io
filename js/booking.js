@@ -571,7 +571,56 @@ function normalizeInstagram(value) {
     // 只顯示折扣後的總價，不然感受不到「揪越多人越划算」的誘因。沒有
     // 優惠可比（通用booking/頁面、或剛好只有1人）時originalSum會跟
     // sum一樣，就只顯示單一價格，不會無緣無故多出一個刪除線。
-    const originalSum = petSum + pieces.reduce((total,course)=>total+tieredPrice(course,1),0);
+    // 明細逐項列出（2026-12-04新增）：每份作品一行（課程名＋實付價），
+    // 有N人同行價或加購優惠的項目另外畫掉原價，最後列出「共省下」。
+    // 加購第二幅的原價＝它對應的那款課程的單價（例如沙畫春聯班980，
+    // 加購只要680），用ADDON_CHOICES_OVERRIDE反查，不是tiers算出來的。
+    const lineItems = pieces.map((course) => {
+      const paid = tieredPrice(course, headcount);
+      let original = tieredPrice(course, 1);
+      const baseCourse = ADDON_CHOICES_OVERRIDE && Object.keys(ADDON_CHOICES_OVERRIDE).find((k) => ADDON_CHOICES_OVERRIDE[k].label === course);
+      if (baseCourse) original = COURSE_PRICE[baseCourse] || original;
+      return { name: course, paid, original };
+    });
+    const originalSum = petSum + lineItems.reduce((total, it) => total + it.original, 0);
+    const savedTotal = originalSum - sum;
+    let linesEl = document.getElementById('booking-total-lines');
+    if (!linesEl) {
+      linesEl = document.createElement('div');
+      linesEl.id = 'booking-total-lines';
+      linesEl.className = 'booking-total__lines';
+      const box = document.getElementById('booking-total');
+      if (box) box.insertBefore(linesEl, box.firstChild);
+    }
+    linesEl.innerHTML = '';
+    function addLine(name, paid, original, extraClass) {
+      const row = document.createElement('p');
+      row.className = 'booking-total__row booking-total__row--line' + (extraClass ? ' ' + extraClass : '');
+      const label = document.createElement('span');
+      label.textContent = name;
+      const price = document.createElement('span');
+      price.className = 'price-text';
+      if (original > paid) {
+        const was = document.createElement('s');
+        was.className = 'price-discount__original';
+        was.textContent = formatMoney(original);
+        const now = document.createElement('span');
+        now.className = 'price-discount__final';
+        now.textContent = formatMoney(paid);
+        price.append(was, ' ', now);
+      } else {
+        price.textContent = formatMoney(paid);
+      }
+      row.append(label, price);
+      linesEl.appendChild(row);
+    }
+    if (lineItems.length) {
+      lineItems.forEach((it) => addLine(it.name, it.paid, it.original));
+      if (petSum > 0) addLine('寵物油畫加購', petSum, petSum);
+      if (savedTotal > 0) addLine('共省下', 0, 0, 'booking-total__row--saved');
+      const savedRow = linesEl.querySelector('.booking-total__row--saved .price-text');
+      if (savedRow) savedRow.textContent = '-' + formatMoney(savedTotal);
+    }
     const deposit = Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
     if (originalSum > sum) {
       totalPriceEl.innerHTML = `<s class="price-discount__original">${formatMoney(originalSum)}</s> <span class="price-discount__final">${formatMoney(sum)}</span>`;
@@ -725,9 +774,13 @@ function normalizeInstagram(value) {
       btn.className = "booking-calendar__day" + (isFull ? " booking-calendar__day--full" : hasAvailability && !isPast ? " booking-calendar__day--available" : "") + (hasThemed && !isPast ? " booking-calendar__day--themed" : "");
       btn.disabled = isPast || !hasAvailability;
       btn.setAttribute("aria-pressed", ds === selectedDate ? "true" : "false");
+      // 這天有小孩限定班就把小圓點換成小朋友線條圖示（2026-12-04新增，
+      // 跟時段按鈕標籤上的圖示同一款），不用點進去才知道是親子場。
+      const hasKid = daySlots.some((s) => String(s.label || "").includes("小孩"));
+      const kidIcon = '<span class="booking-calendar__day-kid" aria-label="親子場"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M7 20c0-3 2-5 5-5s5 2 5 5"/></svg></span>';
       btn.innerHTML = isFull
         ? `<span>${d}</span><span class="booking-calendar__day-label">額滿</span>`
-        : `<span>${d}</span><span class="booking-calendar__day-dot" aria-hidden="true"></span>`;
+        : `<span>${d}</span>${hasKid && !isPast ? kidIcon : '<span class="booking-calendar__day-dot" aria-hidden="true"></span>'}`;
       btn.addEventListener("click", () => selectDate(ds));
       calendarGridEl.appendChild(btn);
     }
