@@ -1895,3 +1895,10 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   border-bottom: 1px solid currentColor;
   cursor: pointer;
 }
+
+@media (max-width: 767px) {
+  .booking-page .ent-hero__photo.is-video-16x9 {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+}
