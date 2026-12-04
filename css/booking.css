@@ -1340,27 +1340,33 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 /* 課程卡下方的可預約場次按鈕（2026-12-04新增）：一顆按鈕一個場次，
    點下去直接帶入預約表單。 */
 .course-slot-chips {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: var(--space-2);
   margin-top: 0.75rem;
 }
 .course-slot-chip {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+  width: 100%;
   padding: 8px 14px;
   font: inherit;
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface-light));
-  border: 1px solid color-mix(in srgb, var(--color-brand) 40%, transparent);
+  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
   border-radius: 8px;
   cursor: pointer;
+  text-align: left;
 }
 .course-slot-chip:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-brand) 20%, var(--color-surface-light));
+  background: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
+}
+.course-slot-chip:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
 }
 .course-slot-chip:disabled {
   opacity: 0.5;
@@ -1441,5 +1447,12 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   margin-top: 4px;
   font-size: var(--font-size-xs);
   font-weight: 600;
+  color: var(--color-effort);
+}
+
+/* 「現場限定」區塊裡強調有老師帶領（2026-12-04新增）：加粗＋早鳥橘紅色，
+   跟價格、特別場次說明同一個強調色。 */
+.live-advantage__teacher {
+  font-weight: 700;
   color: var(--color-effort);
 }
