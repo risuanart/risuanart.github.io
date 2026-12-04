@@ -1249,20 +1249,7 @@ function normalizeInstagram(value) {
     }
     box.innerHTML = "";
     GROUP_ADULT_COURSES.forEach((label) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "group-course-choice__btn";
-      btn.setAttribute("aria-pressed", label === groupAdultCourse ? "true" : "false");
-      const name = document.createElement("span");
-      name.className = "group-course-choice__name";
-      name.textContent = label.split("春聯")[0];
-      const dur = document.createElement("span");
-      dur.className = "group-course-choice__dur";
-      dur.textContent = (label.match(/（([^）]+)）/) || [, ""])[1].replace("小時", " 小時");
-      const price = document.createElement("span");
-      price.className = "group-course-choice__price price-text";
-      price.textContent = `${formatMoney(tieredPrice(label, GROUP_QTY))}／位`;
-      btn.append(name, dur, price);
+      const btn = buildCourseChoiceButton(label, label === groupAdultCourse);
       btn.addEventListener("click", () => {
         groupAdultCourse = label;
         applySlotCourseLock();
@@ -1273,12 +1260,66 @@ function normalizeInstagram(value) {
     });
   }
 
+  function buildCourseChoiceButton(label, pressed) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "group-course-choice__btn";
+    btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+    const name = document.createElement("span");
+    name.className = "group-course-choice__name";
+    name.textContent = label.split("春聯")[0];
+    const dur = document.createElement("span");
+    dur.className = "group-course-choice__dur";
+    dur.textContent = (label.match(/（([^）]+)）/) || [, ""])[1].replace("小時", " 小時");
+    const price = document.createElement("span");
+    price.className = "group-course-choice__price price-text";
+    price.textContent = `${formatMoney(tieredPrice(label, GROUP_QTY))}／位`;
+    btn.append(name, dur, price);
+    return btn;
+  }
+
+  function toggleAdultCoursePicker(startBtn) {
+    let panel = document.getElementById("group-adult-picker");
+    if (panel) {
+      panel.hidden = !panel.hidden;
+      startBtn.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      return;
+    }
+    panel = document.createElement("div");
+    panel.id = "group-adult-picker";
+    panel.className = "group-adult-picker";
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "選擇這次揪團要做的課程");
+    const title = document.createElement("p");
+    title.className = "group-adult-picker__title";
+    title.textContent = "請先選整團要做的課程";
+    const hint = document.createElement("p");
+    hint.className = "group-adult-picker__hint";
+    hint.textContent = "整團只做同一種課程，點選後會帶你往下選日期與時段。";
+    const grid = document.createElement("div");
+    grid.className = "group-course-choice";
+    GROUP_ADULT_COURSES.forEach((label) => {
+      const btn = buildCourseChoiceButton(label, false);
+      btn.addEventListener("click", () => {
+        panel.hidden = true;
+        startBtn.setAttribute("aria-expanded", "false");
+        enterGroupMode("adult", label);
+      });
+      grid.appendChild(btn);
+    });
+    panel.append(title, hint, grid);
+    const options = startBtn.closest(".group-start-block__options");
+    (options || startBtn.parentNode).after(panel);
+    startBtn.setAttribute("aria-expanded", "true");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function scrollToBookingForm() {
-    const target = document.getElementById("booking-form-view") || form;
+    const target = document.getElementById("pre-class-notice") || document.getElementById("booking-form-view") || form;
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function enterGroupMode(type) {
+  function enterGroupMode(type, presetCourse) {
     if (groupMode) {
       scrollToBookingForm();
       return;
@@ -1313,14 +1354,26 @@ function normalizeInstagram(value) {
     }
     if (groupType === "adult") renderGroupCourseChoice();
     selectedSlotLabel = "";
+    if (groupType === "adult" && presetCourse && GROUP_ADULT_COURSES.indexOf(presetCourse) >= 0) {
+      groupAdultCourse = presetCourse;
+      renderGroupCourseChoice();
+    }
     renderAttendeeCourses();
+    if (groupAdultCourse) {
+      applySlotCourseLock();
+      updateSelectedSlotSummary();
+    }
     loadGroupAvailability();
     scrollToBookingForm();
   }
 
   function bindGroupModeButtons() {
     document.querySelectorAll("[data-group-start]").forEach((btn) => {
-      btn.addEventListener("click", () => enterGroupMode(btn.getAttribute("data-group-start")));
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-group-start");
+        if (type === "adult" && !groupMode) toggleAdultCoursePicker(btn);
+        else enterGroupMode(type);
+      });
     });
     const exitBtn = document.getElementById("group-mode-exit");
     if (exitBtn) exitBtn.addEventListener("click", () => { window.location.href = window.location.pathname + "#booking-form-view"; window.location.reload(); });
