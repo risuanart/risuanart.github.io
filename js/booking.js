@@ -355,6 +355,27 @@ function normalizeInstagram(value) {
   function maxQty() { return groupMode ? GROUP_QTY : NORMAL_MAX_QTY; }
   // 單筆預約的總份數上限：一般4份；揪團6位出席、每人最多再加購1幅＝12份。
   function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
+
+  // 時段已經固定課程（2026-12-04新增）：春聯檔期每個時段排好是哪一款課
+  // （例如12/27 10:00就是流動畫春聯班），客人選了時段之後課程就跟著固定，
+  // 不能再自己選別款，只選款式。時段名稱對不到課程（一般課程時段）就不鎖，
+  // 維持原本自己選課程。揪團模式永遠鎖定沙畫春聯班。
+  let lockedCourse = null;
+  function courseForSlotLabel(label) {
+    if (groupMode) return GROUP_COURSE;
+    const l = String(label || "");
+    if (!l) return null;
+    if (isKidClassLabel(l)) return GROUP_COURSE; // 親子班用的是沙畫春聯課程
+    const hit = COURSE_CATALOG.find((c) => l === c.label || (isSpringCampaignLabel(c.label) && l.includes(c.label.split("（")[0])));
+    return hit ? hit.label : null;
+  }
+  function applySlotCourseLock() {
+    const next = courseForSlotLabel(selectedSlotLabel);
+    if (next === lockedCourse) return;
+    lockedCourse = next;
+    attendeeGroups.forEach((g) => { g.primary = { course: next || "", design: null }; g.addon = null; });
+    renderAttendeeCourses();
+  }
   const MAX_QTY = NORMAL_MAX_QTY; // 保留給註解／舊引用，實際請用maxQty()
 
   function currentQty() {
@@ -449,8 +470,8 @@ function normalizeInstagram(value) {
     // 揪團模式：課程固定、名稱與團購價只在列表上方顯示一次（見
     // enterGroupMode() 插入的 .group-course-summary），每一份只留「第N份」
     // 加款式選擇，不再重複顯示課程選單。
-    if (groupMode) {
-      row.innerHTML = `<span class="attendee-course-row__label">第${i + 1}份</span>`;
+    if (lockedCourse) {
+      row.innerHTML = `<span class="attendee-course-row__label">第${i + 1}${groupMode ? "份" : "位"}</span>`;
     } else {
       row.innerHTML = `
       <span class="attendee-course-row__label">第${i + 1}位：課程</span>
@@ -541,6 +562,46 @@ function normalizeInstagram(value) {
     const values=Array.from(host.querySelectorAll('input')).map(e=>e.value);host.replaceChildren();
     for(let i=1;i<currentQty();i++){const label=document.createElement('label');label.className='confirm-field';const text=document.createElement('span');text.textContent=`第${i+1}位同行者 Email（選填）`;const control=document.createElement('div');control.className='confirm-field__control';const input=document.createElement('input');input.type='email';input.name='companionEmail';input.maxLength=254;input.placeholder='選填，接收預約相關通知';input.value=values[i-1]||'';control.append(input);label.append(text,control);host.append(label);}
   }
+  // 課程固定時，名稱與價格只在款式列表上方顯示一次（不要每位都重複一次），
+  // 步驟說明文字也換成對應的說明。
+  let stepIntroOriginal = null;
+  function stepIntroEl() {
+    let el = attendeeCoursesEl.previousElementSibling;
+    if (el && el.id === "course-lock-summary") el = el.previousElementSibling;
+    return el && el.tagName === "P" ? el : null;
+  }
+  function updateCourseLockSummary() {
+    const stepIntro = stepIntroEl();
+    if (stepIntro && stepIntroOriginal === null) stepIntroOriginal = stepIntro.textContent;
+    let el = document.getElementById("course-lock-summary");
+    if (!lockedCourse) {
+      if (el) el.remove();
+      if (stepIntro && stepIntroOriginal !== null) stepIntro.textContent = stepIntroOriginal;
+      return;
+    }
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "course-lock-summary";
+      el.className = "group-course-summary";
+      attendeeCoursesEl.before(el);
+    }
+    const headcount = currentQty();
+    const base = COURSE_PRICE[lockedCourse] || 0;
+    const paid = tieredPrice(lockedCourse, headcount);
+    const name = groupMode ? "親子班・春聯沙畫班（揪團）" : (isKidClassLabel(selectedSlotLabel) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
+    const priceHtml = paid < base
+      ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
+      : formatMoney(paid);
+    el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${groupMode ? "份" : "人"}</span>`;
+    el.querySelector("strong").textContent = name;
+    if (stepIntro) {
+      const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
+      stepIntro.textContent = groupMode
+        ? "請為每一份選好想做的款式。想現場多做一幅，也可以在每一份下方勾選「加購第二幅」（限同一人）。"
+        : `這個時段的課程已經固定，請為每一位選好想做的款式。${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
+    }
+  }
+
   function renderAttendeeCourses() {
     renderCompanionEmails();
     const qty = currentQty();
@@ -549,11 +610,12 @@ function normalizeInstagram(value) {
     attendeeCoursesEl.innerHTML = "";
     const next = [];
     for (let i = 0; i < qty; i++) {
-      const g = attendeeGroups[i] || { primary: { course: groupMode ? GROUP_COURSE : (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
+      const g = attendeeGroups[i] || { primary: { course: lockedCourse || (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
       next.push(g);
       attendeeCoursesEl.appendChild(renderAttendeeCourseRow(i, g));
     }
     attendeeGroups = next;attendeeExtras.length=qty;
+    updateCourseLockSummary();
     updateTotal();
     updateSubmitState();
   }
@@ -780,6 +842,7 @@ function normalizeInstagram(value) {
   }
 
   function updateSelectedSlotSummary() {
+    applySlotCourseLock();
     if (selectedDate && selectedTime) {
       const duration = slotDurationHours(selectedSlotLabel);
       selectedSlotTextEl.textContent = `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime, duration)}`;
@@ -1101,14 +1164,7 @@ function normalizeInstagram(value) {
     selectedTime = sl.time;
     selectedSlotLabel = sl.label || "";
     slotIdInput.value = `${sl.date}|${sl.time}`;
-    // 預選這款課程（只在第1位還沒選課程、而且時段label剛好對得到課程
-    // 選單時才做，不蓋掉客人已經選好的內容）。
-    const g = attendeeGroups[0];
-    const match = COURSE_CATALOG.find((c) => c.label === sl.label);
-    if (g && match && !g.primary.course) {
-      g.primary = { course: match.label, design: null };
-      renderAttendeeCourses();
-    }
+    // 課程由時段決定，鎖定邏輯在 updateSelectedSlotSummary() 裡處理。
     renderCalendar();
     renderTimeslotsForDate(sl.date);
     updateSelectedSlotSummary();
@@ -1399,6 +1455,7 @@ function normalizeInstagram(value) {
     groupMode = true;
     attendeeGroups = [];
     attendeeExtras = [];
+    lockedCourse = GROUP_COURSE;
     // 數量欄位本身有max="4"，不放寬的話6會讓表單驗證失敗、按送出沒反應。
     qtyInput.max = String(GROUP_QTY);
     qtyInput.min = String(GROUP_QTY);
@@ -1407,16 +1464,6 @@ function normalizeInstagram(value) {
     if (qtyField) qtyField.hidden = true;
     const banner = document.getElementById("group-mode-banner");
     if (banner) banner.hidden = false;
-    // 第3步的說明文字在揪團模式不適用（課程固定、不能加購第二幅），換成揪團專用說明。
-    const stepIntro = attendeeCoursesEl.previousElementSibling;
-    if (!document.getElementById("group-course-summary")) {
-      const summary = document.createElement("div");
-      summary.id = "group-course-summary";
-      summary.className = "group-course-summary";
-      summary.innerHTML = '<strong>親子班・春聯沙畫班（揪團）</strong><span class="price-text"><s class="price-discount__original">$980</s> <span class="price-discount__final">$850</span>／份</span>';
-      attendeeCoursesEl.before(summary);
-    }
-    if (stepIntro && stepIntro.tagName === "P") stepIntro.textContent = "請為每一份選好想做的款式。想現場多做一幅，也可以在每一份下方勾選「加購第二幅」（限同一人）。";
     selectedSlotLabel = "";
     renderAttendeeCourses();
     loadGroupAvailability();

@@ -1929,3 +1929,29 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .design-picker-card + label {
   margin-top: var(--space-4);
 }
+
+/* 親子班可選的7款春聯款式縮圖（2026-12-04新增）：一排7個去背縮圖。 */
+.kid-design-row {
+  margin: var(--space-4) 0;
+}
+.kid-design-row__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.kid-design-row__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.kid-design-row__grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+/* 燈上兩款沒有專用去背檔，透明PNG四周留白較多，放大讓視覺大小一致。 */
+.kid-design-row__grid img[src*="lantern-combo"] {
+  transform: scale(1.5);
+}
