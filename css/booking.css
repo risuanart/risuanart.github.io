@@ -407,7 +407,7 @@
 
 .booking-timeslots-inline {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   margin-top: var(--space-6);
 }
@@ -486,6 +486,10 @@
   padding: 1px 8px;
   line-height: 1.6;
   white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .booking-timeslot-inline__tag-icon {
@@ -1746,4 +1750,182 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 .booking-qty-field[hidden] {
   display: none;
+}
+
+/* 揪團模式提示外層沿用 .chapter 的左右內距，避免貼齊螢幕邊緣；
+   隱藏時外層不佔空間。 */
+.group-mode-wrap:has(> .group-mode-banner[hidden]) {
+  display: none;
+}
+.group-mode-wrap {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* 同行者Email欄位（2026-12-04修正）：外層是純div，必須自己補 flex+gap，
+   不然每個欄位會貼在一起、分不清標籤對應哪一格；輸入框撐滿寬度，提示
+   文字才不會被截斷。有欄位時才佔上方間距。 */
+#booking-companion-emails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+}
+#booking-companion-emails:not(:empty) {
+  margin-top: var(--space-6);
+}
+#booking-companion-emails .confirm-field {
+  gap: var(--space-2);
+}
+#booking-companion-emails .confirm-field__control,
+#booking-companion-emails .confirm-field__control input {
+  width: 100%;
+}
+
+/* 揪團模式課程固定，選單按鈕不可點：保持原本外觀，不要變成灰掉的樣子，
+   只是不顯示下拉箭頭。 */
+.attendee-course-picker:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.attendee-course-picker:disabled .confirm-field__chevron {
+  display: none;
+}
+
+/* 揪團模式：課程名稱與團購價只顯示一次，放在每份款式列表上方。 */
+.group-course-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
+  font-size: var(--font-size-sm);
+}
+
+/* 春聯頁步驟2下方：給跑錯頁面的人回到一般課程預約的按鈕，樣式跟通用預約頁
+   的春聯導購按鈕同一套（淡灰卡片＋右側箭頭），但縮成一行。 */
+.regular-booking-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text-secondary) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.regular-booking-link:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 16%, transparent);
+}
+.regular-booking-link:active {
+  transform: scale(0.99);
+}
+.regular-booking-link:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+.regular-booking-link__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
+}
+
+/* 款式選擇卡（2026-12-04重新設計）：取代原本的底線文字連結。 */
+.design-picker-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: 10px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-primary);
+  background: var(--color-surface-light);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 30%, transparent);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.design-picker-card:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+}
+.design-picker-card:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+.design-picker-card.is-empty {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--color-text-secondary) 5%, transparent);
+}
+.design-picker-card__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text-secondary) 8%, transparent);
+}
+.design-picker-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(20, 20, 10, 0.18));
+}
+.design-picker-card__thumb--empty {
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--color-text-secondary) 45%, transparent);
+}
+.design-picker-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.design-picker-card__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.design-picker-card__name {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.design-picker-card__name small {
+  font-weight: 400;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.design-picker-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+/* 款式卡與下方「加購第二幅」勾選框之間留出間距。 */
+.design-picker-card + .attendee-addon-toggle,
+.design-picker-card + label {
+  margin-top: var(--space-4);
 }

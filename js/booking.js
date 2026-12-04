@@ -353,6 +353,8 @@ function normalizeInstagram(value) {
   const GROUP_COURSE = "沙畫春聯限定班（1.5小時）";
   let groupMode = false;
   function maxQty() { return groupMode ? GROUP_QTY : NORMAL_MAX_QTY; }
+  // 單筆預約的總份數上限：一般4份；揪團6位出席、每人最多再加購1幅＝12份。
+  function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
   const MAX_QTY = NORMAL_MAX_QTY; // 保留給註解／舊引用，實際請用maxQty()
 
   function currentQty() {
@@ -420,12 +422,37 @@ function normalizeInstagram(value) {
 
 
 
+  // 款式選擇卡（2026-12-04重新設計，取代原本底線文字連結）：左邊款式縮圖、
+  // 中間「款式圖案」小標＋款式名稱（中文粗體、英文淡色小字）、右邊「更換／
+  // 選擇」提示；還沒選時是虛線框＋「請選擇款式圖案」。整張卡都是按鈕。
+  function designPickerCardHtml(img, name, kind) {
+    const label = kind === "addon" ? "加購款式" : "款式圖案";
+    const arrow = '<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
+    if (!name) {
+      return `<span class="design-picker-card__thumb design-picker-card__thumb--empty" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="design-picker-card__text"><span class="design-picker-card__label">${label}</span><span class="design-picker-card__name">${kind === "addon" ? "請選擇加購款式圖案" : "請選擇款式圖案"}</span></span>
+        <span class="design-picker-card__action">選擇${arrow}</span>`;
+    }
+    const idx = name.indexOf(" ");
+    const zh = idx === -1 ? name : name.slice(0, idx);
+    const en = idx === -1 ? "" : name.slice(idx + 1);
+    return `<span class="design-picker-card__thumb">${img ? `<img src="${img}" alt="" aria-hidden="true">` : ""}</span>
+        <span class="design-picker-card__text"><span class="design-picker-card__label">${label}</span><span class="design-picker-card__name">${zh}${en ? ` <small>${en}</small>` : ""}</span></span>
+        <span class="design-picker-card__action">更換${arrow}</span>`;
+  }
+
   function renderAttendeeCourseRow(i, g) {
     const row = document.createElement("div");
     row.className = "attendee-course-row";
     const existing = g.primary.course;
     const picked = COURSE_CATALOG.find((c) => c.label === existing);
-    row.innerHTML = `
+    // 揪團模式：課程固定、名稱與團購價只在列表上方顯示一次（見
+    // enterGroupMode() 插入的 .group-course-summary），每一份只留「第N份」
+    // 加款式選擇，不再重複顯示課程選單。
+    if (groupMode) {
+      row.innerHTML = `<span class="attendee-course-row__label">第${i + 1}份</span>`;
+    } else {
+      row.innerHTML = `
       <span class="attendee-course-row__label">第${i + 1}位：課程</span>
       <button type="button" class="attendee-course-picker" data-attendee-index="${i}">
         <span class="attendee-course-picker__name">${existing || "請選擇課程"}</span>
@@ -433,7 +460,8 @@ function normalizeInstagram(value) {
         <svg class="confirm-field__chevron" viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
       </button>
     `;
-    row.querySelector(".attendee-course-picker").addEventListener("click", () => openCoursePickerSheet(i));
+      row.querySelector(".attendee-course-picker").addEventListener("click", () => openCoursePickerSheet(i));
+    }
 
     // 首幅款式（2026-12-03新增）：這款課有款式縮圖可選時，顯示已選
     // 的款式／讓使用者重新打開縮圖選擇；沒有款式可選（通用頁）就
@@ -442,11 +470,9 @@ function normalizeInstagram(value) {
     if (designs) {
       const designRow = document.createElement("button");
       designRow.type = "button";
-      designRow.className = "attendee-course-row__design-link";
+      designRow.className = "design-picker-card" + (g.primary.design ? "" : " is-empty");
       const designImg = findDesignImage(existing, g.primary.design);
-      designRow.innerHTML = designImg
-        ? `<img src="${designImg}" alt="" aria-hidden="true"><span>已選款式：${g.primary.design}（點擊更換）</span>`
-        : `<span>${g.primary.design ? `已選款式：${g.primary.design}（點擊更換）` : "請選擇款式圖案"}</span>`;
+      designRow.innerHTML = designPickerCardHtml(designImg, g.primary.design, "primary");
       designRow.addEventListener("click", () => openDesignPickerSheet(i, "primary", existing));
       row.append(designRow);
     }
@@ -456,7 +482,7 @@ function normalizeInstagram(value) {
     // 把addon掛到同一個attendeeGroups[i]上面（不是多開一個attendee），
     // 立刻接著跳出款式選擇。單筆預約總份數（flattenCourses().length）
     // 達到MAX_QTY時停用勾選框，呼應後端qty<=MAX_QTY的硬性上限。
-    const addonChoice = !groupMode && existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
       // .confirm-field是column排列（給文字輸入框用），勾選框要用
@@ -467,7 +493,7 @@ function normalizeInstagram(value) {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = Boolean(g.addon);
-      const atLimit = !g.addon && flattenCourses().length >= maxQty();
+      const atLimit = !g.addon && flattenCourses().length >= maxPieces();
       checkbox.disabled = atLimit;
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
@@ -482,7 +508,7 @@ function normalizeInstagram(value) {
       label.append(checkbox, document.createTextNode(`現場加購第二幅（同一人）＋${formatMoney(addonChoice.price)}`));
       if (atLimit) {
         const limitNote = document.createElement("small");
-        limitNote.textContent = `已達單筆預約上限${maxQty()}份作品`;
+        limitNote.textContent = `已達單筆預約上限${maxPieces()}份作品`;
         label.append(limitNote);
       }
       row.append(label);
@@ -490,11 +516,9 @@ function normalizeInstagram(value) {
         if (designs) {
           const addonDesignRow = document.createElement("button");
           addonDesignRow.type = "button";
-          addonDesignRow.className = "attendee-course-row__design-link";
+          addonDesignRow.className = "design-picker-card" + (g.addon.design ? "" : " is-empty");
           const addonDesignImg = findDesignImage(existing, g.addon.design);
-          addonDesignRow.innerHTML = addonDesignImg
-            ? `<img src="${addonDesignImg}" alt="" aria-hidden="true"><span>加購款式：${g.addon.design}（點擊更換）</span>`
-            : `<span>${g.addon.design ? `加購款式：${g.addon.design}（點擊更換）` : "請選擇加購款式圖案"}</span>`;
+          addonDesignRow.innerHTML = designPickerCardHtml(addonDesignImg, g.addon.design, "addon");
           addonDesignRow.addEventListener("click", () => openDesignPickerSheet(i, "addon", existing));
           row.append(addonDesignRow);
         }
@@ -515,7 +539,7 @@ function normalizeInstagram(value) {
   function renderCompanionEmails(){
     const host=document.getElementById('booking-companion-emails');if(!host)return;
     const values=Array.from(host.querySelectorAll('input')).map(e=>e.value);host.replaceChildren();
-    for(let i=1;i<currentQty();i++){const label=document.createElement('label');label.className='confirm-field';const text=document.createElement('span');text.textContent=`第${i+1}位同行者 Email（選填）`;const control=document.createElement('div');control.className='confirm-field__control';const input=document.createElement('input');input.type='email';input.name='companionEmail';input.maxLength=254;input.placeholder='接收預約確認、課前說明與改期通知';input.value=values[i-1]||'';control.append(input);label.append(text,control);host.append(label);}
+    for(let i=1;i<currentQty();i++){const label=document.createElement('label');label.className='confirm-field';const text=document.createElement('span');text.textContent=`第${i+1}位同行者 Email（選填）`;const control=document.createElement('div');control.className='confirm-field__control';const input=document.createElement('input');input.type='email';input.name='companionEmail';input.maxLength=254;input.placeholder='選填，接收預約相關通知';input.value=values[i-1]||'';control.append(input);label.append(text,control);host.append(label);}
   }
   function renderAttendeeCourses() {
     renderCompanionEmails();
@@ -591,7 +615,8 @@ function normalizeInstagram(value) {
       let original = tieredPrice(course, 1);
       const baseCourse = ADDON_CHOICES_OVERRIDE && Object.keys(ADDON_CHOICES_OVERRIDE).find((k) => ADDON_CHOICES_OVERRIDE[k].label === course);
       if (baseCourse) original = COURSE_PRICE[baseCourse] || original;
-      return { name: course, paid, original };
+      const isGroupAddon = groupMode && ADDON_CHOICES_OVERRIDE && Object.values(ADDON_CHOICES_OVERRIDE).some((a) => a.label === course);
+      return { name: groupMode ? (isGroupAddon ? "親子班・春聯沙畫班（加購第二幅）" : "親子班・春聯沙畫班（揪團）") : course, paid, original };
     });
     const originalSum = petSum + lineItems.reduce((total, it) => total + it.original, 0);
     const savedTotal = originalSum - sum;
@@ -626,7 +651,18 @@ function normalizeInstagram(value) {
       linesEl.appendChild(row);
     }
     if (lineItems.length) {
-      lineItems.forEach((it) => addLine(it.name, it.paid, it.original));
+      if (groupMode) {
+        // 揪團：同名稱的項目合併成一行「名稱 × 份數」，不要同一個課程名稱列6次。
+        const merged = new Map();
+        lineItems.forEach((it) => {
+          const m = merged.get(it.name) || { count: 0, paid: 0, original: 0 };
+          m.count += 1; m.paid += it.paid; m.original += it.original;
+          merged.set(it.name, m);
+        });
+        merged.forEach((m, name) => addLine(`${name} × ${m.count}`, m.paid, m.original));
+      } else {
+        lineItems.forEach((it) => addLine(it.name, it.paid, it.original));
+      }
       if (petSum > 0) addLine('寵物油畫加購', petSum, petSum);
       if (savedTotal > 0) addLine('共省下', 0, 0, 'booking-total__row--saved');
       const savedRow = linesEl.querySelector('.booking-total__row--saved .price-text');
@@ -1344,7 +1380,7 @@ function normalizeInstagram(value) {
       }
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
-        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: data.label || "親子班・春聯沙畫班（自行揪團，6份開班）" };
+        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: "親子班・揪團" }; // 按鈕上的標籤要短，完整名稱只存在後台時段
         if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
         slotsByDate.get(s.date).push(slot);
       });
@@ -1371,6 +1407,16 @@ function normalizeInstagram(value) {
     if (qtyField) qtyField.hidden = true;
     const banner = document.getElementById("group-mode-banner");
     if (banner) banner.hidden = false;
+    // 第3步的說明文字在揪團模式不適用（課程固定、不能加購第二幅），換成揪團專用說明。
+    const stepIntro = attendeeCoursesEl.previousElementSibling;
+    if (!document.getElementById("group-course-summary")) {
+      const summary = document.createElement("div");
+      summary.id = "group-course-summary";
+      summary.className = "group-course-summary";
+      summary.innerHTML = '<strong>親子班・春聯沙畫班（揪團）</strong><span class="price-text"><s class="price-discount__original">$980</s> <span class="price-discount__final">$850</span>／份</span>';
+      attendeeCoursesEl.before(summary);
+    }
+    if (stepIntro && stepIntro.tagName === "P") stepIntro.textContent = "請為每一份選好想做的款式。想現場多做一幅，也可以在每一份下方勾選「加購第二幅」（限同一人）。";
     selectedSlotLabel = "";
     renderAttendeeCourses();
     loadGroupAvailability();

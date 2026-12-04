@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="../css/enterprise.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix44">
+  <link rel="stylesheet" href="../css/booking.css?v=20261204-fix55">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -470,11 +470,13 @@
     </section>
 
     <div class="booking-form-view" id="booking-form-view">
-      <div class="group-mode-banner" id="group-mode-banner" hidden>
+      <div class="chapter group-mode-wrap">
+        <div class="group-mode-banner" id="group-mode-banner" hidden>
         <p class="group-mode-banner__title">親子班自行揪團預約</p>
-        <p class="group-mode-banner__text">整團 6 份一起預約，課程為沙畫春聯班、每份 NT$850，請為每一份選好款式。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。</p>
+        <p class="group-mode-banner__text">整團 6 份一起預約，課程為沙畫春聯班、每份 NT$850，請為每一份選好款式，同一人也可以加購第二幅（NT$680）。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。</p>
         <p class="group-mode-banner__empty" id="group-mode-empty" hidden>目前沒有可以揪團的時段，請私訊我們協助安排。</p>
         <button type="button" class="text-link" id="group-mode-exit">取消揪團，回到一般預約</button>
+      </div>
       </div>
       <div class="chapter guest-entry-notice">
         <p><strong>免登入，直接預約。</strong>填寫下方資料並完成付款即可保留名額，確認信會寄到您填寫的 Email；信內附有免登入管理連結。</p>
@@ -498,6 +500,10 @@
         <section class="chapter fade-in delay-2" id="slot-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 2</span><span class="step-badge__dot">·</span>選擇日期時段</h2>
           <p class="chapter__intro">這裡只會顯示春聯檔期的限定場次。日期下方有小圓點表示當天還有足夠名額，點選之後下方會列出當天時段與剩餘名額。</p>
+          <a class="regular-booking-link" href="../booking/">
+            <span>預約一般畫畫課程</span>
+            <span class="regular-booking-link__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
           <div class="booking-calendar" id="booking-calendar">
             <div class="booking-calendar__head">
               <button type="button" class="booking-calendar__nav" id="calendar-prev" aria-label="上個月">
@@ -794,7 +800,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix14"></script>
+  <script src="../js/booking.js?v=20261204-fix21"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>
