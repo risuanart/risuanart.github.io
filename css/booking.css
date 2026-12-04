@@ -1312,8 +1312,8 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 /* 價格明細逐項列出（2026-12-04新增）：每份作品一行，下方接一條分隔線再接
    原本的課程總價／預約金／尾款；「共省下」用品牌色強調。 */
 .booking-total__lines {
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--color-border, #d9d9d0);
 }
 .booking-total__row--line > span:first-child {
@@ -1335,4 +1335,104 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 }
 .booking-calendar__day[aria-pressed="true"] .booking-calendar__day-kid {
   color: var(--color-surface-light);
+}
+
+/* 課程卡下方的可預約場次按鈕（2026-12-04新增）：一顆按鈕一個場次，
+   點下去直接帶入預約表單。 */
+.course-slot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 0.75rem;
+}
+.course-slot-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface-light));
+  border: 1px solid color-mix(in srgb, var(--color-brand) 40%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.course-slot-chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-brand) 20%, var(--color-surface-light));
+}
+.course-slot-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.course-slot-chip__date {
+  font-weight: 700;
+}
+.course-slot-chip__remaining {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.course-slot-chips__empty {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 場次一覽：課程名稱下方列出該課程全部款式的去背縮圖（2026-12-04新增，
+   第二版：原本只放一張代表圖，改成每一款都列出來）。 */
+.schedule-table__course {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.schedule-table__name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.schedule-table__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.schedule-table__thumb {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex: none;
+}
+/* 燈上迎春／燈上納福沒有專用去背檔，用的是四周留白約17%的透明PNG，
+   內容只佔畫面約66%，放大1.5倍讓視覺大小跟其他款一致。 */
+.schedule-table__thumb[src*="lantern-combo"] {
+  transform: scale(1.5);
+}
+
+/* 場次一覽：日期與時間合併成一格（上下兩行），把橫向空間讓給課程欄。 */
+.schedule-table__date,
+.schedule-table__time {
+  display: block;
+  white-space: nowrap;
+}
+.schedule-table__time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 特別場次（本檔期唯一一場／親子限定）：整個日期時間格子套淡淡的品牌色底，
+   底部補一行小字說明，取代原本課程欄旁邊不夠明顯的小徽章。 */
+.schedule-table td.schedule-table__cell--highlight {
+  background: color-mix(in srgb, var(--color-brand) 12%, transparent);
+  border-radius: 8px;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+.schedule-table__note {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-brand);
 }

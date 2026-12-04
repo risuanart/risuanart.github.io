@@ -691,7 +691,11 @@ function normalizeInstagram(value) {
   function slotDurationHours(label) {
     const match = String(label || "").match(/([\d.]+)\s*小時/);
     const parsed = match ? Number(match[1]) : NaN;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SLOT_DURATION_HOURS;
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    // 小孩限定・春聯沙畫班的label沒有寫「（N小時）」，實際是1.5小時
+    // （2026-12-04補上，不然會被當成預設3小時，下課時間算錯）。
+    if (String(label || "").includes("小孩限定")) return 1.5;
+    return DEFAULT_SLOT_DURATION_HOURS;
   }
 
   function formatSlotEndTime(time, durationHours) {
@@ -938,9 +942,78 @@ function normalizeInstagram(value) {
       renderCalendar();
       autoSelectFirstAvailableDate();
       updateThemeCourseBanner();
+      renderCourseSlotChips();
     } catch (err) {
       showError(`載入可預約時段失敗：${err.message}`);
     }
+  }
+
+  // 課程介紹卡下方的「可預約場次」快速入口（2026-12-04新增，給春聯專屬頁
+  // 用）：頁面上任何帶data-course-slots="關鍵字"的容器，都會列出時段
+  // label含該關鍵字、今天以後的場次，每個場次是一顆按鈕，點下去直接把
+  // 日期／時段帶進下方預約表單（月曆跳到對應月份、順便預選這款課程），
+  // 並捲動到表單。沒有這種容器的頁面（通用booking/）完全不受影響。
+  function renderCourseSlotChips() {
+    const holders = document.querySelectorAll("[data-course-slots]");
+    if (!holders.length) return;
+    const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+    const all = [];
+    slotsByDate.forEach((list) => list.forEach((sl) => all.push(sl)));
+    all.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    holders.forEach((holder) => {
+      const key = holder.getAttribute("data-course-slots");
+      holder.innerHTML = "";
+      const matches = all.filter((sl) => sl.date >= todayStr && String(sl.label || "").includes(key));
+      if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.className = "course-slot-chips__empty";
+        empty.textContent = "目前沒有開放預約的場次";
+        holder.appendChild(empty);
+        return;
+      }
+      matches.forEach((sl) => {
+        const parts = sl.date.split("-").map(Number);
+        const dow = weekdays[new Date(parts[0], parts[1] - 1, parts[2]).getDay()];
+        const full = sl.remaining <= 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "course-slot-chip";
+        btn.disabled = full;
+        const dateEl = document.createElement("span");
+        dateEl.className = "course-slot-chip__date";
+        dateEl.textContent = `${parts[1]}/${parts[2]}（${dow}）${sl.time}～${formatSlotEndTime(sl.time, slotDurationHours(sl.label))}`;
+        const remEl = document.createElement("span");
+        remEl.className = "course-slot-chip__remaining";
+        remEl.textContent = full ? "額滿" : `剩 ${sl.remaining} 位`;
+        btn.append(dateEl, remEl);
+        btn.addEventListener("click", () => chooseSlotFromChip(sl));
+        holder.appendChild(btn);
+      });
+    });
+  }
+
+  function chooseSlotFromChip(sl) {
+    const t = todayStr.split("-").map(Number);
+    const d = sl.date.split("-").map(Number);
+    monthCursor = Math.max(0, Math.min(MAX_MONTH_CURSOR, (d[0] - t[0]) * 12 + (d[1] - t[1])));
+    selectedDate = sl.date;
+    selectedTime = sl.time;
+    selectedSlotLabel = sl.label || "";
+    slotIdInput.value = `${sl.date}|${sl.time}`;
+    // 預選這款課程（只在第1位還沒選課程、而且時段label剛好對得到課程
+    // 選單時才做，不蓋掉客人已經選好的內容）。
+    const g = attendeeGroups[0];
+    const match = COURSE_CATALOG.find((c) => c.label === sl.label);
+    if (g && match && !g.primary.course) {
+      g.primary = { course: match.label, design: null };
+      renderAttendeeCourses();
+    }
+    renderCalendar();
+    renderTimeslotsForDate(sl.date);
+    updateSelectedSlotSummary();
+    updateSubmitState();
+    const target = document.getElementById("booking-form-view") || form;
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // 限定主題班導購banner（2026-12-03新增）：通用預約頁的月曆跟時段
