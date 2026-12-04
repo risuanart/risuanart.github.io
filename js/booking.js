@@ -345,7 +345,7 @@ function normalizeInstagram(value) {
     const existing = g.primary.course;
     const picked = COURSE_CATALOG.find((c) => c.label === existing);
     if (lockedCourse) {
-      row.innerHTML = `<span class="attendee-course-row__label">第${i + 1}${isKidGroup() ? "組" : "位"}</span>`;
+      row.innerHTML = `<span class="attendee-course-row__label">${isKidGroup() ? "作品 " + (i + 1) : "第" + (i + 1) + "位"}</span>`;
     } else {
       row.innerHTML = `
       <span class="attendee-course-row__label">第${i + 1}位：課程</span>
@@ -391,7 +391,7 @@ function normalizeInstagram(value) {
       label.append(checkbox, document.createTextNode(`現場加購第二幅（同一人）＋${formatMoney(addonChoice.price)}`));
       if (atLimit) {
         const limitNote = document.createElement("small");
-        limitNote.textContent = `已達單筆預約上限${maxPieces()}份作品`;
+        limitNote.textContent = `已達單筆預約上限${maxPieces()}${isKidGroup() ? "幅" : "份"}作品`;
         label.append(limitNote);
       }
       row.append(label);
@@ -471,12 +471,12 @@ function normalizeInstagram(value) {
     const priceHtml = paid < base
       ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
       : formatMoney(paid);
-    el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${isKidGroup() ? "組" : "人"}</span>`;
+    el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${isKidGroup() ? "幅" : "人"}</span>`;
     el.querySelector("strong").textContent = name;
     if (stepIntro) {
       const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
       stepIntro.textContent = groupMode
-        ? (isKidGroup() ? "請為每一組選好想做的款式。" : "請為每一位選好想做的款式。") + (addonOk ? `想現場多做一幅，也可以在每一${isKidGroup() ? "組" : "位"}下方勾選「加購第二幅」（限同一人）。` : "")
+        ? (isKidGroup() ? "請為每一幅作品選好想做的款式。" : "請為每一位選好想做的款式。") + (addonOk ? `想現場多做一幅，也可以在${isKidGroup() ? "作品" : "每一位"}下方勾選「加購第二幅」（限同一人）。` : "")
         : `這個時段的課程已經固定，請為每一位選好想做的款式。${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
     }
   }
@@ -610,7 +610,7 @@ function normalizeInstagram(value) {
     const piecesEl = document.getElementById('booking-total-pieces');
     if (piecesEl) {
       if (pieces.length !== headcount) {
-        piecesEl.textContent = `共 ${pieces.length} 份作品`;
+        piecesEl.textContent = `共 ${pieces.length} ${isKidGroup() ? "幅" : "份"}作品`;
         piecesEl.hidden = false;
       } else {
         piecesEl.hidden = true;
@@ -1288,7 +1288,7 @@ function normalizeInstagram(value) {
     if (qtyField) {
       qtyField.hidden = true;
       const qtyIntro = qtyField.previousElementSibling;
-      if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = groupType === "adult" ? "大人班揪團固定為 6 位，已經幫你確認好，不用另外選人數。" : "親子班揪團固定為 6 組，已經幫你確認好，不用另外選人數。";
+      if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = groupType === "adult" ? "大人班揪團固定為 6 位，已經幫你確認好，不用另外選人數。" : "親子班揪團固定為 6 幅作品，已經幫你確認好，不用另外選人數。";
     }
     const banner = document.getElementById("group-mode-banner");
     if (banner) {
@@ -1300,7 +1300,7 @@ function normalizeInstagram(value) {
         if (text) text.textContent = "整團 6 位一起預約，整團只做同一種課程（一個時段只處理一種材料），請先在下方選好；每位再選自己的款式，流動畫與沙畫的同一人可以加購第二幅（NT$680）。參加者須為高中（含）以上，不開放親友陪同、無法攜帶孩童入場。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。";
       } else {
         if (title) title.textContent = "親子班自行揪團預約";
-        if (text) text.textContent = "整團 6 組一起預約，課程為沙畫春聯班、每組 NT$850，請為每一組選好款式，同一人也可以加購第二幅（NT$680）。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。";
+        if (text) text.textContent = "整團要做 6 幅作品，課程為沙畫春聯班、每幅 NT$850，請為每一幅選好款式（小學 4 年級（含）以下的小朋友一定要有 1 位大人陪同，陪同的大人不另外算）。同一人也可以加購第二幅（NT$680）。下方日曆只會顯示可以揪團的日期與時段，付款成功後該時段就會留給你們這一團。";
       }
     }
     if (groupType === "adult") renderGroupCourseChoice();
