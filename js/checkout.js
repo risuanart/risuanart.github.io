@@ -1,25 +1,5 @@
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 (function () {
   const CHECKOUT_API_BASE = "https://risuan-checkout.vercel.app";
   const SHIPPING_FEES = { cvs: 65, home: 130 };
@@ -34,8 +14,6 @@
   const checkoutBtn = document.querySelector("[data-checkout-cta]");
   const checkoutErrorEl = document.querySelector(".checkout-error");
 
-
-
   const cartCollapseBar = document.querySelector(".cart-collapse");
   const cartCollapseTotal = cartCollapseBar.querySelector(".cart-collapse__total");
   function maxRedeemablePoints(order, method) {
@@ -47,9 +25,6 @@
     const requested = Math.max(0, Math.floor(Number(pointsInput.value) || 0));
     return Math.min(requested, maxRedeemablePoints(order, method));
   }
-
-
-
 
   const FREE_SHIPPING_THRESHOLDS = { cvs: 1300, home: 3000 };
   function renderFreeShipping(hint, netItemsTotal, method) {
@@ -94,21 +69,12 @@
     updateOrderDock();
   }
 
-
-
-
   function updateCollapseBarTotal(order, method) {
     const fee = shippingFee(order, method);
     const total = formatMoney(order.itemsTotal + fee - appliedPoints(order, method));
     cartCollapseTotal.textContent = total;
     headerOrderTotal.textContent = total;
   }
-  // 早鳥折扣跟 Meta 商品目錄（feeds/instagram-shop.csv）裡宣告的
-  // sale_price 是同一個數字，所以「小計」要直接顯示早鳥折扣後的金額、
-  // 原價用刪除線附註，不能把早鳥折扣額另外拆成一行寫在小計下面——不然
-  // Meta 結帳功能測試拿目錄促銷價去對小計欄位會對不起來，判定成
-  // 「小計不正確」（2026-12-02）。優惠碼折抵是站內專屬的活動，不在
-  // Meta 目錄資料裡，所以還是維持原本拆開列一行的寫法。
   function earlyBirdSplit(order) {
     const totalDiscount = order.discountAmount || 0;
     const coupon = Math.max(0, Math.min(order.thresholdDiscount || 0, totalDiscount));
@@ -158,15 +124,9 @@
     updateOrderDock();
   }
 
-
-
-
-
-
   const siteHeader = document.querySelector(".site-header");
   const headerOrderBtn = document.querySelector(".site-header__order");
   const headerOrderTotal = document.querySelector(".site-header__order-total");
-
 
   const scroller = document.querySelector(".product-page");
 
@@ -188,10 +148,6 @@
   (scroller || window).addEventListener("scroll", updateOrderDock, { passive: true });
   window.addEventListener("resize", updateOrderDock);
 
-
-
-
-
   const orderSheet = document.querySelector(".order-sheet");
   const orderSheetItems = orderSheet.querySelector(".order-sheet__items");
   const orderSheetSubtotal = orderSheet.querySelector("[data-sheet-subtotal]");
@@ -201,7 +157,6 @@
   const orderSheetCouponRow = orderSheet.querySelector("[data-sheet-coupon-row]");
   const orderSheetPointsRow = orderSheet.querySelector("[data-sheet-points-row]");
   const orderSheetPoints = orderSheet.querySelector("[data-sheet-points]");
-
 
   function localCartLookup() {
     const map = new Map();
@@ -245,12 +200,7 @@
       orderSheetItems.appendChild(li);
     });
 
-
-
     const fee = method ? shippingFee(order, method) : null;
-
-
-
 
     renderSubtotalRow(order, orderSheetSubtotal);
     renderDiscountRows(order, orderSheetDiscountRow, orderSheetCouponRow);
@@ -300,11 +250,6 @@
   const receiverSection = document.getElementById("receiver-section");
   const homeAddressFields = document.getElementById("home-address-fields");
   const receiverZipcodeInput = document.getElementById("receiver-zipcode");
-
-
-
-
-
 
   const receiverCountySelect = document.getElementById("receiver-county");
   const receiverDistrictSelect = document.getElementById("receiver-district");
@@ -365,10 +310,6 @@
 
   form.addEventListener("submit", syncReceiverAddress);
 
-
-
-
-
   const customerFirstNameInput = document.getElementById("customer-first-name");
   const customerLastNameInput = document.getElementById("customer-last-name");
   const customerNameHidden = document.getElementById("confirm-customer-name");
@@ -380,9 +321,7 @@
   customerFirstNameInput.addEventListener("input", syncCustomerName);
   customerLastNameInput.addEventListener("input", syncCustomerName);
 
-
   form.addEventListener("submit", syncCustomerName);
-
 
   const receiptWantedInput = document.getElementById("receipt-wanted");
   const receiptFields = document.getElementById("receipt-fields");
@@ -394,24 +333,8 @@
   receiptWantedInput.addEventListener("change", syncReceiptFieldsVisibility);
   syncReceiptFieldsVisibility();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const marketingOptInInput = document.querySelector('[name="marketingOptIn"]');
   const DRAFT_STORAGE_KEY = "risuan-checkout-draft";
-
-
 
   const DRAFT_MAX_AGE_MS = 30 * 60 * 1000;
   const draftInputs = [
@@ -433,7 +356,6 @@
     try {
       sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
     } catch (err) {
-
 
     }
   }
@@ -465,7 +387,6 @@
     });
     syncCustomerName();
 
-
     syncReceiptFieldsVisibility();
   }
 
@@ -473,14 +394,6 @@
     el.addEventListener(el.type === "checkbox" ? "change" : "input", saveDraft);
   });
   restoreDraft();
-
-
-
-
-
-
-
-
 
   const customerTokenInput = document.getElementById("confirm-customer-token");
   function syncCustomerToken() {
@@ -515,9 +428,6 @@
           fillIfEmpty(receiverAddressDetailInput, parsed.detail);
         }
       }
-
-
-
 
       availablePoints = Math.max(0, Math.floor(Number(customer.pointsBalance) || 0));
       const pointsSection = document.getElementById("points-redeem-section");
@@ -563,10 +473,6 @@
     });
   }
 
-
-
-
-
   const receiverSameCheckbox = document.getElementById("receiver-same-as-customer");
   const receiverNameInput = document.querySelector('[name="receiverName"]');
   const receiverPhoneInput = document.querySelector('[name="receiverPhone"]');
@@ -585,13 +491,6 @@
     }
   }
 
-
-
-
-
-
-
-
   function clearReceiverFields() {
     receiverNameInput.value = "";
     receiverPhoneInput.value = "";
@@ -608,11 +507,6 @@
   form.addEventListener("submit", syncReceiverSameAsCustomer);
   syncReceiverSameAsCustomer();
 
-
-
-
-
-
   const pickupModePicker = document.getElementById("pickup-mode-picker");
   const receiverSameRow = document.getElementById("receiver-same-row");
   const pickupModeSelf = document.getElementById("pickup-mode-self");
@@ -622,10 +516,6 @@
     pickupModePicker.hidden = !isCvs;
     receiverSameRow.hidden = isCvs;
   }
-
-
-
-
 
   function updateReceiverSectionVisibility() {
     const skipForSelfPickup = currentShippingMethod === "cvs" && pickupModeSelf.checked;
@@ -652,19 +542,9 @@
     expandCartEditView();
     if (new URLSearchParams(window.location.search).has("orderId")) {
 
-
-
       history.pushState(null, "", window.location.pathname);
     }
   }
-
-
-
-
-
-
-
-
 
   function showConfirmView() {
     const wasHidden = confirmView.hidden;
@@ -678,11 +558,6 @@
     errorEl.hidden = false;
     errorEl.querySelector("[data-placeholder]").textContent = message;
   }
-
-
-
-
-
 
   function renderShippingState(order, isHomeConfirmed) {
     const hasCvsStore = Boolean(order.cvsStore && order.cvsStore.CVSStoreID);
@@ -704,9 +579,6 @@
 
     homeAddressFields.hidden = method !== "home";
 
-
-
-
     receiverCountySelect.required = method === "home";
     receiverDistrictSelect.required = method === "home";
     receiverAddressDetailInput.required = method === "home";
@@ -715,33 +587,20 @@
     currentShippingMethod = method;
     syncPointsLimit(order, method);
 
-
-
-
-
     updateReceiverSectionVisibility();
     confirmPayEl.hidden = !method;
 
-
     if (!orderSheet.hidden) renderOrderSheet(order, method);
-
 
     if (method) document.getElementById("confirm-shipping-method").value = method;
     renderConfirmTotals(order, method);
   }
-
-
-
-
-
-
 
   function readOrderAccess(id) {
     try { return sessionStorage.getItem('risuan-order-access:' + id) || ''; } catch { return ''; }
   }
   let currentOrder = null;
   let isHomeConfirmed = false;
-
 
   let currentShippingMethod = null;
 
@@ -753,8 +612,6 @@
 
     let order;
     try {
-
-
 
       const accessToken = readOrderAccess(orderId);
       const memberToken = window.RisuanAccount?.getToken();
@@ -777,8 +634,6 @@
       currentOrder = order;
       loadingEl.hidden = true;
       contentEl.hidden = false;
-      // 付款已經成功，購物車裡這些商品已經是這筆訂單的一部分，不清掉的話
-      // 使用者回到商店會看到購物車還留著剛買過的商品，容易誤會或重複下單。
       window.RisuanCart?.clearCart();
       collapseCartEditView();
       cartCollapseTotal.textContent = Number.isFinite(order.total) ? formatMoney(order.total) : '已完成付款';
@@ -803,36 +658,23 @@
       if (redeemAllPointsInput) redeemAllPointsInput.checked = false;
     }
 
-
     if (order.cvsStore && order.cvsStore.CVSStoreID) isHomeConfirmed = false;
     renderShippingState(currentOrder, isHomeConfirmed);
 
     loadingEl.hidden = true;
     contentEl.hidden = false;
 
-
     collapseCartEditView();
-
-
-
-
-
 
     if (wasHidden) customerSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-
-
-
 
   shippingHomeBtn.addEventListener("click", () => {
     isHomeConfirmed = true;
     renderShippingState(currentOrder, isHomeConfirmed);
 
-
     receiverCountySelect.focus();
   });
-
-
 
   shippingCvsLink.addEventListener("click", (event) => {
     event.preventDefault();
@@ -854,14 +696,10 @@
     if (checkoutErrorEl) checkoutErrorEl.hidden = true;
   }
 
-
-
-
   async function runCheckout() {
     if (!window.RisuanCart) return;
     const cartItems = window.RisuanCart.getCheckoutPayload();
     if (!cartItems.length) {
-
 
       showCartEditView();
       return;
@@ -882,7 +720,6 @@
       showCheckoutError(`結帳發生問題：${err.message}`);
     }
   }
-
 
   async function requestCheckout(cartItems, couponCode, quoteOnly = false) {
     const res = await fetch(`${CHECKOUT_API_BASE}/api/start-checkout`, {
@@ -990,7 +827,6 @@
 
   if (backToCartBtn) {
     backToCartBtn.addEventListener("click", () => {
-
 
       window.location.href = window.location.pathname;
     });

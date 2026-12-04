@@ -1,24 +1,11 @@
 
 
-
-
-
-
-
-
-
-
-
-
 .content-block{
   width:100%;
   margin-left:auto;
   margin-right:auto;
   padding-left:var(--content-pad);
   padding-right:var(--content-pad);
-
-
-
 
   padding-top:var(--editorial-gap);
 }
@@ -29,8 +16,6 @@
 .content-block__title{ font-size:12px; text-transform:uppercase; letter-spacing:1px; }
 .content-block__hint{ font-size:11px; color:#666; }
 .content-block__hint--rule{ color:var(--color-warning); font-weight:600; }
-
-
 
 .product-row{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
 .product-card{ display:block; }
@@ -46,8 +31,6 @@
   .product-card__media{ aspect-ratio:16/10; }
 }
 
-
-
 .feature-tile{ position:relative; overflow:hidden; display:block; aspect-ratio:16/6.2; background:#2E2F16; }
 .feature-tile img{ width:100%; height:100%; object-fit:cover; }
 .feature-tile__overlay{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 clamp(20px,5vw,48px); background:linear-gradient(90deg, rgba(20,20,10,0.72) 0%, rgba(20,20,10,0.18) 58%, rgba(20,20,10,0) 85%); }
@@ -60,16 +43,9 @@
   .feature-tile__title{ font-size:16px; }
 }
 
-
 .tile{ position:relative; overflow:hidden; display:block; background:#2E2F16; }
 .tile img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
 .tile:hover img{ transform:scale(1.035); }
-
-
-
-
-
-
 
 .tile[data-hero-carousel] img[data-carousel-frame]{
   position:absolute;
@@ -94,12 +70,6 @@
   .service-tile{ aspect-ratio:4/3; }
 }
 
-
-
-
-
-
-
 .addon-row{
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
@@ -107,27 +77,6 @@
 @media (max-width:768px){
   .addon-row{ grid-template-columns: repeat(2, 1fr); gap:10px; }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .banner-row{ display:grid; gap:20px; }
 .banner-row--duo{ grid-template-columns:1fr 1fr; }
@@ -140,9 +89,6 @@
 .banner-row--trio .banner-tile__media{ aspect-ratio:1.4134/1; }
 .banner-row--quad .banner-tile__media{ aspect-ratio:4/5; }
 .banner-tile__media img{ width:100%; height:100%; object-fit:cover; }
-
-
-
 
 .banner-tile__tag{
   display:block;
@@ -177,9 +123,6 @@
 
 @media (max-width:768px){
 
-
-
-
   .banner-row--duo{ grid-template-columns:1fr; }
   .banner-row--duo .banner-tile__title{ font-size:18px; text-align:center; }
   .banner-row--duo .banner-tile__desc{ text-align:center; }
@@ -195,11 +138,6 @@
   .banner-row--trio::-webkit-scrollbar{ display:none; }
   .banner-row--trio .banner-tile{ flex:0 0 72%; }
 
-
-
-
-
-
   .banner-row--quad .banner-tile__title{ font-size:14px; }
   .banner-row--quad{
     display:flex;
@@ -213,8 +151,6 @@
   .banner-row--quad::-webkit-scrollbar{ display:none; }
   .banner-row--quad .banner-tile{ flex:0 0 46%; scroll-snap-align:start; }
 
-
-
   .banner-row--quad .banner-tile__desc{
     overflow:hidden;
     text-overflow:ellipsis;
@@ -222,16 +158,9 @@
   }
 }
 
-
-
-
-
 .hub-category-head{ text-align:center; margin-bottom:28px; }
 .hub-category-head__en{ font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--color-text-secondary); }
 .hub-category-head__title{ margin-top:6px; font-size:20px; font-weight:700; letter-spacing:1px; }
-
-
-
 
 .hub-showcase-video{
   aspect-ratio:16/9;
@@ -260,10 +189,6 @@
   text-transform:uppercase;
 }
 
-
-
-
-
 .hub-placeholder{
   width:100%;
   height:100%;
@@ -281,10 +206,6 @@
 .hub-placeholder svg{ width:1.8em; height:1.8em; }
 .hub-placeholder span{ font-size:11px; line-height:1.6; }
 
-/* 企業大量採購報價表單：點擊選取款式與份數（2026-11-24新增），見
-   js/material-quote.js。卡片本身是<label>包<input type=checkbox>，不用
-   額外寫click事件就能依賴原生checkbox的checked狀態；選中時用邊框顏色
-   +背景色標示，不是另外疊一層遮罩。 */
 .material-quote-style-grid{
   display:grid;
   grid-template-columns:repeat(auto-fill, minmax(104px, 1fr));
@@ -309,8 +230,6 @@
   border-color:var(--color-brand, #686F12);
   background:color-mix(in srgb, var(--color-brand, #686F12) 8%, transparent);
 }
-/* 達到上限後，還沒勾選的格子鎖住變灰（2026-11-24新增），讓使用者
-   一眼看出「不能再選了」，不是只靠送出後才跳錯誤訊息。 */
 .material-quote-style-option.is-disabled{
   cursor:not-allowed;
   opacity:.45;
@@ -331,10 +250,6 @@
 }
 .material-quote-style-option__name{ font-size:11.5px; line-height:1.4; font-weight:600; }
 .material-quote-style-option__price{ font-size:11px; color:#767676; }
-/* 2026-11-24加強：原本這個輸入框太不明顯，使用者勾選款式後常常沒
-   注意到要填份數。改成明顯的實心邊框＋品牌色調，字體放大加粗，
-   placeholder也改成更明確的「填份數」並給它自己的顏色區分「還沒填」
-   跟「已經填」兩種狀態。 */
 .material-quote-style-qty{
   width:100%;
   margin-top:6px;

@@ -23,7 +23,7 @@ const files = gitFiles(["*/index.html", "index.html"]).sort();
 const urls = [];
 for (const file of files) {
   const contents = fs.readFileSync(path.join(REPO_ROOT, file), "utf8");
-  if (contents.includes("noindex")) continue; // 轉址頁與明確 noindex 頁一律不列入
+  if (contents.includes("noindex")) continue;
   const urlPath = file === "index.html" ? "/" : "/" + file.slice(0, -"index.html".length);
   urls.push({ loc: `https://risuanart.com${urlPath}`, lastmod: lastModDate(file) });
 }

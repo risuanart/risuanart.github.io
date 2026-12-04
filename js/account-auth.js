@@ -1,15 +1,5 @@
 
 
-
-
-
-
-
-
-
-
-
-
 (function () {
   const BASE_PREFIX = (function () {
     const script =
@@ -34,7 +24,6 @@
       return null;
     }
   }
-
 
   let currentCustomer = null;
   function minimalCustomer(customer) {
@@ -66,8 +55,6 @@
   if (previous?.customer) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({token:previous.token,customer:minimalCustomer(previous.customer)})); } catch {}
   }
-
-
 
   async function loginWithGoogleCredential(credential) {
     const res = await fetch(`${API_BASE}/api/account`, {
@@ -131,9 +118,6 @@
     } finally { clearTimeout(timeout); }
   }
 
-
-
-
   async function syncProfile() {
     const token = getToken();
     if (!token) return null;
@@ -156,10 +140,6 @@
     }
   }
 
-
-
-
-
   let configPromise = null;
   function getAuthConfig() {
     if (!configPromise) {
@@ -170,11 +150,6 @@
     return configPromise;
   }
   function getGoogleClientId() { return getAuthConfig().then(data => data.googleClientId || ''); }
-
-
-
-
-
 
   async function apiFetch(pathWithQuery, options = {}) {
     const token = getToken();
@@ -195,11 +170,6 @@
     return data;
   }
 
-
-
-
-
-
   let gsiLoadPromise = null;
   function loadGsiScript() {
     if (!gsiLoadPromise) {
@@ -216,12 +186,6 @@
     return gsiLoadPromise;
   }
 
-  // LINE 內建瀏覽器大部分時候會擋 Google 登入的跳轉頁，但不是每次、每個
-  // LINE版本都一定失敗，仍有使用者實際上手動輸入帳密後可以成功登入，
-  // 所以這裡不整個擋掉按鈕（擋掉=直接杜絕嘗試的可能），只在
-  // account-login-layout.js 顯示提醒文字，按鈕本身照常渲染讓使用者
-  // 自己決定要不要試。這個旗標也給account-login-layout.js共用，兩邊
-  // 判斷同一個條件、顯示一致的文案。
   const isLineInAppBrowser = /\bLine\//i.test(navigator.userAgent || "");
 
   function mountGoogleButton(container, options = {}) {
@@ -259,12 +223,6 @@
         });
     });
   }
-
-
-
-
-
-
 
   function splitHomeAddress(receiverAddress) {
     if (!receiverAddress || !window.TW_POSTAL_CODES) return null;

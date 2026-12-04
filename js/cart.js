@@ -1,19 +1,7 @@
 
 
-
-
 (function () {
   const STORAGE_KEY = "risuan-cart";
-
-
-
-
-
-
-
-
-
-
 
   const BASE_PREFIX = (function () {
     const script =
@@ -24,63 +12,15 @@
     return match && match[1] ? match[1] : "";
   })();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const PRODUCTS = {
-
-
-
-
-
-
-
-
-
-
-
 
     "fluid-art-light-red": { name: "春聯流動畫材料包（經典紅）", shortName: "經典紅", price: 930, earlyBirdPrice: 790, category: "fluid-art", hasVariant: false, tagline: "單幅 15cm，最快抵達的新年儀式", preorder: true },
     "fluid-art-light-pink": { name: "春聯流動畫材料包（迎春粉）", shortName: "迎春粉", price: 930, earlyBirdPrice: 790, category: "fluid-art", hasVariant: false, tagline: "單幅 15cm，最快抵達的新年儀式", preorder: true },
 
-
-
-
-
-
     "fluid-art-light-pearl": { name: "春聯流動畫材料包（珍珠光）", shortName: "珍珠光", price: 930, earlyBirdPrice: 790, category: "fluid-art", hasVariant: false, tagline: "單幅 15cm，最快抵達的新年儀式", preorder: true },
     "fluid-art-light-frost": { name: "春聯流動畫材料包（極光紅）", shortName: "極光紅", price: 930, earlyBirdPrice: 790, category: "fluid-art", hasVariant: false, tagline: "單幅 15cm，最快抵達的新年儀式", preorder: true },
 
-
-
-
-
     "fluid-art-gift": { name: "春聯流動畫材料包・禮盒版", shortName: "禮盒版", price: 1100, earlyBirdPrice: 935, category: "fluid-art", tagline: "雙幅成品，完整的流動畫體驗", hidden: true },
-
-
-
-
 
     "sand-art-artist-sheep-red": { name: "藝術家系列・羊Diss舞蹈 Sheep La Danse / 紅", shortName: "羊Diss舞蹈 Sheep La Danse / 紅", price: 860, earlyBirdPrice: 730, category: "sand-art", hasVariant: false, tagline: "致敬馬諦斯《舞蹈》，喜氣酒紅款", preorder: true, sizeCm: 20 },
     "sand-art-artist-sheep-blue": { name: "藝術家系列・羊Diss舞蹈 Sheep La Danse / 藍", shortName: "羊Diss舞蹈 Sheep La Danse / 藍", price: 860, earlyBirdPrice: 730, category: "sand-art", hasVariant: false, tagline: "致敬馬諦斯《舞蹈》，原畫配色藍款", preorder: true, sizeCm: 20 },
@@ -94,96 +34,38 @@
     "sand-art-na-fu-lantern": { earlyBirdTagline: "EARLY BIRD · 早鳥優惠價", name: "春聯砂畫材料包・燈上納福 Lit in Na Fu", shortName: "燈上納福 Lit in Na Fu", price: 630, earlyBirdPrice: 530, category: "sand-art", hasVariant: false, tagline: "（待補）", isNew: true, preorder: true, sizeCm: 15 },
     "fluid-art-canvas-kit": { name: "空白畫布＋字貼＋架高杯", price: 0, category: "fluid-art", hasVariant: false, hidden: true, noEarlyBird: true },
 
-
-
-
-
-
-
     "sand-art-extra-color": { name: "漸層沙・自選色", price: 150, category: "sand-art", tagline: "12 組漸層色任選，材料更齊全", noEarlyBird: true },
     "sand-art-sticker-only": { name: "純貼紙加購・單款", price: 0, category: "sand-art", hasVariant: false, hidden: true, noEarlyBird: true },
-
-
-
-
-
-
 
     "sand-art-frame-15": { name: "沙畫加購相框・15×15cm", shortName: "相框 15×15cm", price: 150, category: "sand-art", hasVariant: false, tagline: "內徑 15×15cm，木質畫框，讓作品直接上牆", noEarlyBird: true },
     "sand-art-frame-20": { name: "沙畫加購相框・20×20cm", shortName: "相框 20×20cm", price: 199, category: "sand-art", hasVariant: false, tagline: "內徑 20×20cm，木質畫框，讓作品直接上牆", noEarlyBird: true },
 
-
-
-
-
-
     "sand-art-24color": { name: "砂畫・24色任選組", price: 400, category: "sand-art", tagline: "24 色單組，A／B／C 任選一組", noEarlyBird: true },
     "sand-art-24color-bundle": { name: "砂畫・24色任選組（72色全組）", shortName: "72色全組", price: 950, category: "sand-art", hasVariant: false, tagline: "A＋B＋C 一次買齊 72 色，比分開買三組更划算", noEarlyBird: true },
 
-
-
-
-
-
-
-
     "sand-art-metallic": { name: "沙畫加購色沙・金屬色（鉑金／香檳銀）", price: 45, category: "sand-art", tagline: "鉑金、香檳銀單色任選，或選雙色組一起買", noEarlyBird: true },
-
-
-
-
 
     "sand-art-metallic-duo": { name: "沙畫加購色沙・鉑金＋香檳銀雙色組", shortName: "鉑金＋香檳銀雙色組", price: 80, category: "sand-art", hasVariant: false, tagline: "兩色一起買，比分開買單色更划算", hidden: true, noEarlyBird: true },
 
-
-
     "sand-art-metallic-trio": { name: "金箔碎片・金／銀／玫瑰金箔三色組", shortName: "金箔碎片三色組", price: 85, category: "sand-art", hasVariant: false, tagline: "金、銀、玫瑰金箔，三色一組", noEarlyBird: true },
 
-
     "sand-art-craft-knife": { name: "沙畫加購筆刀", price: 60, category: "sand-art", hasVariant: false, tagline: "刻細節線條用，材料包附的夾子偏向輔助固定", noEarlyBird: true },
-
-
-
-
 
     "sand-art-baseboard": { name: "沙畫底板・單買", price: 200, category: "sand-art", hasVariant: true, tagline: "材料包的沙或亮粉用完，或想换個顏色重新鋪一次時，單獨補一張底板＋貼紙", noEarlyBird: true },
     "sand-art-baseboard-artist": { name: "沙畫底板・羊Diss舞蹈單買", shortName: "羊Diss舞蹈底板單買", price: 300, category: "sand-art", hasVariant: true, tagline: "羊Diss舞蹈系列專用底板，材料用完或想換色時單獨補一張", noEarlyBird: true },
 
-
-
     "fluid-art-blank-canvas": { name: "流動畫加購空白畫布", price: 35, category: "fluid-art", hasVariant: false, tagline: "顏料做完一幅還有剩時，加購一塊畫布再做一幅", noEarlyBird: true },
-
-
 
     "fluid-art-word-sticker": { name: "流動畫加購字貼", price: 70, category: "fluid-art", hasVariant: true, tagline: "5 款設計任選，搭配空白畫布再做一幅，也可以單買貼在作品上", noEarlyBird: true },
 
-
-
-
-
-
     "fluid-art-mini-canvas": { name: "流動畫加購迷你畫布組", shortName: "迷你畫布組", price: 80, category: "fluid-art", hasVariant: false, tagline: "5×5cm 迷你尺寸，正式倒主畫布前先試手感，也能做成一幅迷你春聯", noEarlyBird: true },
-
-
-
 
     "fluid-art-wall-clay": { name: "加購無痕藝術黏土", shortName: "無痕黏土", price: 30, category: "fluid-art", hasVariant: false, tagline: "一包 4 小塊，讓作品無痕上牆，沙畫、流動畫作品都適用，建議一幅加購一個", noEarlyBird: true },
   };
 
-
-
-
-
-
-
-
   const CATEGORY_LABELS = { "fluid-art": "春聯流動畫", "sand-art": "春聯砂畫" };
 
-
   const CATEGORY_ORDER = ["fluid-art", "sand-art"];
-
-
-
 
   const VARIANT_OPTIONS = {
     "fluid-art-gift": ["classic-red", "welcome-pink"],
@@ -204,8 +86,6 @@
     "sand-art-24color": ["set-a", "set-b", "set-c"],
     "sand-art-metallic": ["platinum", "champagne-silver"],
 
-
-
     "sand-art-baseboard": [
       "baseboard-chun",
       "baseboard-cai",
@@ -217,7 +97,6 @@
     ],
     "sand-art-baseboard-artist": ["baseboard-artist-red", "baseboard-artist-blue"],
 
-
     "fluid-art-word-sticker": [
       "word-sticker-huancai-fu",
       "word-sticker-gold-fu",
@@ -227,22 +106,9 @@
     ],
   };
 
-
-
-
-
-
-
-
   const CARD_EXTRA_VARIANTS = {
     "sand-art-metallic": ["sand-art-metallic-duo"],
   };
-
-
-
-
-
-
 
   const SCHEME_NAMES = {
     "classic-red": "經典紅",
@@ -256,8 +122,6 @@
     "cai": "財",
     "fu-sheep": "福（羊Diss舞蹈 Sheep La Danse）",
 
-
-
     "warm-apricot": "暖杏",
     "mustard-brown": "芥褐",
     "forest-green": "森綠",
@@ -270,10 +134,6 @@
     "wisteria-purple": "藤紫",
     "rouge-red": "胭脂",
     "spring-sprout": "春芽",
-
-
-
-
 
     "set-a": "A｜暖色組",
     "set-b": "B｜藍紫組",
@@ -299,8 +159,6 @@
     "word-sticker-black-fu-vertical": "黑色福（直）",
   };
 
-
-
   function itemUnitPrice(item) {
     const product = PRODUCTS[item.productKey];
     return product ? product.price : 0;
@@ -310,20 +168,8 @@
     return itemUnitPrice(item) * item.qty;
   }
 
-
-
-
-
-
-
   const EARLY_BIRD_CUTOFF = "2026-12-15";
   const EARLY_BIRD_RATE = 0.85;
-
-
-
-
-
-
 
   const PREORDER_NOTE = "預購・2027 年 1 月初陸續出貨";
   const PREORDER_NOTE_SHORT = "預購・1 月初出貨";
@@ -343,16 +189,6 @@
     return earlyBirdPrice(PRODUCTS[item.productKey] || unit).discounted * item.qty;
   }
 
-
-
-
-
-
-
-
-
-
-
   function priceDiscountHTMLPlain(value, qty) {
     const unitPrice = typeof value === "object" ? value.price : value;
     const { discounted, amount } = earlyBirdPrice(value);
@@ -367,9 +203,6 @@
   function earlyBirdActive() {
     return todayInTaipei() <= EARLY_BIRD_CUTOFF;
   }
-
-
-
 
   const SCHEME_IMAGES = {
     "classic-red": BASE_PREFIX + "assets/images/products/fluid-art/RS_05.7_產品圖片_800x800拷貝.jpg",
@@ -409,10 +242,6 @@
     "word-sticker-black-fu-vertical": BASE_PREFIX + "assets/images/products/fluid-art-word-sticker/fluid-art-word-sticker-black-fu-vertical.jpg",
   };
 
-
-
-
-
   const SCHEME_DETAIL_IMAGES = {
     "classic-red": BASE_PREFIX + "assets/images/products/fluid-art/RS_05.1_產品圖片_800x800拷貝.jpg",
     "welcome-pink": BASE_PREFIX + "assets/images/products/fluid-art/RS_05.2_產品圖片_800x800拷貝.jpg",
@@ -421,9 +250,6 @@
   function detailImageSrc(scheme) {
     return SCHEME_DETAIL_IMAGES[scheme] || null;
   }
-
-
-
 
   const PRODUCT_IMAGES = {
     "fluid-art-light-red": BASE_PREFIX + "assets/images/products/fluid-art/fluid-art-light-main-red.jpg",
@@ -440,9 +266,6 @@
     "sand-art-artist-sheep-red": BASE_PREFIX + "assets/images/products/sand-art-artist/sand-art-artist-red-main.jpg",
     "sand-art-artist-sheep-blue": BASE_PREFIX + "assets/images/products/sand-art-artist/sand-art-artist-blue-main.jpg",
 
-
-
-
     "sand-art-frame-15": BASE_PREFIX + "assets/images/products/sand-art-frame/sand-art-frame-plain-15.jpg",
     "sand-art-frame-20": BASE_PREFIX + "assets/images/products/sand-art-frame/sand-art-frame-plain-20.jpg",
     "sand-art-24color-bundle": BASE_PREFIX + "assets/images/products/sand-art-24color/sand-art-24color-bundle.jpg",
@@ -453,16 +276,6 @@
     "fluid-art-mini-canvas": BASE_PREFIX + "assets/images/products/fluid-art-mini-canvas/fluid-art-mini-canvas-main.jpg",
     "fluid-art-wall-clay": BASE_PREFIX + "assets/images/products/fluid-art-wall-clay/fluid-art-wall-clay-main.jpg",
   };
-
-
-
-
-
-
-
-
-
-
 
   const PRODUCT_COLORWAY_FRAMES = {
     "fluid-art-light-red": Array.from({ length: 7 }, (_, i) =>
@@ -510,19 +323,7 @@
     ],
   };
 
-
-
-
-
-
-
-
-
   const PLACEHOLDER_PHOTO_ICON = `<svg class="placeholder-box__icon" viewBox="0 0 24 24" width="1.8em" height="1.8em" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5.5-5.5a1 1 0 0 0-1.4 0L6 19"/></svg>`;
-
-
-
-
 
   function schemeImageSrc(scheme) {
     return SCHEME_IMAGES[scheme] || null;
@@ -537,8 +338,6 @@
     }
     return `<div class="${className} placeholder-box placeholder-box--photo" aria-hidden="true">${PLACEHOLDER_PHOTO_ICON}<span class="placeholder-box__text">圖片待補</span></div>`;
   }
-
-
 
   const PRODUCT_URLS = {
     "fluid-art-light-red": BASE_PREFIX + "products/fluid-art-light-red/",
@@ -560,7 +359,6 @@
     "sand-art-frame-20": BASE_PREFIX + "products/sand-art-frame/",
     "sand-art-24color": BASE_PREFIX + "products/sand-art-24color/",
     "sand-art-24color-bundle": BASE_PREFIX + "products/sand-art-24color/",
-
 
     "sand-art-metallic": BASE_PREFIX + "products/sand-art-metallic/",
     "sand-art-metallic-duo": BASE_PREFIX + "products/sand-art-metallic/",
@@ -597,16 +395,6 @@
     writeCart([]);
   }
 
-  // 2026-11-26新增：購物車只存在localStorage，後端完全不知道登入會員
-  // 購物車裡有什麼，沒辦法在客人離開後主動提醒「購物車還有商品」——
-  // 這裡在每次購物車變動（writeCart()是所有增刪改的共用出口）時，
-  // 如果客人是登入會員，debounce一下（2秒內連續操作只送最後一次）把
-  // 目前購物車同步到後端（見risuan-checkout的api/account.js
-  // action=sync-cart／lib/member-cart.js），讓後端的提醒信cron（見
-  // lib/cart-reminders.js）能找到「有同步購物車、但一段時間沒動作」的
-  // 會員主動寄信。訪客（沒登入）沒有email可以寄信，不同步。失敗了
-  // （網路問題、API暫時掛掉）就算了，不影響客人結帳本身，不重試、
-  // 不提示錯誤。
   const CART_SYNC_API_BASE = "https://risuan-checkout.vercel.app";
   let cartSyncTimer = null;
   function scheduleCartSync() {
@@ -685,9 +473,6 @@
     writeCart(readCart().filter((i) => i.id !== id));
   }
 
-
-
-
   function changeScheme(id, newScheme) {
     const items = readCart();
     const item = items.find((i) => i.id === id);
@@ -718,8 +503,6 @@
     return readCart().reduce((sum, i) => sum + itemLineTotal(i), 0);
   }
 
-
-
   function updateBadges() {
     const count = cartCount();
     document.querySelectorAll(".cart-badge__count").forEach((el) => {
@@ -730,15 +513,6 @@
     });
   }
 
-
-
-
-
-
-
-
-
-
   function activeScheme(scope) {
     const root = scope || document;
     const chip = root.querySelector('.color-picker__chip[aria-pressed="true"], .pattern-card[aria-pressed="true"]');
@@ -747,23 +521,12 @@
     return select ? select.value : null;
   }
 
-
-
-
-
-
-
   const CART_SOUND_SRC = BASE_PREFIX + "assets/audio/cart-chime.mp3";
-
-
-
 
   function playRealCartSound() {
     try {
       const audio = new Audio(CART_SOUND_SRC);
       audio.volume = 0.55;
-
-
 
       let fellBack = false;
       const fallback = () => {
@@ -780,9 +543,6 @@
       playSynthChime();
     }
   }
-
-
-
 
   let cartAudioCtx = null;
   function playSynthChime() {
@@ -819,9 +579,6 @@
     playRealCartSound();
   }
 
-
-
-
   function pulseCartBadge() {
     document.querySelectorAll(".cart-badge").forEach((el) => {
       el.classList.remove("is-pulsing");
@@ -829,14 +586,6 @@
       el.classList.add("is-pulsing");
     });
   }
-
-
-
-
-
-
-
-
 
   function flyToCart(sourceIcon) {
     const cartIcon = document.querySelector(".cart-badge-wrap .cart-badge svg");
@@ -866,8 +615,6 @@
     clone.style.height = startRect.height + "px";
     clone.style.margin = "0";
 
-
-
     clone.style.color = getComputedStyle(cartIcon).color;
     clone.style.zIndex = "60";
     clone.style.pointerEvents = "none";
@@ -895,11 +642,6 @@
       pulseCartBadge();
     };
   }
-
-
-
-
-
 
   const TOAST_ENTER_DELAY_MS = 20;
   const TOAST_VISIBLE_MS = 2600;
@@ -930,9 +672,6 @@
     }, TOAST_VISIBLE_MS);
   }
 
-
-
-
   function initColorHint() {
     const hints = document.querySelectorAll(".work__color-hint-name");
     if (!hints.length) return;
@@ -948,10 +687,6 @@
     });
     update();
   }
-
-
-
-
 
   function initBuyQty() {
     const steppers = document.querySelectorAll("[data-buy-qty]");
@@ -985,13 +720,6 @@
     return { getQty, setQty };
   }
 
-
-
-
-
-
-
-
   function initAddonQty() {
     const MAX_QTY = 20;
     document.querySelectorAll("[data-addon-qty]").forEach((stepper) => {
@@ -1012,21 +740,7 @@
     });
   }
 
-
-
-
   const CHECK_ICON_HTML = '<path d="M5 13l4 4L19 7"/>';
-
-
-
-
-
-
-
-
-
-
-
 
   function getSelectedAddons() {
     const items = [];
@@ -1042,20 +756,11 @@
     return items;
   }
 
-
-
   function resetSelectedAddons() {
     document.querySelectorAll("[data-addon-select]:checked").forEach((checkbox) => {
       checkbox.checked = false;
     });
   }
-
-
-
-
-
-
-
 
   function initAddToCart(buyQty) {
     document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
@@ -1064,30 +769,16 @@
       const originalLabel = label ? label.textContent : null;
       const originalIconHTML = !label && svg ? svg.innerHTML : null;
 
-
-
       const scope = btn.closest("[data-product-card]") || undefined;
       btn.addEventListener("click", () => {
 
-
-
-
-
         const productKey = btn.dataset.product;
 
-
-
         const scheme = activeScheme(scope) || "default";
-
-
-
-
 
         const addonQtyEl = scope && scope.querySelector("[data-addon-qty] [data-qty-value]");
         const qty = !scope && buyQty ? buyQty.getQty() : addonQtyEl ? parseInt(addonQtyEl.textContent, 10) || 1 : 1;
         addItem(productKey, scheme, qty);
-
-
 
         let addonCount = 0;
         if (!scope) {
@@ -1099,7 +790,6 @@
           resetSelectedAddons();
         }
         playCartChime();
-
 
         flyToCart(svg);
         const product = PRODUCTS[productKey];
@@ -1134,36 +824,20 @@
     });
   }
 
-
-
-
-
-
-
-
   function initBuyNow(buyQty) {
     const CHECKOUT_API_BASE = "https://risuan-checkout.vercel.app";
     document.querySelectorAll("[data-buy-now]").forEach((btn) => {
       const originalLabel = btn.textContent;
       btn.addEventListener("click", async () => {
 
-
-
-
-
-
-
         const productKey = btn.dataset.product;
         const product = PRODUCTS[productKey];
         if (!product) return;
         const qty = buyQty ? buyQty.getQty() : 1;
 
-
-
         const scope = btn.closest("[data-product-card]") || undefined;
         const scheme = activeScheme(scope);
         const schemeName = scheme ? SCHEME_NAMES[scheme] || "" : "";
-
 
         const cartItems = [{ productKey, name: product.name, schemeName, qty }];
         getSelectedAddons().forEach((addon) => {
@@ -1197,10 +871,6 @@
     });
   }
 
-
-
-
-
   function initAddonToggle() {
     document.querySelectorAll("[data-addon-toggle]").forEach((btn) => {
       const list = document.getElementById(btn.getAttribute("aria-controls"));
@@ -1213,17 +883,9 @@
     });
   }
 
-
-
-
-
-
   function initCartPreview() {
     const wraps = document.querySelectorAll(".cart-badge-wrap");
     if (!wraps.length) return;
-
-
-
 
     document.querySelectorAll(".cart-preview__view").forEach((el) => {
       el.href = CART_PAGE_URL;
@@ -1316,19 +978,12 @@
     li.className = "cart-item";
     const productUrl = PRODUCT_URLS[item.productKey] || "#";
 
-
     const variantKeys = product.hasVariant === false ? [] : VARIANT_OPTIONS[item.productKey] || [];
     const schemeSelectHTML = variantKeys.length
       ? `<select class="cart-item__scheme-select" aria-label="更改規格">${variantKeys
           .map((key) => `<option value="${key}"${key === item.scheme ? " selected" : ""}>${SCHEME_NAMES[key] || key}</option>`)
           .join("")}</select>`
       : "";
-
-
-
-
-
-
 
     const discountActive = product.price && !product.noEarlyBird && earlyBirdActive();
     const cornerBadge = discountActive ? `<span class="discount-badge-corner discount-badge-corner--standalone">SALE</span>` : "";
@@ -1362,9 +1017,6 @@
     li.querySelector("[data-qty-decrease]").addEventListener("click", () => setQty(item.id, item.qty - 1));
     li.querySelector("[data-qty-increase]").addEventListener("click", () => setQty(item.id, item.qty + 1));
 
-
-
-
     qtyInput.addEventListener("change", () => {
       const parsed = parseInt(qtyInput.value, 10);
       setQty(item.id, Number.isNaN(parsed) ? item.qty : parsed);
@@ -1374,9 +1026,6 @@
     if (schemeSelect) schemeSelect.addEventListener("change", (e) => changeScheme(item.id, e.target.value));
     return li;
   }
-
-
-
 
   function renderCartPage() {
     const groupsEl = document.querySelector(".cart-groups");
@@ -1424,8 +1073,6 @@
         const original = cartTotalOriginal();
         const discounted = cartTotal();
 
-
-
         totalEl.innerHTML =
           original > discounted
             ? `小計 <s class="price-discount__original">$${original.toLocaleString()}</s> <span class="price-discount__final">$${discounted.toLocaleString()}</span>`
@@ -1459,21 +1106,10 @@
     init();
   }
 
-
-
-
-
-
-
   window.RisuanCart = {
     readCart,
     clearCart,
     cartTotal,
-
-
-
-
-
 
     addItem,
     importMetaItems,
@@ -1498,7 +1134,6 @@
       });
     },
 
-
     PRODUCTS,
     VARIANT_OPTIONS,
     CARD_EXTRA_VARIANTS,
@@ -1511,9 +1146,6 @@
     schemeImageSrc,
     detailImageSrc,
     PRODUCT_COLORWAY_FRAMES,
-
-
-
 
     initAddToCart,
   };

@@ -206,11 +206,6 @@
           </div>
         </div>
       </div>
-      <!-- 4色示範影片並排（2026-12-03新增，2026-12-03改成手機也顯示）：
-           手機2x2排列、桌機改成4欄橫向排列，見.fluid-video-row CSS。
-           影片preload="none"+video-inview.js的IntersectionObserver，
-           只有捲到這個區塊才會真的開始載入/播放，不會一進頁面就預先
-           抓4支直式影片。 -->
       <div class="fluid-video-row">
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-red/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-red-demo-poster.jpg" aria-label="經典紅流動畫製作過程示範影片"></video>
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/fluid-art-light-pink/full-demo.mp4" poster="../assets/images/products/fluid-art/fluid-art-pink-demo-poster.jpg" aria-label="迎春粉流動畫製作過程示範影片"></video>
@@ -322,9 +317,6 @@
         <div class="course-slot-chips" data-course-slots="羊Diss春聯限定班" aria-label="可預約場次"><p class="course-slot-chips__empty">載入場次中…</p></div>
         <p class="chapter__prose">整個檔期只開一場的進階設計，圖案比一般款更複雜，需要比較長的製作時間。<br>名額也比較少，想參加要把握這唯一一場。<br>現場同樣可以使用全 72 色沙，自由搭配出屬於自己的配色。</p>
       </div>
-      <!-- 2色示範影片並排（2026-12-03新增），跟上面流動畫卡同一套
-           .fluid-video-row排版，這裡只有紅／藍兩色所以直接固定2欄，
-           不用額外的手機/桌機欄數切換。 -->
       <div class="fluid-video-row sheep-video-row">
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/sand-art-artist-sheep-red/full-demo.mp4" poster="../assets/images/products/sand-art-artist/sand-art-artist-red-demo-poster.jpg" aria-label="羊Diss舞蹈紅款製作過程示範影片"></video>
         <video data-autoplay muted loop playsinline preload="none" src="../assets/videos/products/sand-art-artist-sheep-blue/full-demo.mp4" poster="../assets/images/products/sand-art-artist/sand-art-artist-blue-demo-poster.jpg" aria-label="羊Diss舞蹈藍款製作過程示範影片"></video>
@@ -771,12 +763,6 @@
   <script src="../js/hero-colorway-carousel.js?v=20261121-fix"></script>
   <script src="../js/site-menu.js?v=20261121-fix"></script>
   <script>
-    // 春聯檔期推廣頁專屬設定：只顯示label含「春聯」的時段、課程選單
-    // 只列這5款春聯限定課程，計價套用N人同行階梯價。詳見
-    // js/booking.js 開頭 window.BOOKING_PAGE_CONFIG 的讀取邏輯；這份
-    // 數字要跟後端 risuan-checkout/lib/course-catalog.js 的
-    // COURSE_CATALOG／GROUP_PRICE_TIERS 手動保持一致（兩邊本來就是
-    // 分開維護，不是這次新增的不一致）。
     window.BOOKING_PAGE_CONFIG = {
       slotLabelFilter: "春聯",
       courseCatalog: [
@@ -789,18 +775,11 @@
         "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
         "羊Diss春聯限定班（3小時）": { 1: 1580, 2: 1450, 4: 1370 },
       },
-      // 同一人現場加購第二幅（2026-12-03新增）：羊Diss班3小時排不下
-      // 第二幅，所以只有流動畫／沙畫兩款有加購選項。款式縮圖沿用材料包
-      // 商品頁已經在用的真實成品圖（js/cart.js PRODUCTS 裡的款式命名）。
       addonChoices: {
         "流動畫春聯限定班（1.5小時）": { label: "流動畫春聯限定班（加購第二幅）", price: 680 },
         "沙畫春聯限定班（1.5小時）": { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
       },
       courseDesigns: {
-        // 4色改用fluid-art-light-main-*系列（2026-12-03調整）：原本4張
-        // 圖分別取自不同拍攝情境（有的是手拿現場照、有的是特寫），縮圖
-        // 排在一起時比例跟構圖都不一致看起來很亂；這系列是同一套棚拍
-        // 主圖，4色構圖、背景、比例完全一致。
         "流動畫春聯限定班（1.5小時）": [
           { name: "經典紅", image: "../assets/images/products/fluid-art/fluid-art-light-main-red.jpg" },
           { name: "迎春粉", image: "../assets/images/products/fluid-art/fluid-art-light-main-pink.jpg" },
@@ -816,10 +795,6 @@
           { name: "燈上迎春 Lit in Chun", image: "../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" },
           { name: "燈上納福 Lit in Na Fu", image: "../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" },
         ],
-        // 羊Diss班沒有加購第二幅（3小時排不下），但一樣有配色可選
-        // （沙畫舞蹈系列目前只有紅／藍兩款），courseDesigns跟
-        // addonChoices是各自獨立判斷的，這裡只加courseDesigns就會在
-        // 選完課程後跳出款式選擇，不會意外多出加購勾選框。
         "羊Diss春聯限定班（3小時）": [
           { name: "羊Diss舞蹈／紅", image: "../assets/images/products/sand-art-artist/sand-art-artist-red-main.jpg" },
           { name: "羊Diss舞蹈／藍", image: "../assets/images/products/sand-art-artist/sand-art-artist-blue-main.jpg" },

@@ -14,13 +14,6 @@
     }).observe(google);
   }
 
-  // 內建瀏覽器偵測與對應提示（任務 8b）
-  // isLine 這個旗標跟 account-auth.js 的 mountGoogleButton 共用同一個
-  // isLineInAppBrowser（同一個 UA 判斷式只在一個地方寫），Google 按鈕
-  // 本身要不要停用交給 mountGoogleButton 自己擋，這裡不直接動
-  // google 容器的內容，避免跟 account-page.js 呼叫 mountGoogleButton
-  // 的時機前後搶著改同一個 DOM 節點，曾經因為這樣讓已停用的按鈕又被
-  // 蓋回正常可點的 Google 按鈕（連帶造成版面被撐寬）。
   const ua = navigator.userAgent || '';
   const isLine = window.RisuanAccount?.isLineInAppBrowser ?? /\bLine\//i.test(ua);
   const isInstagram = /Instagram/i.test(ua);
@@ -51,10 +44,8 @@
       warning.hidden = false;
       warning.textContent = '若無法登入，請改用 Email 登入。';
     }
-    // Instagram 內建瀏覽器已實測可直接使用 Google／LINE 登入，不顯示警示、不停用按鈕。
   }
 
-  // 登入選項載入狀態（任務 8b／C1）
   const loadingEl = document.getElementById('account-login-social-loading');
   if (loadingEl) {
     let settled = false;
@@ -73,7 +64,6 @@
     setTimeout(() => { if (!settled) settle(); }, 15000);
   }
 
-  // 登入成功回饋（任務 8d）
   const toast = document.getElementById('account-login-toast');
   const welcomeCard = document.getElementById('account-welcome-card');
   const welcomeCardClose = document.getElementById('account-welcome-card-close');

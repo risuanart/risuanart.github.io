@@ -1,20 +1,6 @@
 
 
-
-
-
-
-
-
-
-
-
-
 (function () {
-
-
-
-
 
   const CHECKOUT_API_BASE = "https://risuan-checkout.vercel.app";
 
@@ -69,10 +55,6 @@
       return;
     }
 
-
-
-
-
     async function loadAndRender() {
       root.innerHTML = `<p class="account-page__empty">載入中…</p>`;
       let data;
@@ -89,7 +71,6 @@
       renderBookingDetail(root, summary, data);
       root.dataset.bookingId = bookingId;
 
-      // 聯絡卡片是獨立請求：booking-contact-info 失敗不應該影響改期／取消，退回純 Instagram 連結。
       let contactInfo = null;
       try {
         contactInfo = await tokenApiFetch(

@@ -12,50 +12,13 @@ function normalizeInstagram(value) {
   return text;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 (function () {
   const API_BASE = "https://risuan-checkout.vercel.app";
 
-  // 頁面層級的可選設定（2026-12-03新增，給春聯檔期推廣頁用）：通用
-  // booking/ 頁面完全不設定 window.BOOKING_PAGE_CONFIG，下面三個變數
-  // 都會是 null/undefined，這支script的行為跟改動前完全一樣。想做
-  // 「只顯示特定檔期時段、只能選特定課程」的專屬頁面，在載入這支
-  // script之前用一段inline <script>設定window.BOOKING_PAGE_CONFIG即可，
-  // 不用複製整份booking.js另外維護一份。
   const PAGE_CONFIG = window.BOOKING_PAGE_CONFIG || {};
   const SLOT_LABEL_FILTER = PAGE_CONFIG.slotLabelFilter || null;
   const COURSE_CATALOG_OVERRIDE = Array.isArray(PAGE_CONFIG.courseCatalog) ? PAGE_CONFIG.courseCatalog : null;
   const GROUP_PRICE_TIERS_OVERRIDE = PAGE_CONFIG.groupPriceTiers || null;
-  // 同一人現場加購第二幅（2026-12-03新增）：courseDesigns給每款課程
-  // 列出可點擊的款式縮圖（{全額label: [{name, image}, ...]}），
-  // addonChoices給每款課程列出對應的加購選項（{全額label: {label,
-  // price}}）。通用booking/頁面兩個都是null，完全不會出現縮圖彈窗或
-  // 加購勾選框，行為跟改動前一模一樣。
-  // 春聯限定班的款式縮圖與加購第二幅（2026-12-04新增預設值）：通用
-  // booking/頁面選到春聯時段時，原本因為這兩個設定只存在於春聯專屬頁
-  // 的PAGE_CONFIG，選完課程不會跳出款式選擇、也沒有加購勾選框，跟
-  // spring-couplet/頁面體驗不一致。這裡把同一份資料放成預設值，春聯頁
-  // 自己的PAGE_CONFIG仍然優先；key都是春聯課程的label，常態課程查不到
-  // 就不會出現款式彈窗，行為不變。資料要跟spring-couplet/index.html
-  // 內嵌的PAGE_CONFIG保持一致。
   const SPRING_COURSE_DESIGNS = {
     "流動畫春聯限定班（1.5小時）": [
       { name: "經典紅", image: "../assets/images/products/fluid-art/fluid-art-light-main-red.jpg" },
@@ -97,16 +60,8 @@ function normalizeInstagram(value) {
   const totalDepositEl = document.getElementById("booking-total-deposit");
   const totalBalanceEl = document.getElementById("booking-total-balance");
   const agreeNoticeCheckbox = document.getElementById("booking-agree-notice");
-  // 親子班（含揪團）送出前要多勾一個「小學4年級（含）以下一定要有大人陪同」確認
-  // （2026-12-04新增）：只有選到親子班時段或進入揪團模式才顯示，一般課程不受影響。
   const kidConfirmWrap = document.getElementById("kid-confirm-wrap");
   const kidConfirmCheckbox = document.getElementById("booking-kid-confirm");
-
-
-
-
-
-
 
   const platformBtns = Array.from(document.querySelectorAll(".contact-platform__btn"));
   const igInput = document.getElementById("booking-ig");
@@ -127,9 +82,6 @@ function normalizeInstagram(value) {
     });
   });
 
-
-
-
   const noticeTabs = Array.from(document.querySelectorAll(".booking-notice__tab"));
   const noticePanels = Array.from(document.querySelectorAll(".booking-notice__panel"));
   noticeTabs.forEach((tab) => {
@@ -143,9 +95,6 @@ function normalizeInstagram(value) {
   agreeNoticeCheckbox.addEventListener("change", updateSubmitState);
   if (kidConfirmCheckbox) kidConfirmCheckbox.addEventListener("change", updateSubmitState);
 
-
-
-
   const COURSE_CATALOG = COURSE_CATALOG_OVERRIDE || [
     { label: "自選主題油畫", price: 1600 },
     { label: "石英砂肌理畫", price: 1600 },
@@ -157,40 +106,17 @@ function normalizeInstagram(value) {
     { label: "串珠課程－項鍊", price: 1280 },
     { label: "串珠課程－手鍊", price: 850 },
     { label: "抽象畫", price: 1800 },
-    // 春聯限定班（2026-12-04新增）：通用booking/頁面的時段日曆本來就
-    // 沒有用SLOT_LABEL_FILTER過濾，春聯檔期的時段一樣會顯示在這裡
-    // （搭配下方theme-course-banner導購去專屬頁），但課程選單原本
-    // 只有上面10款常態課程，選了春聯時段還是只能選到常態課程，送出
-    // 會被後端validateSpringCampaignMatch擋下，體驗上卡住又看不懂
-    // 為什麼。這裡補上3款春聯課程（不含加購，加購流程需要
-    // ADDON_CHOICES_OVERRIDE的勾選框機制，通用頁沒有這套，不在這裡
-    // 開放選加購），實際會不會出現在選單裡由openCoursePickerSheet()
-    // 依選到的時段label是否含「春聯」二字決定，不是每個時段都看得到。
     { label: "流動畫春聯限定班（1.5小時）", price: 980 },
     { label: "沙畫春聯限定班（1.5小時）", price: 980 },
     { label: "羊Diss春聯限定班（3小時）", price: 1580 },
   ];
   const COURSE_PRICE = Object.fromEntries(COURSE_CATALOG.map((c) => [c.label, c.price]));
-  // 加購選項的label/price本來就不在COURSE_CATALOG裡（不是「首選」可以
-  // 選的課程），但算總價時flattenCourses()吐出來的份數陣列會包含加購
-  // label，COURSE_PRICE要查得到才能算錢，這裡補進去。
   if (ADDON_CHOICES_OVERRIDE) Object.values(ADDON_CHOICES_OVERRIDE).forEach((a) => { COURSE_PRICE[a.label] = a.price; });
-  // 春聯限定班的N人同行級距（2026-12-04新增）：這3款課程無論在通用
-  // booking/頁面還是春聯頁spring-couplet都適用同一套級距（跟後端
-  // lib/course-catalog.js的GROUP_PRICE_TIERS保持一致），獨立於
-  // GROUP_PRICE_TIERS_OVERRIDE機制之外，這樣通用頁面也補上這3款課程
-  // 選項後，算出來的價格才會跟後端priceForAttendees()一致，不會前台
-  // 顯示980、後端卻收900/850。
   const BASE_GROUP_PRICE_TIERS = {
     "流動畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
     "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
     "羊Diss春聯限定班（3小時）": { 1: 1580, 2: 1450, 4: 1370 },
   };
-  // N人同行團體優惠（2026-12-03新增，見後端lib/course-catalog.js
-  // tieredCoursePrice()同款邏輯）：春聯頁的PAGE_CONFIG會帶
-  // groupPriceTiers（優先套用），通用頁GROUP_PRICE_TIERS_OVERRIDE是
-  // null時退回BASE_GROUP_PRICE_TIERS，兩邊這3款課程的級距都一樣，
-  // 不是只有春聯頁才算得出優惠價。
   function tieredPrice(label, qty) {
     const tiers = (GROUP_PRICE_TIERS_OVERRIDE && GROUP_PRICE_TIERS_OVERRIDE[label]) || BASE_GROUP_PRICE_TIERS[label];
     if (!tiers) return COURSE_PRICE[label] || 0;
@@ -200,13 +126,11 @@ function normalizeInstagram(value) {
     return tiers[1];
   }
 
-
   const DEPOSIT_AMOUNT = 500;
 
   function formatMoney(n) {
     return `$${n.toLocaleString()}`;
   }
-
 
   const coursePickerSheet = document.getElementById("course-picker-sheet");
   const coursePickerList = document.getElementById("course-picker-list");
@@ -223,10 +147,6 @@ function normalizeInstagram(value) {
     if (e.key === "Escape" && !coursePickerSheet.hidden) closeCoursePickerSheet();
   });
 
-  // 選到的時段是不是春聯限定班（2026-12-04新增）：用時段label是否
-  // 含「春聯」二字判斷，跟後端validateSpringCampaignMatch()用同一個
-  // 關鍵字，課程選單才不會讓使用者選出一個送出後一定會被後端擋下的
-  // 組合（春聯時段配常態課程、或常態時段配春聯課程）。
   function isSpringCampaignLabel(label) {
     return String(label || "").includes("春聯");
   }
@@ -247,22 +167,14 @@ function normalizeInstagram(value) {
       btn.setAttribute("aria-pressed", c.label === currentValue ? "true" : "false");
       btn.innerHTML = `<span>${c.label}</span><span class="price-text">${formatMoney(c.price)}</span>`;
       btn.addEventListener("click", () => {
-        // 先存起來再呼叫closeCoursePickerSheet()——它會把activeAttendeeIndex
-        // 重設成null，晚一步讀就會變成undefined index（2026-12-03踩過
-        // 一次：openDesignPickerSheet(activeAttendeeIndex,...)在close之後
-        // 才讀到，直接整支script炸掉）。
         const idx = activeAttendeeIndex;
         const g = attendeeGroups[idx];
         if (g.primary.course !== c.label) {
           attendeeExtras[idx] = 0;
-          g.addon = null; // 換課程時，之前選的加購（如果有）跟著清掉，避免殘留不相關的加購選項。
+          g.addon = null;
         }
         g.primary = { course: c.label, design: null };
         closeCoursePickerSheet();
-        // 首幅選完課程後，如果這款課有款式縮圖可以選，立刻接著跳出來選
-        // （2026-12-03新增，滿足「首幅預約時就要能選款式」的要求）；
-        // 沒有款式縮圖（通用頁、或這款課本來就沒有款式區分）就直接重畫，
-        // 行為跟改動前一樣。
         if (COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[c.label]) {
           openDesignPickerSheet(idx, "primary", c.label);
         } else {
@@ -275,9 +187,6 @@ function normalizeInstagram(value) {
     coursePickerSheet.hidden = false;
   }
 
-  // 款式縮圖選擇彈窗（2026-12-03新增）。design-picker-sheet的DOM可能
-  // 不存在（舊頁面還沒補這段HTML），所有引用都要先判斷一下，不要讓
-  // 整支script因為找不到元素而直接掛掉。
   const designPickerSheet = document.getElementById("design-picker-sheet");
   const designPickerList = document.getElementById("design-picker-list");
   let activeDesignTarget = null; // { attendeeIndex, slotKey }
@@ -295,10 +204,6 @@ function normalizeInstagram(value) {
     });
   }
 
-  // 依課程名稱＋已選款式名稱，查出對應的縮圖路徑（2026-12-04新增）：
-  // 「已選款式：OO（點擊更換）」原本只有文字，使用者反映看不出選了
-  // 什麼圖案，這裡讓文字連結旁邊能帶上一張小縮圖。查不到就回傳null，
-  // 呼叫端就不插入img，不會顯示破圖。
   function findDesignImage(courseLabel, designName) {
     const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[courseLabel];
     if (!designs || !designName) return null;
@@ -306,9 +211,6 @@ function normalizeInstagram(value) {
     return match ? match.image : null;
   }
 
-  // slotKey: "primary"（首幅）或 "addon"（加購第二幅）。courseLabel固定
-  // 用全額課程名稱查款式清單，加購的款式跟首幅共用同一份縮圖清單
-  // （同一門課、同一套圖樣，不用為加購另外維護一份）。
   function openDesignPickerSheet(attendeeIndex, slotKey, courseLabel) {
     const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[courseLabel];
     if (!designPickerSheet || !designs) return;
@@ -346,40 +248,26 @@ function normalizeInstagram(value) {
     checkoutErrorEl.hidden = true;
   }
 
-
   const qtyInput = document.getElementById("booking-qty");
 
-
-  // 親子班「自行揪團開班」模式（2026-12-04新增）：整團固定6份、課程固定
-  // 沙畫春聯限定班、時段只能選後台回報「可揪團」的空時段，一般預約維持
-  // 1～4人。進入／離開由春聯頁的按鈕觸發（見enterGroupMode()）。
   const NORMAL_MAX_QTY = 4;
   const GROUP_QTY = 6;
   const GROUP_COURSE = "沙畫春聯限定班（1.5小時）";
   let groupMode = false;
-  // 揪團類型：kid＝親子班（固定沙畫春聯班、6份、需大人陪同）；adult＝大人班（6位高中含以上，
-  // 每人可選流動畫或沙畫春聯班）。兩種共用同一批可揪團時段與同一套預約流程。
   let groupType = null;
   const GROUP_ADULT_COURSES = ["流動畫春聯限定班（1.5小時）", "沙畫春聯限定班（1.5小時）", "羊Diss春聯限定班（3小時）"];
   const isKidGroup = () => groupMode && groupType === "kid";
   const isAdultGroup = () => groupMode && groupType === "adult";
-  // 大人班揪團「整團選一種課程」：一個時段只處理一種材料，所以不能每位各選各的，
-  // 先在上方選定課程，所有人都鎖定這一種，每位只選自己的款式。
   let groupAdultCourse = null;
   function maxQty() { return groupMode ? GROUP_QTY : NORMAL_MAX_QTY; }
-  // 單筆預約的總份數上限：一般4份；揪團6位出席、每人最多再加購1幅＝12份。
   function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
 
-  // 時段已經固定課程（2026-12-04新增）：春聯檔期每個時段排好是哪一款課
-  // （例如12/27 10:00就是流動畫春聯班），客人選了時段之後課程就跟著固定，
-  // 不能再自己選別款，只選款式。時段名稱對不到課程（一般課程時段）就不鎖，
-  // 維持原本自己選課程。揪團模式永遠鎖定沙畫春聯班。
   let lockedCourse = null;
   function courseForSlotLabel(label) {
-    if (groupMode) return groupType === "kid" ? GROUP_COURSE : groupAdultCourse; // 大人班用上方選好的那一種
+    if (groupMode) return groupType === "kid" ? GROUP_COURSE : groupAdultCourse;
     const l = String(label || "");
     if (!l) return null;
-    if (isKidClassLabel(l)) return GROUP_COURSE; // 親子班用的是沙畫春聯課程
+    if (isKidClassLabel(l)) return GROUP_COURSE;
     const hit = COURSE_CATALOG.find((c) => l === c.label || (isSpringCampaignLabel(c.label) && l.includes(c.label.split("（")[0])));
     return hit ? hit.label : null;
   }
@@ -390,7 +278,7 @@ function normalizeInstagram(value) {
     attendeeGroups.forEach((g) => { g.primary = { course: next || "", design: null }; g.addon = null; });
     renderAttendeeCourses();
   }
-  const MAX_QTY = NORMAL_MAX_QTY; // 保留給註解／舊引用，實際請用maxQty()
+  const MAX_QTY = NORMAL_MAX_QTY;
 
   function currentQty() {
     if (groupMode) return GROUP_QTY;
@@ -400,22 +288,12 @@ function normalizeInstagram(value) {
     return n;
   }
 
-
   const attendeeCoursesEl = document.getElementById("attendee-courses");
 
-
-  // 每個headcount（實際出席人數）一筆（2026-12-03重構，取代原本
-  // attendeeSelections/attendeeAddonStyles兩個平行陣列）：primary是
-  // 這個人首幅做的課程＋款式，addon是null（沒加購）或{course,design}
-  // （同一人現場加購第二幅）。通用booking/頁面因為COURSE_DESIGNS_OVERRIDE／
-  // ADDON_CHOICES_OVERRIDE都是null，addon永遠不會被設定，flattenCourses()
-  // 壓平結果會跟改動前的attendeeSelections一模一樣，零行為差異。
   let attendeeGroups = [];
   let attendeeExtras = [];
   let activePetAddonIndex = null;
 
-  // 把attendeeGroups壓平成courses陣列（legacy格式：每份作品一筆，
-  // 後端handleCreate()、前端tieredPrice()都吃這種格式）。
   function flattenCourses() {
     const out = [];
     attendeeGroups.forEach((g) => {
@@ -425,10 +303,6 @@ function normalizeInstagram(value) {
     return out;
   }
 
-  // 跟flattenCourses()用一樣的順序壓平寵物追加隻數（寵物課程只會是
-  // 首幅，不會是加購的第二幅，所以加購位置一律補0），確保跟courses
-  // 陣列一一對應——不能直接用attendeeExtras（它是按attendee index，
-  // 不是按piece index，一旦有人加購，兩個陣列長度就會對不上）。
   function flattenPetExtras() {
     const out = [];
     attendeeGroups.forEach((g, i) => {
@@ -438,9 +312,6 @@ function normalizeInstagram(value) {
     return out;
   }
 
-  // 把每個人選的款式整理成note用的文字片段——沿用原本
-  // attendeeAddonStyles「併進note欄位」的做法（沒有新增後端欄位），
-  // 這次同時涵蓋首幅跟加購兩種。
   function flattenDesignNotes() {
     const notes = [];
     attendeeGroups.forEach((g, i) => {
@@ -452,16 +323,7 @@ function normalizeInstagram(value) {
 
   let presetCourse = null;
 
-
-
-
-
-
-  // 款式選擇卡（2026-12-04重新設計，取代原本底線文字連結）：左邊款式縮圖、
-  // 中間「款式圖案」小標＋款式名稱（中文粗體、英文淡色小字）、右邊「更換／
-  // 選擇」提示；還沒選時是虛線框＋「請選擇款式圖案」。整張卡都是按鈕。
   function designPickerCardHtml(img, name, kind, hasAddon) {
-    // 有加購時，第一幅與加購的卡片小標要分得出來：第一幅款式／第二幅（加購）款式
     const label = kind === "addon" ? "第二幅（加購）款式" : (hasAddon ? "第一幅款式" : "款式圖案");
     const arrow = '<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
     if (!name) {
@@ -482,9 +344,6 @@ function normalizeInstagram(value) {
     row.className = "attendee-course-row";
     const existing = g.primary.course;
     const picked = COURSE_CATALOG.find((c) => c.label === existing);
-    // 揪團模式：課程固定、名稱與團購價只在列表上方顯示一次（見
-    // enterGroupMode() 插入的 .group-course-summary），每一份只留「第N份」
-    // 加款式選擇，不再重複顯示課程選單。
     if (lockedCourse) {
       row.innerHTML = `<span class="attendee-course-row__label">第${i + 1}${groupMode ? "份" : "位"}</span>`;
     } else {
@@ -499,9 +358,6 @@ function normalizeInstagram(value) {
       row.querySelector(".attendee-course-picker").addEventListener("click", () => openCoursePickerSheet(i));
     }
 
-    // 首幅款式（2026-12-03新增）：這款課有款式縮圖可選時，顯示已選
-    // 的款式／讓使用者重新打開縮圖選擇；沒有款式可選（通用頁）就
-    // 完全不顯示這段，行為跟改動前一樣。
     const designs = existing && COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[existing];
     if (designs) {
       const designRow = document.createElement("button");
@@ -513,18 +369,9 @@ function normalizeInstagram(value) {
       row.append(designRow);
     }
 
-    // 加購第二幅（2026-12-03重構）：原本是courses picker裡的一個獨立
-    // 選項，改成這款課有對應addonChoices時，顯示一個勾選框，勾選後
-    // 把addon掛到同一個attendeeGroups[i]上面（不是多開一個attendee），
-    // 立刻接著跳出款式選擇。單筆預約總份數（flattenCourses().length）
-    // 達到MAX_QTY時停用勾選框，呼應後端qty<=MAX_QTY的硬性上限。
     const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
-      // .confirm-field是column排列（給文字輸入框用），勾選框要用
-      // .confirm-checkbox這個row排列的元件（跟#pet-addon-consent-label
-      // 同一套），不然checkbox會跑到文字上方而不是文字左邊
-      // （2026-12-04修正：原本誤用了.confirm-field）。
       label.className = "confirm-checkbox attendee-addon-toggle";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
@@ -572,12 +419,8 @@ function normalizeInstagram(value) {
     return row;
   }
 
-  // 同行者Email（選填）：不一次全部展開，客人按「新增」才多一格，最多3位
-  // （後端 parseCompanionEmails 的上限）也不超過「人數-1」，每格可以自己移除。
   let companionValues = [];
   function companionMax() { return Math.max(0, Math.min(currentQty() - 1, 3)); }
-  // skipSync：新增／移除按鈕自己已經改好 companionValues，重畫時不能再從畫面
-  // 上讀一次（會把剛新增的空格蓋掉）；人數改變等其他情況才先同步畫面上已輸入的值。
   function renderCompanionEmails(skipSync){
     const host=document.getElementById('booking-companion-emails');if(!host)return;
     if(!skipSync){const inputs=Array.from(host.querySelectorAll('input[name="companionEmail"]'));if(inputs.length)companionValues=inputs.map(e=>e.value);}
@@ -600,8 +443,6 @@ function normalizeInstagram(value) {
       host.append(add);
     }
   }
-  // 課程固定時，名稱與價格只在款式列表上方顯示一次（不要每位都重複一次），
-  // 步驟說明文字也換成對應的說明。
   let stepIntroOriginal = null;
   function stepIntroEl() {
     let el = attendeeCoursesEl.previousElementSibling;
@@ -647,7 +488,6 @@ function normalizeInstagram(value) {
     if(sharedNotice)attendeeCoursesEl.after(sharedNotice);
     attendeeCoursesEl.innerHTML = "";
     const next = [];
-    // 大人班揪團還沒選課程時，不顯示每位的列，只顯示提示（款式要等課程決定）。
     const waitingGroupCourse = isAdultGroup() && !lockedCourse;
     if (waitingGroupCourse) {
       const hint = document.createElement("p");
@@ -682,10 +522,6 @@ function normalizeInstagram(value) {
   }
   submitBtn.addEventListener('click',event=>{if(petConsent.required&&!petConsent.checked){event.preventDefault();remindPetConsent();}});
   petConsent.addEventListener('invalid',event=>{event.preventDefault();remindPetConsent();});
-  // 寵物課程只可能出現在首幅（primary），不會出現在同一人加購第二幅
-  // 的欄位上（春聯檔期的addonChoices只有流動畫／沙畫兩款），所以照
-  // attendee index對應attendeeExtras維持不變，不用跟著flattenCourses()
-  // 一起拆分。
   function attendeeCourseAt(i){return attendeeGroups[i]?attendeeGroups[i].primary.course:'';}
   function petExtraTotals(){return attendeeGroups.reduce((result,g,i)=>{const c=g.primary.course;if(c==='寵物油畫－大寵')result.big+=Number(attendeeExtras[i]||0);if(c==='寵物油畫－小寵')result.small+=Number(attendeeExtras[i]||0);return result;},{big:0,small:0});}
   function updateTotal() {
@@ -704,20 +540,8 @@ function normalizeInstagram(value) {
     const totals=petExtraTotals();
     const pieces = flattenCourses();
     const headcount = currentQty();
-    // 2026-12-03：團體優惠級距要用headcount（實際出席人數），不是
-    // pieces.length（總份數），否則1人加購2幅會被誤套2人同行價，跟
-    // 後端priceForAttendees(courses, headcount)算出來的金額不一致。
     const petSum = totals.big*700+totals.small*500;
     const sum = petSum + pieces.reduce((total,course)=>total+tieredPrice(course,headcount),0);
-    // 2人／4人以上同行有團體優惠時，原價（1人價）打折前後都顯示出來
-    // （2026-12-03新增）：使用者反映要讓客人看到自己省了多少，不是
-    // 只顯示折扣後的總價，不然感受不到「揪越多人越划算」的誘因。沒有
-    // 優惠可比（通用booking/頁面、或剛好只有1人）時originalSum會跟
-    // sum一樣，就只顯示單一價格，不會無緣無故多出一個刪除線。
-    // 明細逐項列出（2026-12-04新增）：每份作品一行（課程名＋實付價），
-    // 有N人同行價或加購優惠的項目另外畫掉原價，最後列出「共省下」。
-    // 加購第二幅的原價＝它對應的那款課程的單價（例如沙畫春聯班980，
-    // 加購只要680），用ADDON_CHOICES_OVERRIDE反查，不是tiers算出來的。
     const lineItems = pieces.map((course) => {
       const paid = tieredPrice(course, headcount);
       let original = tieredPrice(course, 1);
@@ -760,7 +584,6 @@ function normalizeInstagram(value) {
     }
     if (lineItems.length) {
       if (groupMode) {
-        // 揪團：同名稱的項目合併成一行「名稱 × 份數」，不要同一個課程名稱列6次。
         const merged = new Map();
         lineItems.forEach((it) => {
           const m = merged.get(it.name) || { count: 0, paid: 0, original: 0 };
@@ -801,8 +624,6 @@ function normalizeInstagram(value) {
     syncQtyButtons();
   });
 
-  // 人數加減按鈕（2026-12-04新增）：原生number輸入框的上下小箭頭太小、
-  // 手機上很難點，改成兩側各一顆大按鈕，輸入框仍可直接打字。
   const qtyMinusBtn = document.getElementById("booking-qty-minus");
   const qtyPlusBtn = document.getElementById("booking-qty-plus");
   function syncQtyButtons() {
@@ -818,10 +639,6 @@ function normalizeInstagram(value) {
   if (qtyPlusBtn) qtyPlusBtn.addEventListener("click", () => stepQty(1));
   syncQtyButtons();
 
-
-
-
-
   const calendarMonthEl = document.getElementById("calendar-month");
   const calendarGridEl = document.getElementById("calendar-grid");
   const calendarPrevBtn = document.getElementById("calendar-prev");
@@ -836,13 +653,7 @@ function normalizeInstagram(value) {
   let todayStr = "";
   let selectedDate = null;
   let selectedTime = null;
-  // 選到的時段本身的label（2026-12-03新增，給下面formatSlotEndTime()
-  // 算真實時長用）——不同限定班時長不一樣（1.5小時／3小時），不能
-  // 再套用SLOT_DURATION_HOURS這個寫死的3小時常數。
   let selectedSlotLabel = "";
-
-
-
 
   function periodOf(time) {
     const hour = Number((time || "").split(":")[0]);
@@ -851,18 +662,8 @@ function normalizeInstagram(value) {
     return "evening";
   }
 
-
-
-
-
-  // 常態課程沒有時段標籤可以讀時長，維持原本的3小時假設；春聯這類
-  // 限定班（2026-12-03新增）各自時長不同（1.5／3小時），要從時段
-  // 標籤文字裡的「（N小時）」解析出真正的時長，不能整批套用同一個
-  // 寫死的常數，否則課程頁顯示的下課時間會跟標籤寫的時長對不起來。
   const DEFAULT_SLOT_DURATION_HOURS = 3;
 
-  // 親子班判斷（2026-12-04）：後台時段名稱可能叫「小孩限定・…」或
-  // 「親子班・…」，兩種寫法都認，之後改名不會讓圖示／下課時間失效。
   function isKidClassLabel(label) {
     const l = String(label || "");
     return l.includes("小孩") || l.includes("親子班");
@@ -872,8 +673,6 @@ function normalizeInstagram(value) {
     const match = String(label || "").match(/([\d.]+)\s*小時/);
     const parsed = match ? Number(match[1]) : NaN;
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
-    // 小孩限定・春聯沙畫班的label沒有寫「（N小時）」，實際是1.5小時
-    // （2026-12-04補上，不然會被當成預設3小時，下課時間算錯）。
     if (isKidClassLabel(label) || String(label || "").includes("揪團")) return 1.5;
     return DEFAULT_SLOT_DURATION_HOURS;
   }
@@ -891,8 +690,6 @@ function normalizeInstagram(value) {
     applySlotCourseLock();
     if (selectedDate && selectedTime) {
       const duration = isAdultGroup() && lockedCourse ? slotDurationHours(lockedCourse) : slotDurationHours(selectedSlotLabel);
-      // 大人班揪團每位可選不同課程（流動畫／沙畫1.5小時、羊Diss 3小時），沒有單一的下課時間，
-      // 只顯示開始時間與時長範圍。
       selectedSlotTextEl.textContent = isAdultGroup() && !lockedCourse
         ? `${selectedDate}　${selectedTime} 起（依所選課程約 1.5～3 小時）`
         : `${selectedDate}　${selectedTime} - ${formatSlotEndTime(selectedTime, duration)}`;
@@ -901,8 +698,6 @@ function normalizeInstagram(value) {
       selectedSlotEl.hidden = true;
     }
   }
-
-
 
   let monthCursor = 0;
   const MAX_MONTH_CURSOR = 2;
@@ -926,7 +721,6 @@ function normalizeInstagram(value) {
     calendarPrevBtn.disabled = monthCursor <= 0;
     calendarNextBtn.disabled = monthCursor >= MAX_MONTH_CURSOR;
 
-
     const firstWeekdaySundayBased = new Date(year, month, 1).getDay();
     const firstWeekday = (firstWeekdaySundayBased + 6) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -941,20 +735,9 @@ function normalizeInstagram(value) {
       const ds = dateStr(year, month, d);
       const daySlots = slotsByDate.get(ds) || [];
 
-
       const hasAvailability = daySlots.some((s) => s.remaining >= qty);
       const isPast = ds < todayStr;
-      // 這天有沒有限定主題班（2026-12-03新增）：只要當天任一時段有label，
-      // 就在月曆上標出來，讓在通用預約頁（沒套用SLOT_LABEL_FILTER、
-      // 所有課程時段混在一起顯示）瀏覽的學生，一眼看出「這天不只是
-      // 一般畫畫課」，進而被導去對應的限定班推廣頁——通用頁本身不知道
-      // 要連去哪個推廣頁，所以只做視覺提示＋下面的banner連結，不是把
-      // 一般時段藏起來。
       const hasThemed = daySlots.some((s) => s.label);
-
-
-
-
 
       const isFull = !isPast && daySlots.length > 0 && daySlots.every((s) => s.remaining === 0);
 
@@ -963,8 +746,6 @@ function normalizeInstagram(value) {
       btn.className = "booking-calendar__day" + (isFull ? " booking-calendar__day--full" : hasAvailability && !isPast ? " booking-calendar__day--available" : "") + (hasThemed && !isPast ? " booking-calendar__day--themed" : "");
       btn.disabled = isPast || !hasAvailability;
       btn.setAttribute("aria-pressed", ds === selectedDate ? "true" : "false");
-      // 這天有小孩限定班就把小圓點換成小朋友線條圖示（2026-12-04新增，
-      // 跟時段按鈕標籤上的圖示同一款），不用點進去才知道是親子場。
       const hasKid = daySlots.some((s) => isKidClassLabel(s.label));
       const kidIcon = '<span class="booking-calendar__day-kid" aria-label="親子場"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg></span>';
       btn.innerHTML = isFull
@@ -1018,17 +799,11 @@ function normalizeInstagram(value) {
         btn.disabled = !enough;
         btn.setAttribute("aria-pressed", ds === selectedDate && s.time === selectedTime ? "true" : "false");
 
-
-
         const remainingLabel = s.remaining === 0 ? "額滿" : enough ? `剩 ${s.remaining} 位` : `不足${qty}人`;
         const tagHtml = s.label ? `<span class="booking-timeslot-inline__tag"></span>` : "";
         btn.innerHTML = `<span class="booking-timeslot-inline__time">${s.time}</span>${tagHtml}<span class="booking-timeslot-inline__remaining">${remainingLabel}</span>`;
         if (s.label) {
           const tagEl = btn.querySelector(".booking-timeslot-inline__tag");
-          // 小孩限定班加一個小朋友線條圖示（2026-12-03新增，使用者要求
-          // 用線條圖示而不是文字/emoji，跟全站既有的icon風格一致）；
-          // label文字本身還是用appendChild文字節點塞進去，不是innerHTML，
-          // 避免後台填的標籤文字被當成HTML解析。
           if (isKidClassLabel(s.label)) {
             const icon = document.createElement("span");
             icon.className = "booking-timeslot-inline__tag-icon";
@@ -1038,10 +813,6 @@ function normalizeInstagram(value) {
           tagEl.appendChild(document.createTextNode(s.label));
         }
         btn.addEventListener("click", () => {
-          // 2026-12-04新增：如果在春聯時段／常態時段之間切換，先前選好
-          // 的課程會變成跟新時段對不上的組合（送出會被後端
-          // validateSpringCampaignMatch擋下），這裡直接清空重選，不要
-          // 讓使用者帶著一個送出一定失敗的選擇往下走。
           const wasCampaign = isSpringCampaignLabel(selectedSlotLabel);
           selectedDate = ds;
           selectedTime = s.time;
@@ -1060,8 +831,6 @@ function normalizeInstagram(value) {
       });
     });
   }
-
-
 
   function onQtyChanged() {
     renderCalendar();
@@ -1088,9 +857,6 @@ function normalizeInstagram(value) {
     updateSubmitState();
   }
 
-
-
-
   function autoSelectFirstAvailableDate() {
     const qty = currentQty();
     const candidates = Array.from(slotsByDate.keys())
@@ -1113,10 +879,6 @@ function normalizeInstagram(value) {
     }
   });
 
-  // 本機預覽模式（2026-12-04新增）：正式站的預約API只允許 risuanart.com
-  // 呼叫，網址是 localhost 時抓不到時段，頁面上的月曆、場次按鈕、春聯導購
-  // 都看不到。只有「網址是 localhost／127.0.0.1」而且「帶 ?preview=1」才會
-  // 改用下面這份假資料，正式網站上這段永遠不會啟動。
   const IS_LOCAL_PREVIEW = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) && new URLSearchParams(window.location.search).get("preview") === "1";
   function previewSlots() {
     const mk = (date, time, label, remaining) => ({ date, time, label, remaining, capacity: 8 });
@@ -1162,11 +924,6 @@ function normalizeInstagram(value) {
     }
   }
 
-  // 課程介紹卡下方的「可預約場次」快速入口（2026-12-04新增，給春聯專屬頁
-  // 用）：頁面上任何帶data-course-slots="關鍵字"的容器，都會列出時段
-  // label含該關鍵字、今天以後的場次，每個場次是一顆按鈕，點下去直接把
-  // 日期／時段帶進下方預約表單（月曆跳到對應月份、順便預選這款課程），
-  // 並捲動到表單。沒有這種容器的頁面（通用booking/）完全不受影響。
   function renderCourseSlotChips() {
     const holders = document.querySelectorAll("[data-course-slots]");
     if (!holders.length) return;
@@ -1214,7 +971,6 @@ function normalizeInstagram(value) {
     selectedTime = sl.time;
     selectedSlotLabel = sl.label || "";
     slotIdInput.value = `${sl.date}|${sl.time}`;
-    // 課程由時段決定，鎖定邏輯在 updateSelectedSlotSummary() 裡處理。
     renderCalendar();
     renderTimeslotsForDate(sl.date);
     updateSelectedSlotSummary();
@@ -1223,14 +979,6 @@ function normalizeInstagram(value) {
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // 限定主題班導購banner（2026-12-03新增）：通用預約頁的月曆跟時段
-  // 按鈕已經用booking-calendar__day--themed／booking-timeslot-inline--themed
-  // 標出哪天有限定班，但使用者可能還沒捲到那裡就先離開，這裡額外加一條
-  // 顯眼的導購banner直接連去推廣頁。只在「這個頁面本身沒有套用
-  // SLOT_LABEL_FILTER」（代表這是通用頁，不是某個限定班自己的推廣頁，
-  // 推廣頁本身已經全部是限定班，不需要再導購一次）且真的抓到有限定
-  // 時段時才顯示；找不到對應的banner元素就安靜跳過，不報錯——這樣
-  // 舊頁面在補上這段HTML之前也不會壞。
   function updateThemeCourseBanner() {
     const banner = document.getElementById("theme-course-banner");
     if (!banner || SLOT_LABEL_FILTER) return;
@@ -1241,10 +989,6 @@ function normalizeInstagram(value) {
     banner.hidden = !hasThemed;
   }
 
-
-  // 一個attendeeGroup算「完成」：首幅課程選了、首幅有款式可選時要
-  // 選了款式、如果加購了第二幅，加購本身也要選了款式（加購跟首幅
-  // 是同一款課程的款式清單，用g.primary.course查）。
   function groupComplete(g) {
     if (!g.primary.course) return false;
     const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[g.primary.course];
@@ -1299,9 +1043,6 @@ function normalizeInstagram(value) {
     }
 
     const pieces = flattenCourses();
-    // 選的款式目前沒有獨立的後端欄位，併進note欄位讓工作室備貨時看得到
-    // （見flattenDesignNotes()說明），不影響既有note本身的自由備註用途，
-    // 只是在前面補一段。
     const designNotes = flattenDesignNotes();
     const rawNote = document.getElementById("booking-note").value.trim();
     const combinedNote = [designNotes, rawNote].filter(Boolean).join("　｜　");
@@ -1347,10 +1088,6 @@ function normalizeInstagram(value) {
     }
   });
 
-
-
-
-
   function describeAttendeeCourses(courses) {
     const counts = new Map();
     (courses || []).forEach((c) => counts.set(c, (counts.get(c) || 0) + 1));
@@ -1358,10 +1095,6 @@ function normalizeInstagram(value) {
       .map(([course, count]) => `${course} x${count}`)
       .join("、");
   }
-
-
-
-
 
   let dmText = "";
   function renderDmCard(data) {
@@ -1395,7 +1128,6 @@ function normalizeInstagram(value) {
         }, 1800);
       } catch (err) {
 
-
         const range = document.createRange();
         range.selectNodeContents(document.getElementById("booking-dm-text"));
         const selection = window.getSelection();
@@ -1404,7 +1136,6 @@ function normalizeInstagram(value) {
       }
     });
   }
-
 
   async function pollBookingStatus(bookingId, attempt) {
     const resultChecking = document.getElementById("result-checking");
@@ -1420,16 +1151,11 @@ function normalizeInstagram(value) {
         resultChecking.hidden = true;
         resultConfirmed.hidden = false;
 
-
-
-
         const balanceText = data.balanceDue > 0 ? `，尾款 ${formatMoney(data.balanceDue)} 請於上課當天以現金或轉帳支付` : "";
         document.getElementById("result-confirmed-text").textContent = `${data.date} ${data.time} - ${formatSlotEndTime(data.time)}，${describeAttendeeCourses(
           data.courses
         )}，已付預約金 ${formatMoney(data.depositAmount)}${balanceText}。期待與您見面！`;
         renderDmCard(data);
-        // 還不是會員的人，付款成功後多一張「加入會員累積點數」邀請卡
-        // （2026-12-04新增）；已登入就不顯示，不打擾。
         const memberCard = document.getElementById("booking-member-card");
         if (memberCard) {
           let isMember = false;
@@ -1455,10 +1181,6 @@ function normalizeInstagram(value) {
       resultPending.hidden = false;
     }
   }
-
-
-
-
 
   const COURSE_SLUG_DEFAULT = {
     "custom-photo-oil": "自選主題油畫",
@@ -1487,7 +1209,6 @@ function normalizeInstagram(value) {
     bindGroupModeButtons();
   }
 
-  // ---- 親子班自行揪團模式 ----
   async function loadGroupAvailability() {
     try {
       let data;
@@ -1499,7 +1220,7 @@ function normalizeInstagram(value) {
       }
       slotsByDate = new Map();
       (data.slots || []).forEach((s) => {
-        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: groupType === "adult" ? "春聯班・揪團" : "親子班・揪團" }; // 按鈕上的標籤要短，完整名稱只存在後台時段
+        const slot = { date: s.date, time: s.time, remaining: GROUP_QTY, capacity: GROUP_QTY, label: groupType === "adult" ? "春聯班・揪團" : "親子班・揪團" };
         if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
         slotsByDate.get(s.date).push(slot);
       });
@@ -1513,7 +1234,6 @@ function normalizeInstagram(value) {
     }
   }
 
-  // 大人班揪團：整團選一種課程的按鈕列（流動畫／沙畫／羊Diss，顯示4人以上同行價）。
   function renderGroupCourseChoice() {
     const banner = document.getElementById("group-mode-banner");
     if (!banner) return;
@@ -1561,14 +1281,12 @@ function normalizeInstagram(value) {
     attendeeExtras = [];
     lockedCourse = groupType === "kid" ? GROUP_COURSE : null;
     groupAdultCourse = null;
-    // 數量欄位本身有max="4"，不放寬的話6會讓表單驗證失敗、按送出沒反應。
     qtyInput.max = String(GROUP_QTY);
     qtyInput.min = String(GROUP_QTY);
     qtyInput.value = String(GROUP_QTY);
     const qtyField = document.querySelector(".booking-qty-field");
     if (qtyField) {
       qtyField.hidden = true;
-      // 步驟1的說明改成揪團專用：份數固定6份，不用再選人數。
       const qtyIntro = qtyField.previousElementSibling;
       if (qtyIntro && qtyIntro.tagName === "P") qtyIntro.textContent = groupType === "adult" ? "大人班揪團固定為 6 位，已經幫你確認好，不用另外選人數。" : "親子班揪團固定為 6 份，已經幫你確認好，不用另外選人數。";
     }
@@ -1594,14 +1312,10 @@ function normalizeInstagram(value) {
   }
 
   function bindGroupModeButtons() {
-    // 所有 [data-group-start] 按鈕（親子班說明卡、「揪團開班」區塊的大人班／親子班）
-    // 依屬性值決定揪團類型。
     document.querySelectorAll("[data-group-start]").forEach((btn) => {
       btn.addEventListener("click", () => enterGroupMode(btn.getAttribute("data-group-start")));
     });
     const exitBtn = document.getElementById("group-mode-exit");
-    // 離開揪團模式直接重新載入頁面，回到一般預約的乾淨狀態（沒有填的資料
-    // 會消失，但揪團模式本來就是另一種預約，混著用比較容易出錯）。
     if (exitBtn) exitBtn.addEventListener("click", () => { window.location.href = window.location.pathname + "#booking-form-view"; window.location.reload(); });
   }
 

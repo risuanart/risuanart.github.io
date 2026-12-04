@@ -1,16 +1,5 @@
 
 
-
-
-
-
-
-
-
-
-
-
-
 .booking-notice {
   margin-top: var(--space-4);
 }
@@ -72,12 +61,6 @@
   margin-bottom: 0;
 }
 
-
-
-
-
-
-
 .attendee-course-row + .attendee-course-row {
   margin-top: var(--space-4);
 }
@@ -124,8 +107,6 @@
   color: var(--color-text-secondary);
 }
 
-
-
 .booking-course-picker-list {
   margin: var(--space-6) 0 0;
   padding: 0;
@@ -157,9 +138,6 @@
   background: var(--color-text-primary);
   color: var(--color-surface-light);
 }
-
-
-
 
 .booking-calendar {
   margin-top: var(--space-4);
@@ -244,11 +222,6 @@
   pointer-events: none;
 }
 
-
-
-
-
-
 .booking-calendar__day--available {
   background: color-mix(in srgb, var(--color-interactive) 14%, transparent);
   font-weight: 700;
@@ -258,12 +231,6 @@
   background: var(--color-interactive);
 }
 
-/* 限定主題班日期標示（2026-12-03新增）：通用預約頁的月曆上，有限定班
-   的日期要跟一般開放日期看起來不一樣，用跟時段標籤同一個強調色
-   （--color-brand），不要另外發明新色票。優先權高於
-   --available（同一天如果同時有限定班跟一般課程，一樣算主題日）。*/
-/* 2026-12-04：春聯限定日期改成過年配色「金底紅點」（原本是品牌綠，使用者
-   覺得不夠過年）：淡金底、紅點，選中變深紅。 */
 .booking-calendar__day--themed {
   background: #f5ead0;
   font-weight: 700;
@@ -273,7 +240,6 @@
   background: #b83a2e;
 }
 
-/* 兩個class疊在一起，優先權才會高過後面通用的 .booking-calendar__day[aria-pressed="true"]（黑底）。 */
 .booking-calendar__day.booking-calendar__day--themed[aria-pressed="true"] {
   background: #a8322a;
   color: var(--color-surface-light);
@@ -283,8 +249,6 @@
   background: var(--color-surface-light);
 }
 
-/* 限定主題班導購banner（2026-12-03新增）：預設hidden，js/booking.js
-   的updateThemeCourseBanner()偵測到真的有限定時段才會show出來。 */
 .theme-course-banner {
   display: flex;
   align-items: center;
@@ -293,7 +257,6 @@
   margin: var(--space-2) 0 var(--space-4);
   padding: 10px 14px;
   border-radius: 10px;
-  /* 2026-12-04：跟月曆上的春聯日期同一套過年配色（淡金底、金色邊框、紅色箭頭） */
   background: #f5ead0;
   border: 1px solid color-mix(in srgb, #b8892b 50%, transparent);
   color: var(--color-text-primary);
@@ -373,8 +336,6 @@
   background: var(--color-surface-light);
 }
 
-
-
 .booking-selected-slot {
   display: flex;
   align-items: center;
@@ -402,10 +363,6 @@
   font-weight: 700;
   color: var(--color-text-primary);
 }
-
-
-
-
 
 .booking-timeslots-inline {
   display: grid;
@@ -504,12 +461,6 @@
   color: var(--color-surface-light);
 }
 
-/* 限定主題班時段按鈕（2026-12-03新增）：使用者要求「按鈕一半不同
-   顏色」——上半（時間＋標籤）用強調色淺底，下半（剩餘人數）維持
-   原本白底，視覺上明顯跟一般時段分開，不用等使用者讀到小標籤文字
-   才發現這是限定班。選取狀態（aria-pressed）的規則要放在base版本
-   的pressed規則「之後」，兩者specificity一樣，靠程式碼順序決定
-   最後蓋過去的是哪一條。 */
 .booking-timeslot-inline--themed {
   background: linear-gradient(to bottom,
     #f5ead0 0%,
@@ -519,17 +470,10 @@
   border-color: color-mix(in srgb, #b8892b 50%, transparent);
 }
 
-/* 選取狀態改成純色品牌綠，不要再切一半黑色——使用者反映綠配黑的
-   漸層很醜，而且選取狀態本來就只是要清楚標示「這個是目前選的」，
-   不需要保留「上下分色」這個用來吸引注意力的設計，純色反而更乾淨。 */
 .booking-timeslot-inline--themed[aria-pressed="true"] {
-  /* 2026-12-04：純品牌綠太鮮豔搶眼，改成78%品牌綠疊在白底上（等同
-     套一層半透明），白字對比仍夠、視覺柔和。 */
   background: color-mix(in srgb, var(--color-brand) 22%, #55554f);
   border-color: color-mix(in srgb, var(--color-brand) 22%, #55554f);
 }
-
-
 
 .booking-timeslots-inline__empty {
   display: block;
@@ -537,7 +481,6 @@
   padding: var(--space-2) 0;
   color: color-mix(in srgb, var(--color-text-secondary) 60%, transparent);
 }
-
 
 .booking-qty-field {
   display: flex;
@@ -588,11 +531,6 @@
   cursor: not-allowed;
 }
 
-
-
-
-
-
 .booking-total {
   margin: var(--space-4) 0 0;
   max-width: 50ch;
@@ -602,7 +540,6 @@
 .booking-total__row {
   display: flex;
   justify-content: space-between;
-
 
   gap: var(--space-2);
   margin: 0;
@@ -636,8 +573,6 @@
   line-height: 1.7;
 }
 
-
-
 .booking-result__icon {
   margin: 0 auto var(--space-4);
   display: block;
@@ -655,17 +590,6 @@
   display: none;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 #booking-form > .confirm-checkbox {
   width: 100%;
   max-width: var(--content-max-width);
@@ -678,20 +602,10 @@
   padding-right: var(--content-pad);
 }
 
-
-
-
 #booking-form > .confirm-checkbox input {
   width: 16px;
   height: 16px;
 }
-
-
-
-
-
-
-
 
 #contact-section {
   display: flex;
@@ -699,9 +613,6 @@
   align-items: flex-start;
   gap: var(--space-4);
 }
-
-
-
 
 .contact-platform {
   display: flex;
@@ -736,9 +647,6 @@
   color: var(--color-surface-light);
   border-color: var(--color-text-primary);
 }
-
-
-
 
 .booking-dm-card {
   margin: 0 auto 20px;
@@ -779,7 +687,6 @@
   justify-content: center;
 }
 
-
 .booking-pet-addon[hidden] { display:none !important; }
 #booking-form > .work__close { flex-wrap:wrap; }
 #booking-form > .work__close .work__close-text { flex:1 1 100%; width:100%; min-width:0; max-width:none; }
@@ -788,17 +695,14 @@
 #booking-form > .confirm-checkbox span { min-width:0; white-space:normal; overflow-wrap:break-word; }
 #booking-form > .confirm-checkbox input { flex:0 0 16px; margin-top:0.25em; }
 
-
 ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:disc outside; text-align:left; }
 .booking-payment-note li { display:list-item; padding-left:0.15em; }
 .booking-payment-note li + li { margin-top:var(--space-2); }
-
 
 #booking-form > .work__close { display:flex; flex-direction:column; align-items:stretch; }
 #booking-form > .work__close .work__close-text { flex:0 0 auto; }
 #booking-submit { align-self:flex-end; margin-top:var(--space-4); }
 @media(max-width:767px) { #booking-submit { align-self:center; max-width:100%; } }
-
 
 @media (max-width:767px) {
   #booking-form > .confirm-checkbox { justify-content:center; }
@@ -818,7 +722,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .booking-pet-addon__note li + li { margin-top:0.4em; }
 .booking-pet-addon .confirm-checkbox input { width:16px; height:16px; flex:0 0 16px; }
 
-
 #pet-addon-consent-label.is-required { color:var(--color-warning); }
 #pet-addon-consent-label.is-required input { appearance:none; -webkit-appearance:none; width:18px; height:18px; flex:0 0 18px; border:2px solid var(--color-warning); border-radius:2px; background:color-mix(in srgb,var(--color-warning) 8%,transparent); }
 #pet-addon-consent-label.is-required input:focus-visible { outline:2px solid var(--color-warning); outline-offset:3px; }
@@ -833,7 +736,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .booking-addon-price { flex:0 0 auto; white-space:nowrap; color:var(--color-text-secondary); }
 .booking-pet-addon .confirm-field__control input { flex:1 1 auto; width:0; min-width:0; }
 
-
 .attendee-course-row > .booking-pet-addon { margin-top:var(--space-4); gap:var(--space-2); }
 
 #pre-class-notice h2 { scroll-margin-top:calc(var(--ptpl-topbar-height,var(--editorial-header-height)) + var(--space-4)); }
@@ -841,12 +743,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 .pet-consent-error { color:var(--color-warning); font-size:var(--font-size-xs); line-height:1.7; margin:var(--space-2) 0 0; }
 
-/* 小型款式縮圖格（2026-12-03新增，從products/index.html的
-   .shop-product-grid／.shop-product-card系列樣式抄過來，給春聯推廣頁
-   沙畫區塊展示「有哪些圖樣可以參考」用——使用者反映沙畫區塊原本放一張
-   滿版大圖太誇張，改成跟材料包頁同一種小縮圖格排列比較合適。這裡故意
-   不用<a>連結（不是連去材料包購買頁，純粹展示用），所以不需要複製
-   products/index.html那邊carousel相關的[data-hero-carousel]規則。 */
 .shop-product-grid {
   display: flex;
   flex-wrap: wrap;
@@ -866,10 +762,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   width: 120px;
 }
 
-/* 流動畫字貼縮圖（2026-12-03新增）：手機寬度下使用者反映120px的卡片
-   太大，5張疊成2欄很佔版面，改成小尺寸、擠進同一排就好，不用跟沙畫
-   圖樣展示那組一樣大張（那組只有7張、本來就是用來主要展示用途，
-   這組字貼只是輔助說明「有這幾款可選」，不需要佔那麼大版面）。 */
 @media (max-width: 480px) {
   .fluid-sticker-grid {
     flex-wrap: nowrap;
@@ -925,11 +817,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 款式選擇彈窗整體置中（2026-12-03使用者反映：共用.order-sheet元件
-   是從底部滑上來的半頁卡片，內容偏下不好閱覽；但.order-sheet是cart/
-   course-picker-sheet等多處共用的元件，不能直接改.order-sheet本身
-   （全站盤點過，会影響結帳購物車等既有彈窗），只針對#design-picker-sheet
-   這個ID疊加置中樣式，用自己的彈出動畫取代由下往上滑的動畫。 */
 #design-picker-sheet {
   align-items: center;
   justify-content: center;
@@ -951,9 +838,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   #design-picker-sheet .order-sheet__panel { animation: none; }
 }
 
-/* 款式選擇彈窗（2026-12-03新增，同一人現場加購第二幅功能）：重用上面
-   的.shop-product-card視覺，但這裡是<button>（可點擊選款式），不是純
-   展示用的卡片，所以要額外清掉按鈕預設的邊框/背景/字型繼承問題。 */
 .booking-design-picker-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -984,10 +868,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   outline-offset: 3px;
 }
 
-/* 沙畫圖樣縮圖3色自動輪播（2026-12-03新增，抄自products/index.html
-   inline <style> 的[data-hero-carousel]規則——那份CSS只存在那一頁的
-   inline style裡，這頁要自己補一份才能用js/hero-colorway-carousel.js
-   驅動同一套輪播效果，不是重新發明一套新元件）。 */
 .shop-product-card__media[data-hero-carousel] img[data-carousel-frame] {
   position: absolute;
   inset: 0;
@@ -1004,10 +884,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   transform: scale(var(--colorway-scale, 1.44)) scale(1.04);
 }
 
-/* 已選款式／更換款式的小連結（2026-12-03新增，2026-12-04補上縮圖），
-   跟課程選擇按鈕放在同一排attendee-course-row裡，用底線文字區分它
-   不是主要按鈕。文字旁補一張小縮圖，讓客人一眼確認自己選的款式長
-   什麼樣子，不是只能靠款式名稱腦補。 */
 .attendee-course-row__design-link {
   display: inline-flex;
   align-items: center;
@@ -1036,9 +912,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   filter: drop-shadow(0 2px 4px rgba(20, 20, 10, 0.16));
 }
 
-/* .confirm-checkbox本身不會換行（給短文案用），這裡的文字＋限制
-   提示比較長，改成允許換行，提示文字獨立佔一行、對齊在checkbox
-   右邊（跟文字對齊，不是貼著checkbox）。 */
 .attendee-addon-toggle {
   flex-wrap: wrap;
 }
@@ -1050,21 +923,12 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-xs);
 }
 
-/* 「共N份作品」提示行（2026-12-03新增，headcount跟總份數拆開後才會
-   出現），跟其他總價行同一套排版，只是文字置中、顏色稍微淡化。 */
 .booking-total__row--pieces {
   justify-content: center;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
-/* .booking-total__row本身是author normal規則的display:flex（手機寬度
-   下還有#booking-form .booking-total__row{display:grid}優先權更高），
-   都蓋過瀏覽器內建的[hidden]{display:none}（UA樣式永遠輸給作者樣式，
-   不管selector specificity），這個頁面先前就踩過同樣的雷
-   （見cart.css .order-sheet__line--discount[hidden]的註解）。這裡要
-   用一樣高的specificity（#booking-form起頭）蓋掉手機那條grid規則，
-   不然JS設定hidden=true時這行還是會顯示出來。 */
 .booking-total__row--pieces[hidden] {
   display: none;
 }
@@ -1073,12 +937,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   display: none;
 }
 
-/* 流動畫春聯限定班：4色並排展示影片（2026-12-03新增，2026-12-03
-   改成手機也同時顯示4支，不再只有桌機才有）。手機2x2排列、桌機
-   （跟全站.content-container 840px斷點一致）改成4欄橫向排列。
-   影片用video-inview.js的IntersectionObserver機制lazy載入/播放，
-   捲到這個區塊才會真的開始抓檔案，不會一進頁面就預先載入4支直式
-   影片增加流量負擔。 */
 .fluid-video-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1100,19 +958,12 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
     gap: var(--space-4);
   }
 
-  /* 羊Diss只有紅／藍兩色，固定2欄，不要被上面4色那條規則在桌機
-     展開成4欄（會把2支影片硬塞進4欄格子裡，變得又窄又不對稱）。 */
   .fluid-video-row.sheep-video-row {
     grid-template-columns: repeat(2, 1fr);
     max-width: 50%;
   }
 }
 
-/* 首圖「限時檔期」字眼加強顯眼度（2026-12-03新增，只加modifier
-   class，不動全站共用的.ent-hero__eyebrow本身——其他企業活動頁的
-   eyebrow都是安靜的小標籤，不該被這裡改掉）。原本只是跟內文一樣
-   的小灰字，改成實心底色的徽章，跟早鳥價同一套橘紅色，強調「限時」
-   的急迫感。 */
 .ent-hero__eyebrow--badge {
   display: inline-block;
   padding: 3px 14px;
@@ -1124,11 +975,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   background: var(--color-effort);
 }
 
-/* 課程卡的時數／價格行（2026-12-03新增，2026-12-03再統一4張卡的
-   排版），從原本併在.chapter__prose長句子開頭的「1.5 小時・NT$980。」
-   拆出來獨立一行，價格才夠清楚、不會被後面一整段文字淹沒。價格用
-   --color-effort（早鳥優惠慣用的橘紅色），跟團體優惠卡的品牌綠區分
-   開——這裡標的是原價，不是「划算」的級距優惠，用色不同才不會混淆。 */
 .chapter__meta {
   display: flex;
   align-items: baseline;
@@ -1149,9 +995,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-variant-numeric: tabular-nums;
 }
 
-/* 春聯頁開場簡介置中（2026-12-03新增），只加modifier class，不動
-   全站共用的.chapter__intro本身（其他頁面都是靠左讀的長段落，這段
-   是短短兩句介紹文，置中讀起來比較像標語）。 */
 .chapter__intro--centered {
   text-align: center;
 }
@@ -1168,10 +1011,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   vertical-align: middle;
 }
 
-/* 「人越多越划算」團體優惠改成價格卡（2026-12-03新增，取代原本跟
-   課前須知同一種小字.booking-notice__list的bullet排版）——使用者反映
-   這幾段其實是最重要的賣點資訊，排得像備註很可惜。每張卡列出3個
-   人數級距，4人以上那一行用品牌色稍微強調，是最划算的級距。 */
 .price-tier-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1255,8 +1094,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   text-decoration: line-through;
 }
 
-/* 2026-12-03改成條列式（原本是一整段<p>+<br>），使用者反映長句子
-   很難短時間抓到重點，改成每句一個項目、搭配bullet符號。 */
 .price-addon-banner__note {
   margin: 0;
   padding-left: 1.1em;
@@ -1269,11 +1106,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   margin-top: var(--space-1);
 }
 
-/* 「現場限定，比材料包更自由」改成跟courses/index.html「日宣的上課
-   方式」同一套格狀卡（2026-12-03改版）：圖示＋標題＋說明、格線分隔。
-   那份CSS原本只定義在css/courses-page.css（這頁沒有引入），所以把
-   .course-feature系列規則複製一份過來，不新發明元件。這裡只有2格
-   （沙畫／流動畫），桌機固定2欄，不套用原本3欄的版本。 */
 .live-advantage-features {
   margin-top: var(--space-6);
   display: grid;
@@ -1292,8 +1124,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   }
 }
 
-/* 2026-12-03拿掉圖示（沙畫調色盤／流動畫波浪），這兩個icon被使用者
-   要求移除，.course-feature改回單欄排版，不用再保留icon那欄。 */
 .course-feature {
   background: var(--color-surface-light);
   padding: var(--space-4) 2px;
@@ -1325,15 +1155,10 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 現場限定卡的說明改成條列式（2026-12-03改版），使用者反映一整段
-   長文字很難快速抓到重點，拆成短句bullet。 */
 .course-feature__desc li + li {
   margin-top: 2px;
 }
 
-/* 「場次一覽」改成真正的表格（2026-12-03新增），比條列bullet更容易
-   一眼掃過日期/時段/課程三個欄位。外層保留overflow-x: auto以防手機
-   窄螢幕文字過長時還能橫向捲動，不會把整個頁面撐寬。 */
 .schedule-table-wrap {
   margin-top: var(--space-6);
   overflow-x: auto;
@@ -1360,9 +1185,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   white-space: nowrap;
 }
 
-/* 課程欄位會跟著掛徽章（本檔期唯一一場／親子限定），手機窄螢幕下
-   nowrap會把徽章擠到看不見的地方，這欄改成允許換行，徽章跟著掉到
-   下一行，比橫向捲動更好用。 */
 .schedule-table td:last-child {
   white-space: normal;
 }
@@ -1388,8 +1210,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   white-space: nowrap;
 }
 
-/* 價格明細逐項列出（2026-12-04新增）：每份作品一行，下方接一條分隔線再接
-   原本的課程總價／預約金／尾款；「共省下」用品牌色強調。 */
 .booking-total__lines {
   padding-bottom: 0.75rem;
   margin-bottom: 0.75rem;
@@ -1405,8 +1225,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-weight: 600;
 }
 
-/* 月曆上有小孩限定班的日期：用小朋友線條圖示取代小圓點（2026-12-04新增），
-   顏色跟限定班日期同為品牌色，選取時跟著反白。 */
 .booking-calendar__day-kid {
   display: inline-flex;
   color: #b83a2e;
@@ -1416,8 +1234,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-surface-light);
 }
 
-/* 課程卡下方的可預約場次按鈕（2026-12-04新增）：一顆按鈕一個場次，
-   點下去直接帶入預約表單。 */
 .course-slot-chips {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -1464,8 +1280,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 場次一覽：課程名稱下方列出該課程全部款式的去背縮圖（2026-12-04新增，
-   第二版：原本只放一張代表圖，改成每一款都列出來）。 */
 .schedule-table__course {
   display: flex;
   flex-direction: column;
@@ -1489,13 +1303,10 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   object-fit: contain;
   flex: none;
 }
-/* 燈上迎春／燈上納福沒有專用去背檔，用的是四周留白約17%的透明PNG，
-   內容只佔畫面約66%，放大1.5倍讓視覺大小跟其他款一致。 */
 .schedule-table__thumb[src*="lantern-combo"] {
   transform: scale(1.5);
 }
 
-/* 場次一覽：日期與時間合併成一格（上下兩行），把橫向空間讓給課程欄。 */
 .schedule-table__date,
 .schedule-table__time {
   display: block;
@@ -1506,8 +1317,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 特別場次（本檔期唯一一場／親子限定）：整個日期時間格子套淡淡的品牌色底，
-   底部補一行小字說明，取代原本課程欄旁邊不夠明顯的小徽章。 */
 .schedule-table tr.schedule-table__row--highlight td {
   background: color-mix(in srgb, var(--color-text-secondary) 15%, transparent);
 }
@@ -1529,13 +1338,11 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-effort);
 }
 
-/* 「現場限定」區塊裡強調有老師帶領（2026-12-04新增）：加粗＋品牌色。 */
 .live-advantage__teacher {
   font-weight: 700;
   color: var(--color-brand);
 }
 
-/* 沙畫春聯班下方的72色全色組圖（2026-12-04新增）。 */
 .full-color-set {
   margin: var(--space-6) 0 0;
 }
@@ -1546,7 +1353,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   border-radius: 8px;
 }
 
-/* 預約頁會員邀請（2026-12-04新增）：付款前的提示句＋付款成功後的邀請卡。 */
 .guest-entry-notice__member {
   margin-top: var(--space-2);
   font-size: var(--font-size-sm);
@@ -1582,7 +1388,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-secondary);
 }
 
-/* 現場可用的金箔碎片／亮粉縮圖（2026-12-04新增），兩張並排、手機也維持2欄。 */
 .live-extra-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1596,8 +1401,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   display: block;
   width: 100%;
   height: auto;
-  /* 高度比照上方72色全色組橫幅（寬2000:高533，兩張並排各占一半寬，
-     所以單張比例約1.8:1），圖片依比例縮放置中，底色同圖片背景。 */
   aspect-ratio: 1.8 / 1;
   object-fit: contain;
   background: #f4f3f1;
@@ -1613,13 +1416,9 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 .live-extra figcaption span {
   color: var(--color-text-secondary);
 }
-/* 兩張圖的背景白底色號略有不同，容器底色各自對色避免邊緣出現色差。 */
 .live-extra:nth-child(1) img { background: #f6f5f3; }
 .live-extra:nth-child(2) img { background: #f3f2f0; }
 
-/* 春聯限定課標題區（2026-12-04新增）：沿用一般課程頁hero的英文小標、
-   大標、價格／時間／尺寸三欄排版（字級直接沿用一般課程頁的 --page-title-font-size，不另外放大），這裡把課程標題區置中對齊，場次按鈕
-   接在下面。 */
 .course-heading {
   margin-top: 0;
   margin-bottom: var(--space-4);
@@ -1633,8 +1432,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   margin-bottom: var(--space-4);
 }
 
-/* 春聯頁「揪越多人」價格卡合併成一格（2026-12-04）：左欄人數級距，右邊
-   兩欄分別是流動畫／沙畫與羊Diss的每人價格，4人以上那一列用強調色。 */
 .price-tier-grid--single {
   grid-template-columns: 1fr;
 }
@@ -1689,8 +1486,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   white-space: nowrap;
 }
 
-/* 課程說明條列式重點（2026-12-04新增）：親子班原本是一大段文字，
-   拆成短句bullet，字級比課前須知稍大、用主要文字色，重點好掃讀。 */
 .course-bullets {
   margin: var(--space-4) 0 0;
   padding-left: 1.2em;
@@ -1702,7 +1497,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   margin-top: var(--space-2);
 }
 
-/* 親子班「自行揪團開班」說明卡（2026-12-04新增）。 */
 .group-class-card {
   margin-top: var(--space-6);
   padding: var(--space-4);
@@ -1719,7 +1513,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-sm);
 }
 
-/* 親子班自行揪團模式（2026-12-04新增）：說明卡按鈕、預約表單上方的模式提示。 */
 .group-class-card__cta {
   margin-top: var(--space-4);
 }
@@ -1754,8 +1547,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   display: none;
 }
 
-/* 揪團模式提示外層沿用 .chapter 的左右內距，避免貼齊螢幕邊緣；
-   隱藏時外層不佔空間。 */
 .group-mode-wrap:has(> .group-mode-banner[hidden]) {
   display: none;
 }
@@ -1764,9 +1555,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   padding-bottom: 0;
 }
 
-/* 同行者Email欄位（2026-12-04修正）：外層是純div，必須自己補 flex+gap，
-   不然每個欄位會貼在一起、分不清標籤對應哪一格；輸入框撐滿寬度，提示
-   文字才不會被截斷。有欄位時才佔上方間距。 */
 #booking-companion-emails {
   display: flex;
   flex-direction: column;
@@ -1784,8 +1572,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   width: 100%;
 }
 
-/* 揪團模式課程固定，選單按鈕不可點：保持原本外觀，不要變成灰掉的樣子，
-   只是不顯示下拉箭頭。 */
 .attendee-course-picker:disabled {
   opacity: 1;
   cursor: default;
@@ -1794,7 +1580,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   display: none;
 }
 
-/* 揪團模式：課程名稱與團購價只顯示一次，放在每份款式列表上方。 */
 .group-course-summary {
   display: flex;
   align-items: baseline;
@@ -1809,8 +1594,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-sm);
 }
 
-/* 春聯頁步驟2下方：給跑錯頁面的人回到一般課程預約的按鈕，樣式跟通用預約頁
-   的春聯導購按鈕同一套（淡灰卡片＋右側箭頭），但縮成一行。 */
 .regular-booking-link {
   display: flex;
   align-items: center;
@@ -1848,7 +1631,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
 }
 
-/* 款式選擇卡（2026-12-04重新設計）：取代原本的底線文字連結。 */
 .design-picker-card {
   display: flex;
   align-items: center;
@@ -1926,13 +1708,11 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
-/* 款式卡與下方「加購第二幅」勾選框之間留出間距。 */
 .design-picker-card + .attendee-addon-toggle,
 .design-picker-card + label {
   margin-top: var(--space-4);
 }
 
-/* 親子班可選的7款春聯款式縮圖（2026-12-04新增）：一排7個去背縮圖。 */
 .kid-design-row {
   margin: var(--space-4) 0;
 }
@@ -1951,8 +1731,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   position: relative;
   aspect-ratio: 1 / 1;
 }
-/* 每款圖樣3色自動輪播（跟下方沙畫圖樣卡同一套 js/hero-colorway-carousel.js）；
-   combo圖四周有留白，放大讓內容填滿格子。 */
 .kid-design-item img[data-carousel-frame] {
   position: absolute;
   inset: 0;
@@ -1967,22 +1745,17 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   opacity: 1;
 }
 
-/* 春聯頁開頭的材料包導購：沿用「預約一般畫畫課程」按鈕樣式，限制寬度並置中，
-   跟上方置中的介紹文字對齊。 */
 .regular-booking-link--kit {
   max-width: 420px;
   margin: var(--space-6) auto 0;
 }
 
-/* 「加購第二幅」限同一人是大前提：放在清單第一條，加粗並用強調色。 */
 .price-addon-banner__must,
 .price-addon-banner__must strong {
   color: var(--color-effort);
   font-weight: 700;
 }
 
-/* 電腦版：課程下方的場次按鈕整排置中、寬度依內容（日期時間不換行），
-   手機維持原本的整齊欄位排列。 */
 @media (min-width: 768px) {
   .course-slot-chips {
     display: flex;
@@ -1999,8 +1772,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   }
 }
 
-/* 電腦版：預約日曆與「已選時段」摘要在內容區置中（它們有最大寬度，原本
-   靠左，跟置中的場次按鈕不對齊）；手機寬度本來就是滿版，不受影響。 */
 .booking-calendar,
 .booking-selected-slot {
   margin-left: auto;
@@ -2010,7 +1781,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   justify-content: center;
 }
 
-/* 同行者Email改成按「新增」才出現（2026-12-04）。 */
 .companion-add {
   display: flex;
   flex-wrap: wrap;
@@ -2057,13 +1827,10 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   color: var(--color-text-primary);
 }
 
-/* 親子班確認勾選：預設隱藏，只有親子班／揪團才顯示。 */
 .confirm-checkbox[hidden] {
   display: none;
 }
 
-/* 加購第二幅的款式卡跟第一幅區分（2026-12-04）：縮排、左側橘紅色邊線、淡色底，
-   一眼看得出這是「多出來的第二幅」。 */
 .design-picker-card--addon {
   margin-left: var(--space-4);
   width: calc(100% - var(--space-4));
@@ -2078,8 +1845,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-weight: 700;
 }
 
-/* 「自行揪團開班」入口區塊（2026-12-04）：大人班與親子班各一顆按鈕，旁邊說明適用對象，
-   避免大人誤點親子班（或反過來）。 */
 .group-start-block {
   margin-top: var(--space-6);
   padding: var(--space-4);
@@ -2114,7 +1879,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
-/* 揪團入口區塊裡的次要按鈕（親子班）：白底加外框，跟主要按鈕（大人班，黑底）並排看得出都是按鈕。 */
 .group-start-block__option .work__cta:not(.work__cta--primary) {
   display: inline-flex;
   align-items: center;
@@ -2130,7 +1894,6 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
   background: color-mix(in srgb, var(--color-text-secondary) 12%, var(--color-surface-light));
 }
 
-/* 大人班揪團：整團選一種課程的按鈕列，以及還沒選課程時的提示。 */
 .group-course-choice {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
