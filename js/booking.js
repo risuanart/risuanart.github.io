@@ -525,6 +525,8 @@ function normalizeInstagram(value) {
   petConsent.addEventListener('invalid',event=>{event.preventDefault();remindPetConsent();});
   function attendeeCourseAt(i){return attendeeGroups[i]?attendeeGroups[i].primary.course:'';}
   function petExtraTotals(){return attendeeGroups.reduce((result,g,i)=>{const c=g.primary.course;if(c==='寵物油畫－大寵')result.big+=Number(attendeeExtras[i]||0);if(c==='寵物油畫－小寵')result.small+=Number(attendeeExtras[i]||0);return result;},{big:0,small:0});}
+  let kolCode = "";
+  const KOL_FREE_COURSE = "沙畫春聯限定班（1.5小時）";
   function updateTotal() {
     const hasPet=attendeeExtras.some((n,i)=>Number(n)>0&&String(attendeeCourseAt(i)||'').startsWith('寵物油畫'));
     const notice=document.getElementById('pet-addon-notice');notice.hidden=!hasPet;notice.style.display=hasPet?'block':'none';
@@ -542,9 +544,10 @@ function normalizeInstagram(value) {
     const pieces = flattenCourses();
     const headcount = currentQty();
     const petSum = totals.big*700+totals.small*500;
-    const sum = petSum + pieces.reduce((total,course)=>total+tieredPrice(course,headcount),0);
-    const lineItems = pieces.map((course) => {
-      const paid = tieredPrice(course, headcount);
+    const kolFreeIndex = kolCode ? pieces.indexOf(KOL_FREE_COURSE) : -1;
+    const sum = petSum + pieces.reduce((total,course,i)=>total+(i===kolFreeIndex?0:tieredPrice(course,headcount)),0);
+    const lineItems = pieces.map((course, i) => {
+      const paid = i===kolFreeIndex ? 0 : tieredPrice(course, headcount);
       let original = tieredPrice(course, 1);
       const baseCourse = ADDON_CHOICES_OVERRIDE && Object.keys(ADDON_CHOICES_OVERRIDE).find((k) => ADDON_CHOICES_OVERRIDE[k].label === course);
       if (baseCourse) original = COURSE_PRICE[baseCourse] || original;
@@ -600,7 +603,9 @@ function normalizeInstagram(value) {
       const savedRow = linesEl.querySelector('.booking-total__row--saved .price-text');
       if (savedRow) savedRow.textContent = '-' + formatMoney(savedTotal);
     }
-    const deposit = Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
+    const deposit = kolCode ? sum : Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
+    document.body.classList.toggle('is-kol-free', Boolean(kolCode) && sum === 0);
+    if (kolCode) { const label = submitBtn.querySelector('span'); if (label && label.textContent !== '處理中…') label.textContent = sum === 0 ? '確認預約（免付款）' : '確認並前往付款（加購款）'; }
     if (originalSum > sum) {
       totalPriceEl.innerHTML = `<s class="price-discount__original">${formatMoney(originalSum)}</s> <span class="price-discount__final">${formatMoney(sum)}</span>`;
     } else {
@@ -1066,6 +1071,7 @@ function normalizeInstagram(value) {
       note: combinedNote,
     };
     if (groupMode) { payload.groupClass = true; payload.groupType = groupType; }
+    if (kolCode) payload.inviteCode = kolCode;
 
     submitBtn.disabled = true;
     submitBtn.querySelector("span").textContent = "處理中…";
@@ -1079,13 +1085,17 @@ function normalizeInstagram(value) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "建立預約失敗，請稍後再試一次");
 
+      if (data.free) {
+        window.location.href = `${window.location.origin}/booking/?bookingId=${encodeURIComponent(data.bookingId)}`;
+        return;
+      }
       payFormBookingId.value = data.bookingId;
       payForm.action = `${API_BASE}/api/course-booking?action=pay`;
       payForm.submit();
     } catch (err) {
       showError(`預約發生問題：${err.message}`);
       submitBtn.disabled = false;
-      submitBtn.querySelector("span").textContent = "確認並前往付款";
+      submitBtn.querySelector("span").textContent = kolCode ? (document.body.classList.contains("is-kol-free") ? "確認預約（免付款）" : "確認並前往付款（加購款）") : "確認並前往付款";
     }
   });
 
@@ -1152,6 +1162,11 @@ function normalizeInstagram(value) {
         resultChecking.hidden = true;
         resultConfirmed.hidden = false;
 
+        if (data.free) {
+          document.getElementById("result-confirmed-text").textContent = `${data.date} ${data.time} - ${formatSlotEndTime(data.time)}，${describeAttendeeCourses(data.courses)}，互惠邀請不需付款。期待與您見面！`;
+          renderDmCard(data);
+          return;
+        }
         const balanceText = data.balanceDue > 0 ? `，尾款 ${formatMoney(data.balanceDue)} 請於上課當天以現金或轉帳支付` : "";
         document.getElementById("result-confirmed-text").textContent = `${data.date} ${data.time} - ${formatSlotEndTime(data.time)}，${describeAttendeeCourses(
           data.courses
@@ -1192,6 +1207,32 @@ function normalizeInstagram(value) {
     beading: "串珠課程－項鍊",
   };
 
+  function setupKolInvite() {
+    const code = (new URLSearchParams(window.location.search).get("kol") || "").trim();
+    if (!code || !formView) return;
+    const banner = document.createElement("div");
+    banner.className = "group-mode-banner kol-banner";
+    banner.setAttribute("role", "status");
+    const title = document.createElement("p");
+    title.className = "group-mode-banner__title";
+    title.textContent = "互惠邀請預約";
+    const text = document.createElement("p");
+    text.className = "group-mode-banner__text";
+    text.textContent = "正在確認邀請碼…";
+    banner.append(title, text);
+    formView.prepend(banner);
+    fetch(`${API_BASE}/api/course-booking?action=invite-check&code=${encodeURIComponent(code)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.ok) { text.textContent = data.error || "邀請碼無法使用，請聯絡我們"; return; }
+        kolCode = code;
+        text.textContent = "第一幅課程費由我們招待，不需付款。限沙畫春聯限定班（親子班場次不適用），一位一幅；想多做第二幅可以加購，加購款再自行付費。請選好日期、款式與填寫資料後送出，確認信會寄到你的 Email。";
+        document.body.classList.add("is-kol-invite");
+        updateTotal();
+      })
+      .catch(() => { text.textContent = "暫時無法確認邀請碼，請稍後重新整理再試。"; });
+  }
+
   function init() {
     const bookingId = new URLSearchParams(window.location.search).get("bookingId");
     if (bookingId) {
@@ -1208,6 +1249,7 @@ function normalizeInstagram(value) {
     renderAttendeeCourses();
     loadAvailability();
     bindGroupModeButtons();
+    setupKolInvite();
   }
 
   async function loadGroupAvailability() {

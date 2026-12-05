@@ -1902,3 +1902,12 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
     object-fit: cover;
   }
 }
+
+.is-kol-free .booking-total,
+.is-kol-free .booking-payment-note,
+.is-kol-invite .guest-entry-notice {
+  display: none;
+}
+.kol-banner {
+  margin-bottom: var(--space-6);
+}
