@@ -5,15 +5,10 @@
 
   let storage;
   try {
-    storage = window.localStorage;
+    storage = window.sessionStorage;
     if (storage.getItem(seenKey)) return;
   } catch {
-    try {
-      storage = window.sessionStorage;
-      if (storage.getItem(seenKey)) return;
-    } catch {
-      return;
-    }
+    storage = null;
   }
 
   const earlyBird = Date.now() < Date.parse("2026-12-16T00:00:00+08:00");
