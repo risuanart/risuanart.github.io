@@ -1307,7 +1307,7 @@ function normalizeInstagram(value) {
         element.hidden = !visibleTopics.has(element.dataset.springTopic);
       });
       document.getElementById("kol-welcome-intro").textContent = alumni
-        ? "這次想邀你回來做一幅春聯。流動畫、沙畫、羊Diss 和親子沙畫場都適用舊生價。"
+        ? "這次想邀你回來一起做春聯！我們特別為受邀的舊生準備了親友價，讓你用材料包的早鳥價，來畫室跟老師一起做。這份價格只在舊生邀請連結裡提供。"
         : family
         ? "這次邀請你和孩子來畫室一起過年，在老師帶領下挑圖樣、配沙色，親手做親子沙畫春聯。此邀請只開放親子沙畫場次。"
         : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
