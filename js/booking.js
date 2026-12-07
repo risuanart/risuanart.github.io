@@ -370,7 +370,7 @@ function normalizeInstagram(value) {
       row.append(designRow);
     }
 
-    const addonChoice = kolType !== "alumni" && existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
       label.className = "confirm-checkbox attendee-addon-toggle";
@@ -389,7 +389,7 @@ function normalizeInstagram(value) {
           renderAttendeeCourses();
         }
       });
-      label.append(checkbox, document.createTextNode(`現場加購第二幅（同一人）＋${formatMoney(addonChoice.price)}`));
+      label.append(checkbox, document.createTextNode(`${kolType === "alumni" ? "加做第二幅（同一人）" : "現場加購第二幅（同一人）"}＋${formatMoney(kolType === "alumni" ? invitePrice(addonChoice.label, currentQty()) : addonChoice.price)}`));
       if (atLimit) {
         const limitNote = document.createElement("small");
         limitNote.textContent = `已達單筆預約上限${maxPieces()}${isKidGroup() ? "幅" : "份"}作品`;
@@ -475,7 +475,13 @@ function normalizeInstagram(value) {
     el.innerHTML = `<strong></strong><span class="price-text">${priceHtml}／${isKidGroup() ? "幅" : "人"}</span>`;
     el.querySelector("strong").textContent = name;
     if (stepIntro) {
-      const addonOk = kolType !== "alumni" && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
+      const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
+      if (kolType === "alumni") {
+        stepIntro.textContent = addonOk
+          ? "請選好第一幅的款式。想再做一幅，可勾選下方選項，第二幅按相同舊生價收費。"
+          : "請選好你想做的款式。";
+        return;
+      }
       stepIntro.textContent = groupMode
         ? (isKidGroup() ? "請為每一幅作品選好想做的款式。" : "請為每一位選好想做的款式。") + (addonOk ? `想現場多做一幅，也可以在${isKidGroup() ? "作品" : "每一位"}下方勾選「加購第二幅」（限同一人）。` : "")
         : `這個時段的課程已經固定，請為每一位選好想做的款式。${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
@@ -542,7 +548,11 @@ function normalizeInstagram(value) {
   }
 
   function invitePrice(course, headcount) {
-    if (alumniPrices && Object.hasOwn(alumniPrices, course)) return alumniPrices[course];
+    if (alumniPrices) {
+      const baseCourse = Object.keys(alumniPrices).find((name) =>
+        course === name || ADDON_CHOICES_OVERRIDE?.[name]?.label === course);
+      if (baseCourse) return alumniPrices[baseCourse];
+    }
     return isKolFreeCourse(course) ? 0 : tieredPrice(course, headcount);
   }
 
@@ -1297,7 +1307,7 @@ function normalizeInstagram(value) {
         : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
       offer.textContent = alumni
-        ? "每條連結可預約一次。選好時間和款式後，請線上一次付清，上課當天無須再付尾款。親子場以一幅作品為一個名額。"
+        ? "每條連結可預約一次。選好時間和款式後，請線上一次付清，上課當天無須再付尾款。流動畫、沙畫及親子沙畫可加做第二幅，兩幅同價。"
         : family
         ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
         : kolMaxGuests === 2
@@ -1313,7 +1323,7 @@ function normalizeInstagram(value) {
         bookLink.textContent = "選擇作品份數與場次 ↓";
       }
       document.querySelector("#qty-section .chapter__intro").textContent = alumni
-        ? "舊生邀請限一個名額。預約親子場時，1 個名額為 1 幅作品。"
+        ? "舊生邀請限一個名額。選擇可加做第二幅的課程時，同一位參加者可再加做一幅，兩幅均按同一舊生價。"
         : family
         ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
         : kolMaxGuests === 2
