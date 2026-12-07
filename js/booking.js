@@ -261,7 +261,7 @@ function normalizeInstagram(value) {
   let groupAdultCourse = null;
   let groupCourseChoiceOpen = false;
   function maxQty() { return groupMode ? GROUP_QTY : kolMaxGuests || NORMAL_MAX_QTY; }
-  function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
+  function maxPieces() { return groupMode ? GROUP_QTY * 2 : kolType === "alumni" ? 2 : NORMAL_MAX_QTY; }
 
   let lockedCourse = null;
   function courseForSlotLabel(label) {
@@ -370,7 +370,8 @@ function normalizeInstagram(value) {
       row.append(designRow);
     }
 
-    const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    const showAddon = kolType !== "alumni" || currentQty() === 1;
+    const addonChoice = showAddon && existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
     if (addonChoice) {
       const label = document.createElement("label");
       label.className = "confirm-checkbox attendee-addon-toggle";
@@ -477,7 +478,7 @@ function normalizeInstagram(value) {
     if (stepIntro) {
       const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
       if (kolType === "alumni") {
-        stepIntro.textContent = addonOk
+        stepIntro.textContent = currentQty() === 2 ? "請為兩幅作品各選一個款式。" : addonOk
           ? "請選好第一幅的款式。想再做一幅，可勾選下方選項，第二幅按相同舊生價收費。"
           : "請選好你想做的款式。";
         return;
@@ -491,6 +492,7 @@ function normalizeInstagram(value) {
   function renderAttendeeCourses() {
     renderCompanionEmails();
     const qty = currentQty();
+    if (kolType === "alumni" && qty === 2) attendeeGroups.forEach((group) => { group.addon = null; });
     const sharedNotice=document.getElementById('pet-addon-notice');
     if(sharedNotice)attendeeCoursesEl.after(sharedNotice);
     attendeeCoursesEl.innerHTML = "";
@@ -1313,7 +1315,7 @@ function normalizeInstagram(value) {
         : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
       offer.textContent = alumni
-        ? "每條連結可預約一次。選好時間和款式後，請線上一次付清，上課當天無須再付尾款。流動畫、沙畫及親子沙畫可加做第二幅，兩幅同價。"
+        ? "每條連結可預約一次，最多兩幅。歡迎帶一位朋友，兩人同場、各做一幅，都享親友價。選好場次和款式後，請線上一次付清。"
         : family
         ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
         : kolMaxGuests === 2
@@ -1329,7 +1331,7 @@ function normalizeInstagram(value) {
         bookLink.textContent = "選擇作品份數與場次 ↓";
       }
       document.querySelector("#qty-section .chapter__intro").textContent = alumni
-        ? "舊生邀請限一個名額。選擇可加做第二幅的課程時，同一位參加者可再加做一幅，兩幅均按同一舊生價。"
+        ? "自己來請選 1 人，帶朋友請選 2 人。每條連結最多兩幅。若一人想做兩幅，可在支援加做的課程勾選第二幅。親子場以作品數計。"
         : family
         ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
         : kolMaxGuests === 2
