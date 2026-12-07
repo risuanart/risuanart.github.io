@@ -1249,6 +1249,7 @@ function normalizeInstagram(value) {
   async function setupKolInvite() {
     kolBadge.textContent = alumniRequest ? "舊生專屬邀請" : "KOL 互惠專屬邀請";
     kolBadge.classList.add("kol-invite-badge");
+    kolBadge.classList.toggle("is-alumni-invite", Boolean(alumniRequest));
     if (!alumniRequest) document.body.classList.add("is-kol-invite");
     form.hidden = true;
     document.querySelectorAll("[data-group-start]").forEach((button) => { button.hidden = true; });
@@ -1272,6 +1273,7 @@ function normalizeInstagram(value) {
       kolType = data.type;
       const family = kolType === "family";
       const alumni = kolType === "alumni";
+      kolBadge.classList.toggle("is-alumni-invite", alumni);
       if (alumni) {
         alumniPrices = data.prices;
         kolBadge.textContent = "舊生專屬邀請";
