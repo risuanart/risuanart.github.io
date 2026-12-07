@@ -1945,6 +1945,7 @@ ul.booking-payment-note { box-sizing:border-box; padding-left:1.3em; list-style:
 
 .spring-schedule__grid a span {
   font-size: var(--font-size-xs);
+  letter-spacing: normal;
 }
 
 :is(#spring-fluid, #spring-sand, #spring-sheep, #spring-parent) {
