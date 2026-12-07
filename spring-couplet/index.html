@@ -89,6 +89,13 @@
       transform: rotate(45deg);
     }
 
+    .spring-schedule__hint {
+      margin: var(--space-1) 0 0;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      line-height: 1.45;
+    }
+
     .spring-schedule__grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -260,6 +267,7 @@
 
     <nav class="chapter spring-schedule" aria-labelledby="spring-schedule-title">
       <h2 class="chapter__title" id="spring-schedule-title">春聯課程場次</h2>
+      <p class="spring-schedule__hint">點選場次，直接跳到課程介紹。</p>
       <ul class="spring-schedule__grid">
         <li data-spring-topic="fluid"><a href="#spring-fluid"><strong>流動畫</strong><span>12/27（日） 10:00～11:30</span></a></li>
         <li data-spring-topic="parent"><a href="#spring-parent"><strong>親子沙畫</strong><span>1/2（六） 14:00～15:30</span></a></li>
