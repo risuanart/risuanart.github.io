@@ -629,7 +629,7 @@ function normalizeInstagram(value) {
       const savedRow = linesEl.querySelector('.booking-total__row--saved .price-text');
       if (savedRow) savedRow.textContent = '-' + formatMoney(savedTotal);
     }
-    const deposit = kolCode && kolType !== "alumni" ? sum : Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
+    const deposit = kolCode ? sum : Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
     document.body.classList.toggle('is-kol-free', Boolean(kolCode) && sum === 0);
     if (kolCode && kolType !== "alumni") { const label = submitBtn.querySelector('span'); if (label && label.textContent !== '處理中…') label.textContent = sum === 0 ? '確認預約（免付款）' : '確認並前往付款（加購款）'; }
     if (originalSum > sum) {
@@ -1199,7 +1199,7 @@ function normalizeInstagram(value) {
         const balanceText = data.balanceDue > 0 ? `，尾款 ${formatMoney(data.balanceDue)} 請於上課當天以現金或轉帳支付` : "";
         document.getElementById("result-confirmed-text").textContent = `${data.date} ${data.time} - ${formatSlotEndTime(data.time)}，${describeAttendeeCourses(
           data.courses
-        )}，已付預約金 ${formatMoney(data.depositAmount)}${balanceText}。期待與您見面！`;
+        )}，${data.paidInFull ? "已付清" : "已付預約金"} ${formatMoney(data.depositAmount)}${balanceText}。期待與您見面！`;
         renderDmCard(data);
         const memberCard = document.getElementById("booking-member-card");
         if (memberCard) {
@@ -1268,6 +1268,18 @@ function normalizeInstagram(value) {
         document.body.classList.remove("is-kol-invite");
         document.getElementById("kol-welcome-title").textContent = "歡迎回來日宣繪畫室！";
         document.getElementById("group-offer").hidden = true;
+        const fullPayCopy = {
+          "alumni-payment-policy": "付款方式：舊生價於線上預約時一次付清，上課當天無須再付尾款。",
+          "alumni-cancel-policy": "7 天前（含）取消：若尚未使用免費改期，實付金額會退回原付款方式。",
+          "alumni-cancel-late": "7 天內取消：若尚未使用免費改期，可選擇一次免費改期；取消不予退費。",
+          "alumni-reschedule": "免費改期：每筆可免費改期一次。請於原訂上課日 3 天前（含）線上改期，未滿 3 天請私訊畫室評估。改期後，已付費用會保留到新時段，無法再免費改期或申請退費。",
+          "alumni-no-show": "課程開始後取消或未到場，已付費用不予退還。",
+          "alumni-payment-label": "線上全額付款",
+          "alumni-card-note": "線上付款接受信用卡及國內銀行發行的簽帳金融卡。",
+        };
+        for (const [id, text] of Object.entries(fullPayCopy)) document.getElementById(id).textContent = text;
+        totalBalanceEl.closest("p").hidden = true;
+        document.getElementById("alumni-balance-note").hidden = true;
         document.querySelectorAll("[data-alumni-course]").forEach((price) => {
           const amount = alumniPrices[price.dataset.alumniCourse];
           price.previousElementSibling.textContent = "舊生價";
@@ -1285,7 +1297,7 @@ function normalizeInstagram(value) {
         : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
       offer.textContent = alumni
-        ? "每條連結可預約一次。選好時間和款式後，先付預約金，剩餘金額上課當天再付。親子場以一幅作品為一個名額。"
+        ? "每條連結可預約一次。選好時間和款式後，請線上一次付清，上課當天無須再付尾款。親子場以一幅作品為一個名額。"
         : family
         ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
         : kolMaxGuests === 2
