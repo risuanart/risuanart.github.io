@@ -27,6 +27,12 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/page-title-en.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/account-login.css?v=20261121-fix4">
+  <style>
+    [data-append-pay][hidden] { display: none; }
+    [data-append-panel] select { max-width: 100%; }
+    [data-append-panel] input[type="number"] { width: 4.5rem; }
+    [data-append-rows] p { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  </style>
 </head>
 <body>
 
@@ -317,6 +323,7 @@
 
         <section class="account-page__pane" id="account-pane-orders" hidden>
           <h2 class="chapter__title">我的訂單</h2>
+          <p id="account-append-result" role="status" hidden></p>
           <ul class="account-order-list" id="account-order-list">
             <li class="account-page__empty">載入中…</li>
           </ul>
@@ -370,7 +377,7 @@
   <script src="../js/email-login.js?v=20261121-fix"></script>
   <script src="../js/tw-postal-codes.js?v=20261121-fix"></script>
   <script src="../js/booking-detail-ui.js?v=20261121-fix"></script>
-  <script src="../js/account-page.js?v=20261121-fix2"></script>
+  <script src="../js/account-page.js?v=20261208-append"></script>
   <script src="../js/cart.js?v=20261121-fix2"></script>
   <script src="../js/site-header-scroll.js?v=20261121-fix"></script>
   <script src="../js/account-widget.js?v=20261121-fix"></script>
