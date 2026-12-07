@@ -1250,8 +1250,9 @@ function normalizeInstagram(value) {
 
   async function setupKolInvite() {
     kolBadge.textContent = alumniRequest ? "舊生專屬邀請" : "KOL 互惠專屬邀請";
-    kolBadge.classList.add("kol-invite-badge");
-    kolBadge.classList.toggle("is-alumni-invite", Boolean(alumniRequest));
+    kolBadge.classList.remove("ent-hero__eyebrow--badge");
+    document.body.classList.add("spring-invitation");
+    document.body.classList.toggle("spring-invitation--alumni", Boolean(alumniRequest));
     if (!alumniRequest) document.body.classList.add("is-kol-invite");
     form.hidden = true;
     document.querySelectorAll("[data-regular-booking]").forEach((link) => { link.hidden = true; });
@@ -1279,7 +1280,7 @@ function normalizeInstagram(value) {
       if (!alumni && data.instagram) {
         document.getElementById("kol-welcome-title").textContent = `@${data.instagram}，謝謝你接受日宣繪畫室的邀請！`;
       }
-      kolBadge.classList.toggle("is-alumni-invite", alumni);
+      document.body.classList.toggle("spring-invitation--alumni", alumni);
       if (alumni) {
         alumniPrices = data.prices;
         kolBadge.textContent = "舊生專屬邀請";
@@ -1309,17 +1310,17 @@ function normalizeInstagram(value) {
         element.hidden = !visibleTopics.has(element.dataset.springTopic);
       });
       document.getElementById("kol-welcome-intro").textContent = alumni
-        ? "這次想邀你回來一起做春聯！我們特別為受邀的舊生準備了親友價，讓你用材料包的早鳥價，來畫室跟老師一起做。這份價格只在舊生邀請連結裡提供。"
+        ? "這次特別留了親友價給受邀的舊生。用材料包的早鳥價，回畫室跟老師一起做春聯。"
         : family
-        ? "這次邀請你和孩子來畫室一起過年，在老師帶領下挑圖樣、配沙色，親手做親子沙畫春聯。此邀請只開放親子沙畫場次。"
-        : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
+        ? "邀請你和孩子一起來畫室做沙畫春聯。此連結適用親子場。"
+        : "邀請你來畫室跟老師一起做春聯，流動畫和沙畫都可以選。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
       offer.textContent = alumni
-        ? "每條連結可預約一次，最多兩幅。歡迎帶一位朋友，兩人同場、各做一幅，都享親友價。選好場次和款式後，請線上一次付清。"
+        ? "歡迎帶一位朋友，兩人各做一幅，都享親友價。每條連結限預約一次、最多兩幅，線上付清。"
         : family
         ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
         : kolMaxGuests === 2
-        ? "這次準備了 2 個免費名額，你和一位同行者可以各做 1 幅。自己來請選 1 人，一起來就選 2 人，再各自挑想做的款式。喜歡的話，也可以付費加做一幅。"
+        ? "你和一位同行者各有一幅免費名額，額外作品可付費加做。"
         : "這次招待你免費做 1 幅沙畫春聯。喜歡的話，也可以付費加做一幅。";
       status.hidden = true;
       offer.hidden = false;

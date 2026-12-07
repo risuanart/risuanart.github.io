@@ -38,23 +38,62 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
   <style>
-    .ent-hero:has(.kol-invite-badge) {
-      position: relative;
+    .spring-invitation {
+      --invitation-ink: #a8322a;
     }
 
-    .ent-hero__eyebrow.kol-invite-badge {
-      position: absolute;
-      z-index: 1;
-      inset-block-start: var(--space-4);
-      inset-inline-start: calc(var(--content-pad) + var(--space-4));
-      color: #fff7e8;
-      background: #a8322a;
-      border-color: #ba8742;
+    .spring-invitation--alumni {
+      --invitation-ink: var(--color-brand);
     }
 
-    .ent-hero__eyebrow.kol-invite-badge.is-alumni-invite {
-      background: var(--color-brand);
-      border-color: var(--color-brand);
+    .spring-invitation .ent-hero__caption {
+      margin-top: var(--space-4);
+    }
+
+    .spring-invitation .ent-hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--invitation-ink);
+      font-weight: 600;
+    }
+
+    .spring-invitation .ent-hero__eyebrow::before,
+    .spring-invitation .ent-hero__eyebrow::after {
+      content: "";
+      width: var(--space-4);
+      border-top: 1px solid currentColor;
+    }
+
+    .spring-invitation [data-public-spring-intro] {
+      display: none;
+    }
+
+    #kol-welcome {
+      margin-top: var(--space-6);
+      scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
+    }
+
+    .spring-welcome__note {
+      padding-inline-start: var(--space-4);
+      border-inline-start: 2px solid var(--invitation-ink);
+    }
+
+    .spring-welcome__title {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: var(--font-size-lg);
+      line-height: 1.45;
+    }
+
+    .spring-welcome__text {
+      margin: var(--space-2) 0 0;
+      font-size: var(--font-size-sm);
+      line-height: 1.65;
+    }
+
+    .spring-invitation .spring-schedule {
+      margin-top: var(--space-6);
     }
 
     [data-regular-booking][hidden],
@@ -67,7 +106,8 @@
       display: none;
     }
 
-    .is-kol-invite #qty-section {
+    .spring-invitation #qty-section,
+    #spring-schedule-title {
       scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
     }
 
@@ -77,24 +117,12 @@
     }
 
     .spring-schedule {
-      --spring-red: #a8322a;
-      --spring-gold: #ba8742;
-      --spring-paper: #fffbf3;
+      --schedule-ink: var(--invitation-ink, #a8322a);
+      --schedule-rule: color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
     }
 
     #spring-schedule-title {
-      color: var(--spring-red);
-    }
-
-    #spring-schedule-title::before {
-      content: "";
-      display: inline-block;
-      width: var(--space-2);
-      height: var(--space-2);
-      margin-inline-end: var(--space-2);
-      vertical-align: 0.18em;
-      background: var(--spring-gold);
-      transform: rotate(45deg);
+      color: var(--schedule-ink);
     }
 
     .spring-schedule__hint {
@@ -104,53 +132,54 @@
       line-height: 1.45;
     }
 
-    .spring-schedule__grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2);
+    .spring-schedule__list {
       margin: var(--space-4) 0 0;
       padding: 0;
       list-style: none;
+      border-top: 1px solid var(--schedule-ink);
     }
 
-    .spring-schedule__grid a {
+    .spring-schedule__row {
       display: grid;
-      gap: var(--space-1);
-      padding: var(--space-2);
-      border: 1px solid color-mix(in srgb, var(--spring-gold) 45%, transparent);
-      border-radius: var(--space-2);
-      background: var(--spring-paper);
+      grid-template-columns: 6.25em minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--schedule-rule);
       color: var(--color-text-primary);
       font-size: var(--font-size-sm);
-      line-height: 1.35;
+      line-height: 1.5;
       text-decoration: none;
     }
 
-    .spring-schedule__grid a:hover,
-    .spring-schedule__grid a:focus-visible {
-      border-color: var(--spring-red);
+    .spring-schedule__row:hover strong,
+    .spring-schedule__row:focus-visible strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
 
-    .spring-schedule__grid a[href="#spring-parent"] {
-      border-color: color-mix(in srgb, var(--spring-red) 35%, transparent);
-      background: color-mix(in srgb, var(--spring-red) 8%, var(--spring-paper));
-      color: var(--spring-red);
-    }
-
-    .spring-schedule__grid a span {
+    .spring-schedule__times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+      color: var(--color-text-primary);
       font-size: var(--font-size-xs);
       letter-spacing: normal;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spring-schedule__times > span {
+      white-space: nowrap;
+    }
+
+    .spring-schedule__arrow {
+      color: var(--schedule-ink);
     }
 
     :is(#spring-fluid, #spring-sand, #spring-sheep, #spring-parent) {
       scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
     }
 
-    @media (min-width: 768px) {
-      .spring-schedule__grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
   </style>
 </head>
 <body>
@@ -256,16 +285,16 @@
     </section>
 
     <section class="chapter" id="kol-welcome" aria-labelledby="kol-welcome-title" hidden>
-      <div class="group-mode-banner">
-        <h2 class="group-mode-banner__title" id="kol-welcome-title">謝謝你接受日宣繪畫室的邀請！</h2>
-        <p class="group-mode-banner__text" id="kol-welcome-intro">這次想邀你來畫室一起過年，在老師帶領下，挑喜歡的圖樣和沙色，親手做一幅自己的沙畫春聯。</p>
-        <p class="group-mode-banner__text" id="kol-welcome-status" role="status">正在確認邀請連結…</p>
-        <p class="group-mode-banner__text" id="kol-welcome-offer" hidden></p>
+      <div class="spring-welcome__note">
+        <h2 class="spring-welcome__title" id="kol-welcome-title">謝謝你接受日宣繪畫室的邀請！</h2>
+        <p class="spring-welcome__text" id="kol-welcome-intro">這次想邀你來畫室一起過年，在老師帶領下，挑喜歡的圖樣和沙色，親手做一幅自己的沙畫春聯。</p>
+        <p class="spring-welcome__text" id="kol-welcome-status" role="status">正在確認邀請連結…</p>
+        <p class="spring-welcome__text" id="kol-welcome-offer" hidden></p>
         <a class="text-link" id="kol-welcome-book" href="#qty-section" hidden>選擇人數與場次 ↓</a>
       </div>
     </section>
 
-    <section class="chapter fade-in delay-1">
+    <section class="chapter fade-in delay-1" data-public-spring-intro>
       <p class="chapter__intro chapter__intro--centered">過年前的這段時間，我們特別開了幾場春聯限定班，<br>在老師的帶領下，親手完成一幅屬於自己的春聯。<br>流動畫、沙畫換上應景的新年配色，<br>還有整個檔期只開一場的羊Diss進階限定班，<br>以及專為親子準備的小孩沙畫班。</p>
       <a class="regular-booking-link regular-booking-link--kit" href="../products/shop/">
         <span>春聯材料包也有販售，在家也能做</span>
@@ -276,15 +305,47 @@
     <nav class="chapter spring-schedule" aria-labelledby="spring-schedule-title">
       <h2 class="chapter__title" id="spring-schedule-title">春聯課程場次</h2>
       <p class="spring-schedule__hint">點選場次，直接跳到課程介紹。</p>
-      <ul class="spring-schedule__grid">
-        <li data-spring-topic="fluid"><a href="#spring-fluid"><strong>流動畫</strong><span>12/27（日） 10:00～11:30</span></a></li>
-        <li data-spring-topic="parent"><a href="#spring-parent"><strong>親子沙畫</strong><span>1/2（六） 14:00～15:30</span></a></li>
-        <li data-spring-topic="fluid"><a href="#spring-fluid"><strong>流動畫</strong><span>1/10（日） 14:00～15:30</span></a></li>
-        <li data-spring-topic="sheep"><a href="#spring-sheep"><strong>羊Diss 進階</strong><span>1/17（日） 14:00～17:00</span></a></li>
-        <li data-spring-topic="sand"><a href="#spring-sand"><strong>沙畫</strong><span>1/23（六） 10:00～11:30</span></a></li>
-        <li data-spring-topic="parent"><a href="#spring-parent"><strong>親子沙畫</strong><span>1/24（日） 14:00～15:30</span></a></li>
-        <li data-spring-topic="sand"><a href="#spring-sand"><strong>沙畫</strong><span>1/30（六） 14:00～15:30</span></a></li>
-        <li data-spring-topic="fluid"><a href="#spring-fluid"><strong>流動畫</strong><span>1/31（日） 10:00～11:30</span></a></li>
+      <ul class="spring-schedule__list">
+        <li data-spring-topic="fluid">
+          <a class="spring-schedule__row" href="#spring-fluid">
+            <strong>流動畫</strong>
+            <span class="spring-schedule__times">
+              <span>12/27（日） 10:00～11:30</span>
+              <span>1/10（日） 14:00～15:30</span>
+              <span>1/31（日） 10:00～11:30</span>
+            </span>
+            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
+          </a>
+        </li>
+        <li data-spring-topic="parent">
+          <a class="spring-schedule__row" href="#spring-parent">
+            <strong>親子沙畫</strong>
+            <span class="spring-schedule__times">
+              <span>1/2（六） 14:00～15:30</span>
+              <span>1/24（日） 14:00～15:30</span>
+            </span>
+            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
+          </a>
+        </li>
+        <li data-spring-topic="sheep">
+          <a class="spring-schedule__row" href="#spring-sheep">
+            <strong>羊Diss 進階</strong>
+            <span class="spring-schedule__times">
+              <span>1/17（日） 14:00～17:00</span>
+            </span>
+            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
+          </a>
+        </li>
+        <li data-spring-topic="sand">
+          <a class="spring-schedule__row" href="#spring-sand">
+            <strong>沙畫</strong>
+            <span class="spring-schedule__times">
+              <span>1/23（六） 10:00～11:30</span>
+              <span>1/30（六） 14:00～15:30</span>
+            </span>
+            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
+          </a>
+        </li>
       </ul>
     </nav>
 
@@ -946,7 +1007,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261208-friends-two"></script>
+  <script src="../js/booking.js?v=20261208-invite-layout"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>
