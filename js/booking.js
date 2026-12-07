@@ -1219,36 +1219,31 @@ function normalizeInstagram(value) {
     form.hidden = true;
     document.querySelectorAll("[data-group-start]").forEach((button) => { button.hidden = true; });
 
-    const banner = document.createElement("div");
-    banner.className = "chapter kol-banner";
-    banner.setAttribute("role", "status");
-    const title = document.createElement("p");
-    title.className = "group-mode-banner__title";
-    title.textContent = "KOL 互惠專屬預約";
-    const text = document.createElement("p");
-    text.className = "group-mode-banner__text";
-    text.textContent = "正在確認邀請碼…";
-    const content = document.createElement("div");
-    content.className = "group-mode-banner";
-    content.append(title, text);
-    banner.append(content);
-    formView.prepend(banner);
+    document.getElementById("kol-welcome").hidden = false;
+    const status = document.getElementById("kol-welcome-status");
+    const offer = document.getElementById("kol-welcome-offer");
+    const bookLink = document.getElementById("kol-welcome-book");
+    qtyInput.readOnly = true;
+    qtyInput.inputMode = "none";
 
     try {
       const res = await fetch(`${API_BASE}/api/course-booking?action=invite-check&code=${encodeURIComponent(kolRequest)}`);
       if (!res.ok) throw new Error("Invite check failed");
       const data = await res.json();
       if (!data.ok) {
-        text.textContent = data.error || "邀請碼無法使用，請聯絡我們";
+        status.textContent = data.error || "邀請碼無法使用，請聯絡我們";
         return;
       }
       kolCode = kolRequest;
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
-      text.textContent = kolMaxGuests === 2
-        ? "你可以帶 1 位同行者，兩人各做 1 幅免費。限沙畫春聯限定班。若想多做一幅，可另行加購。"
-        : "本次邀請招待 1 人 1 幅。限沙畫春聯限定班，額外作品可另行加購。";
+      offer.textContent = kolMaxGuests === 2
+        ? "這次準備了 2 個免費名額，你和一位同行者可以各做 1 幅。自己來請選 1 人，一起來就選 2 人，再各自挑想做的款式。喜歡的話，也可以付費加做一幅。"
+        : "這次招待你免費做 1 幅沙畫春聯。喜歡的話，也可以付費加做一幅。";
+      status.hidden = true;
+      offer.hidden = false;
+      bookLink.hidden = false;
       document.querySelector("#qty-section .chapter__intro").textContent = kolMaxGuests === 2
-        ? "自己來請選 1 人，帶同行者請選 2 人。"
+        ? "每組限 1～2 人。請用 ＋／－ 選擇人數，你和同行者各有一幅免費額度。"
         : "本次邀請適用 1 人。";
       qtyInput.max = String(kolMaxGuests);
       qtyInput.value = String(currentQty());
@@ -1257,7 +1252,7 @@ function normalizeInstagram(value) {
       renderAttendeeCourses();
       await loadAvailability();
     } catch {
-      text.textContent = "暫時無法確認邀請碼，請稍後重新整理再試。";
+      status.textContent = "暫時無法確認邀請碼，請稍後重新整理再試。";
     }
   }
 
