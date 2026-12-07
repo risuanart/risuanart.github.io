@@ -38,7 +38,15 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
   <style>
+    .ent-hero:has(.kol-invite-badge) {
+      position: relative;
+    }
+
     .ent-hero__eyebrow.kol-invite-badge {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: var(--space-4);
+      inset-inline-start: calc(var(--content-pad) + var(--space-4));
       color: #fff7e8;
       background: #a8322a;
       border-color: #ba8742;
