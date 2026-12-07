@@ -1252,6 +1252,7 @@ function normalizeInstagram(value) {
     kolBadge.classList.toggle("is-alumni-invite", Boolean(alumniRequest));
     if (!alumniRequest) document.body.classList.add("is-kol-invite");
     form.hidden = true;
+    document.querySelectorAll("[data-regular-booking]").forEach((link) => { link.hidden = true; });
     document.querySelectorAll("[data-group-start]").forEach((button) => { button.hidden = true; });
 
     document.getElementById("kol-welcome").hidden = false;
@@ -1273,6 +1274,9 @@ function normalizeInstagram(value) {
       kolType = data.type;
       const family = kolType === "family";
       const alumni = kolType === "alumni";
+      if (!alumni && data.instagram) {
+        document.getElementById("kol-welcome-title").textContent = `@${data.instagram}，謝謝你接受日宣繪畫室的邀請！`;
+      }
       kolBadge.classList.toggle("is-alumni-invite", alumni);
       if (alumni) {
         alumniPrices = data.prices;
