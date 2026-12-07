@@ -467,7 +467,7 @@ function normalizeInstagram(value) {
     }
     const headcount = currentQty();
     const base = COURSE_PRICE[lockedCourse] || 0;
-    const paid = kolCode && lockedCourse === KOL_FREE_COURSE ? 0 : tieredPrice(lockedCourse, headcount);
+    const paid = isKolFreeCourse(lockedCourse) ? 0 : tieredPrice(lockedCourse, headcount);
     const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && isKidClassLabel(selectedSlotLabel) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
     const priceHtml = paid < base
       ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
@@ -529,7 +529,21 @@ function normalizeInstagram(value) {
   const kolRequest = kolBadge ? (new URLSearchParams(window.location.search).get("kol") || "").trim() : "";
   let kolCode = "";
   let kolMaxGuests = 0;
-  const KOL_FREE_COURSE = "沙畫春聯限定班（1.5小時）";
+  let kolType = "";
+  const KOL_SAND_COURSE = "沙畫春聯限定班（1.5小時）";
+  const KOL_FLUID_COURSE = "流動畫春聯限定班（1.5小時）";
+
+  function isKolFreeCourse(course) {
+    return Boolean(kolCode) && (course === KOL_SAND_COURSE ||
+      (kolType === "standard" && course === KOL_FLUID_COURSE));
+  }
+
+  function kolSlotAllowed(label) {
+    if (!label.includes("春聯") || label.includes("揪團")) return false;
+    if (kolType === "family") return isKidClassLabel(label);
+    return !isKidClassLabel(label) && (label.includes("沙畫春聯") ||
+      (kolType === "standard" && label.includes("流動畫春聯")));
+  }
   function updateTotal() {
     const hasPet=attendeeExtras.some((n,i)=>Number(n)>0&&String(attendeeCourseAt(i)||'').startsWith('寵物油畫'));
     const notice=document.getElementById('pet-addon-notice');notice.hidden=!hasPet;notice.style.display=hasPet?'block':'none';
@@ -548,7 +562,7 @@ function normalizeInstagram(value) {
     const headcount = currentQty();
     const petSum = totals.big*700+totals.small*500;
     const lineItems = pieces.map((course) => {
-      const paid = kolCode && course === KOL_FREE_COURSE ? 0 : tieredPrice(course, headcount);
+      const paid = isKolFreeCourse(course) ? 0 : tieredPrice(course, headcount);
       let original = tieredPrice(course, 1);
       const baseCourse = ADDON_CHOICES_OVERRIDE && Object.keys(ADDON_CHOICES_OVERRIDE).find((k) => ADDON_CHOICES_OVERRIDE[k].label === course);
       if (baseCourse) original = COURSE_PRICE[baseCourse] || original;
@@ -921,7 +935,7 @@ function normalizeInstagram(value) {
       (data.slots || []).forEach((s) => {
         const label = String(s.label || "");
         if (SLOT_LABEL_FILTER && !label.includes(SLOT_LABEL_FILTER)) return;
-        if (kolCode && (!label.includes("沙畫春聯") || /揪團|小孩|親子/.test(label))) return;
+        if (kolCode && !kolSlotAllowed(label)) return;
         if (!slotsByDate.has(s.date)) slotsByDate.set(s.date, []);
         slotsByDate.get(s.date).push(s);
       });
@@ -1235,14 +1249,33 @@ function normalizeInstagram(value) {
         return;
       }
       kolCode = kolRequest;
+      kolType = data.type;
+      const family = kolType === "family";
+      const visibleTopics = new Set(family ? ["parent"] : kolType === "standard" ? ["sand", "fluid"] : ["sand"]);
+      document.querySelectorAll("[data-spring-topic]").forEach((element) => {
+        element.hidden = !visibleTopics.has(element.dataset.springTopic);
+      });
+      document.getElementById("kol-welcome-intro").textContent = family
+        ? "這次邀請你和孩子來畫室一起過年，在老師帶領下挑圖樣、配沙色，親手做親子沙畫春聯。此邀請只開放親子沙畫場次。"
+        : "這次邀請你來畫室一起過年，跟著老師做一幅春聯。可以選流動畫或沙畫，挑你喜歡的場次和款式。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
-      offer.textContent = kolMaxGuests === 2
+      offer.textContent = family
+        ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
+        : kolMaxGuests === 2
         ? "這次準備了 2 個免費名額，你和一位同行者可以各做 1 幅。自己來請選 1 人，一起來就選 2 人，再各自挑想做的款式。喜歡的話，也可以付費加做一幅。"
         : "這次招待你免費做 1 幅沙畫春聯。喜歡的話，也可以付費加做一幅。";
       status.hidden = true;
       offer.hidden = false;
       bookLink.hidden = false;
-      document.querySelector("#qty-section .chapter__intro").textContent = kolMaxGuests === 2
+      if (family) {
+        document.getElementById("booking-qty-label").textContent = "作品份數";
+        document.getElementById("booking-qty-minus").setAttribute("aria-label", "減少作品份數");
+        document.getElementById("booking-qty-plus").setAttribute("aria-label", "增加作品份數");
+        bookLink.textContent = "選擇作品份數與場次 ↓";
+      }
+      document.querySelector("#qty-section .chapter__intro").textContent = family
+        ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
+        : kolMaxGuests === 2
         ? "每組限 1～2 人。請用 ＋／－ 選擇人數，你和同行者各有一幅免費額度。"
         : "本次邀請適用 1 人。";
       qtyInput.max = String(kolMaxGuests);
