@@ -164,6 +164,10 @@ function normalizeInstagram(value) {
     return COURSE_CATALOG.filter(({ label }) => isSpringCampaignLabel(label) === isSpringCampaignLabel(selectedSlotLabel));
   }
 
+  function hasSharedSpringCourse() {
+    return SLOT_LABEL_FILTER === "春聯" && !groupMode;
+  }
+
   function openCoursePickerSheet(attendeeIndex) {
     activeAttendeeIndex = attendeeIndex;
     const currentValue = attendeeGroups[attendeeIndex].primary.course;
@@ -178,16 +182,23 @@ function normalizeInstagram(value) {
       btn.innerHTML = `<span>${c.label}</span><span class="price-text">${formatMoney(c.price)}</span>`;
       btn.addEventListener("click", () => {
         const idx = activeAttendeeIndex;
-        const g = attendeeGroups[idx];
-        if (g.primary.course !== c.label) {
-          attendeeExtras[idx] = 0;
-          g.addon = null;
+        const shared = hasSharedSpringCourse();
+        const targets = shared ? attendeeGroups.keys() : [idx];
+        for (const i of targets) {
+          const g = attendeeGroups[i];
+          if (shared && g.primary.course === c.label) continue;
+          if (g.primary.course !== c.label) {
+            attendeeExtras[i] = 0;
+            g.addon = null;
+            if (shared) g.alumniWorks = [];
+          }
+          g.primary = { course: c.label, design: null };
         }
-        g.primary = { course: c.label, design: null };
         closeCoursePickerSheet();
+        if (shared) renderAttendeeCourses();
         if (COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[c.label]) {
           openDesignPickerSheet(idx, "primary", c.label);
-        } else {
+        } else if (!shared) {
           renderAttendeeCourses();
         }
       });
@@ -366,11 +377,12 @@ function normalizeInstagram(value) {
     row.className = "attendee-course-row";
     const existing = g.primary.course;
     const picked = COURSE_CATALOG.find((c) => c.label === existing);
-    if (lockedCourse) {
+    const shared = hasSharedSpringCourse();
+    if (lockedCourse || (shared && i > 0)) {
       row.innerHTML = `<span class="attendee-course-row__label">${isKidGroup() ? "作品 " + (i + 1) : "第" + (i + 1) + "位"}</span>`;
     } else {
       row.innerHTML = `
-      <span class="attendee-course-row__label">第${i + 1}位：課程</span>
+      <span class="attendee-course-row__label">${shared ? "本次預約的課程" : "第" + (i + 1) + "位：課程"}</span>
       <button type="button" class="attendee-course-picker" data-attendee-index="${i}">
         <span class="attendee-course-picker__name">${existing || "請選擇課程"}</span>
         ${picked ? (groupMode ? `<span class="attendee-course-picker__price price-text"><s class="price-discount__original">${formatMoney(picked.price)}</s> <span class="price-discount__final">${formatMoney(tieredPrice(existing, GROUP_QTY))}</span></span>` : `<span class="attendee-course-picker__price price-text">${formatMoney(picked.price)}</span>`) : ""}
@@ -378,6 +390,12 @@ function normalizeInstagram(value) {
       </button>
     `;
       row.querySelector(".attendee-course-picker").addEventListener("click", () => openCoursePickerSheet(i));
+      if (shared && existing && currentQty() > 1) {
+        const label = document.createElement("span");
+        label.className = "attendee-course-row__label";
+        label.textContent = "第1位";
+        row.appendChild(label);
+      }
     }
 
     const designs = existing && COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[existing];
@@ -574,8 +592,9 @@ function normalizeInstagram(value) {
       hint.textContent = "請先在上方選好這次揪團要做的課程，再為每一位選款式。";
       attendeeCoursesEl.appendChild(hint);
     }
+    const sharedCourse = hasSharedSpringCourse() ? attendeeGroups[0]?.primary.course || presetCourse : "";
     for (let i = 0; i < (waitingGroupCourse ? 0 : qty); i++) {
-      const g = attendeeGroups[i] || { primary: { course: lockedCourse || (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
+      const g = attendeeGroups[i] || { primary: { course: lockedCourse || sharedCourse || (i === 0 && presetCourse ? presetCourse : ""), design: null }, addon: null };
       next.push(g);
       attendeeCoursesEl.appendChild(renderAttendeeCourseRow(i, g));
     }
