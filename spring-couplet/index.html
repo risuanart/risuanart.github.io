@@ -116,6 +116,11 @@
       margin-top: var(--space-2);
     }
 
+    #live-advantage > .chapter__title,
+    #live-advantage > .chapter__intro {
+      text-align: center;
+    }
+
     #live-advantage .live-advantage-features {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-2);
@@ -126,9 +131,13 @@
     #live-advantage .course-feature {
       padding: var(--space-2);
       border: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
-      border-top: 2px solid var(--color-brand);
+      border-top: 2px solid var(--color-effort);
       border-radius: var(--space-1);
-      background: color-mix(in srgb, var(--color-brand) 3%, var(--color-surface-light));
+      background: color-mix(in srgb, var(--color-effort) 5%, var(--color-surface-light));
+    }
+
+    #live-advantage .live-advantage__teacher {
+      color: color-mix(in srgb, var(--color-effort) 85%, var(--color-text-primary));
     }
 
     #live-advantage .course-feature__desc {
