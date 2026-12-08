@@ -319,6 +319,32 @@
         ${order.appendEligible ? `<button type="button" class="work__cta account-page__save" data-append-start>加購並一起出貨</button>
           <div data-append-panel role="region" aria-label="訂單加購" hidden></div>` : ""}
       `;
+
+      if (order.retryAvailable !== true) return;
+      const retryPanel = document.createElement("div");
+      retryPanel.innerHTML = `
+        <label>優惠碼（選填） <input type="text" maxlength="64" autocomplete="off"></label>
+        <button type="button" class="work__cta account-page__save">重新付款</button>
+        <p role="status"></p>
+      `;
+      container.append(retryPanel);
+      const retryButton = retryPanel.querySelector("button");
+      retryButton.addEventListener("click", async () => {
+        const status = retryPanel.querySelector("[role='status']");
+        retryButton.disabled = true;
+        status.textContent = "正在載入結帳資料…";
+        try {
+          const couponCode = retryPanel.querySelector("input").value.trim();
+          const result = await window.RisuanAccount.apiFetch("/api/start-checkout", {
+            method: "POST",
+            body: JSON.stringify({ retryOrderId: order.orderId, couponCode }),
+          });
+          window.location.assign("/cart/?orderId=" + encodeURIComponent(result.orderId));
+        } catch (error) {
+          status.textContent = error.message;
+          retryButton.disabled = false;
+        }
+      });
     }
 
     async function openAppend(button, orderId) {
