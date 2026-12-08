@@ -184,7 +184,7 @@
 
     .spring-schedule__row {
       display: grid;
-      grid-template-columns: 4.6rem 6.15rem minmax(0, 1fr) auto;
+      grid-template-columns: 4.6rem 6.15rem minmax(0, 1fr);
       align-items: center;
       gap: var(--space-1);
       min-height: 32px;
@@ -221,17 +221,13 @@
 
     @media (min-width: 768px) {
       .spring-schedule__row {
-        grid-template-columns: 6rem 9rem minmax(0, 1fr) auto;
+        grid-template-columns: 6rem 9rem minmax(0, 1fr);
       }
 
       .spring-schedule__date,
       .spring-schedule__time {
         font-size: var(--font-size-sm);
       }
-    }
-
-    .spring-schedule__arrow {
-      color: var(--schedule-ink);
     }
 
     :is(#spring-fluid, #spring-sand, #spring-sheep, #spring-parent) {
@@ -369,7 +365,6 @@
             <span class="spring-schedule__date">12/27（日）</span>
             <span class="spring-schedule__time">10:00～11:30</span>
             <strong>流動畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="parent">
@@ -377,7 +372,6 @@
             <span class="spring-schedule__date">1/2（六）</span>
             <span class="spring-schedule__time">14:00～15:30</span>
             <strong>親子沙畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="fluid">
@@ -385,7 +379,6 @@
             <span class="spring-schedule__date">1/10（日）</span>
             <span class="spring-schedule__time">14:00～15:30</span>
             <strong>流動畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="sheep">
@@ -393,7 +386,6 @@
             <span class="spring-schedule__date">1/17（日）</span>
             <span class="spring-schedule__time">14:00～17:00</span>
             <strong>羊Diss 進階</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="sand">
@@ -401,7 +393,6 @@
             <span class="spring-schedule__date">1/23（六）</span>
             <span class="spring-schedule__time">10:00～11:30</span>
             <strong>沙畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="parent">
@@ -409,7 +400,6 @@
             <span class="spring-schedule__date">1/24（日）</span>
             <span class="spring-schedule__time">14:00～15:30</span>
             <strong>親子沙畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="sand">
@@ -417,7 +407,6 @@
             <span class="spring-schedule__date">1/30（六）</span>
             <span class="spring-schedule__time">14:00～15:30</span>
             <strong>沙畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
         <li data-spring-topic="fluid">
@@ -425,7 +414,6 @@
             <span class="spring-schedule__date">1/31（日）</span>
             <span class="spring-schedule__time">10:00～11:30</span>
             <strong>流動畫</strong>
-            <span class="spring-schedule__arrow" aria-hidden="true">↓</span>
           </a>
         </li>
       </ul>
