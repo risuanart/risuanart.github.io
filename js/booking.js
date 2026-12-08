@@ -1331,15 +1331,29 @@ function normalizeInstagram(value) {
         document.getElementById("booking-qty-plus").setAttribute("aria-label", "增加作品份數");
         bookLink.textContent = "選擇作品份數與場次 ↓";
       }
-      document.querySelector("#qty-section .chapter__intro").textContent = alumni
-        ? "自己來請選 1 人，帶朋友請選 2 人。每條連結最多兩幅。若一人想做兩幅，可在支援加做的課程勾選第二幅。親子場以作品數計。"
-        : family
-        ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
-        : kolMaxGuests === 2
-        ? "每組限 1～2 人。請用 ＋／－ 選擇人數，你和同行者各有一幅免費額度。"
-        : "本次邀請適用 1 人。";
+      const qtyIntro = document.querySelector("#qty-section .chapter__intro");
       qtyInput.max = String(kolMaxGuests);
       qtyInput.value = String(currentQty());
+      if (alumni) {
+        qtyIntro.hidden = true;
+        qtyInput.closest(".booking-qty-field").hidden = true;
+        const party = document.getElementById("alumni-party");
+        party.querySelectorAll("input").forEach((choice) => {
+          choice.checked = choice.value === qtyInput.value;
+          choice.disabled = Number(choice.value) > kolMaxGuests;
+        });
+        party.addEventListener("change", (event) => {
+          qtyInput.value = event.target.value;
+          qtyInput.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        party.hidden = false;
+      } else {
+        qtyIntro.textContent = family
+          ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
+          : kolMaxGuests === 2
+          ? "每組限 1～2 人。請用 ＋／－ 選擇人數，你和同行者各有一幅免費額度。"
+          : "本次邀請適用 1 人。";
+      }
       syncQtyButtons();
       form.hidden = false;
       renderAttendeeCourses();
