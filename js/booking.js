@@ -151,14 +151,24 @@ function normalizeInstagram(value) {
     return String(label || "").includes("春聯");
   }
 
+  function coursePickerOptions() {
+    if (groupMode) {
+      return COURSE_CATALOG.filter(({ label }) => groupType === "adult"
+        ? GROUP_ADULT_COURSES.includes(label) : label === GROUP_COURSE);
+    }
+    if (kolType === "standard") {
+      return COURSE_CATALOG.filter(({ label }) => [KOL_SAND_COURSE, KOL_FLUID_COURSE].includes(label));
+    }
+    if (kolType === "family") return COURSE_CATALOG.filter(({ label }) => label === GROUP_COURSE);
+    if (!selectedTime && SLOT_LABEL_FILTER) return COURSE_CATALOG;
+    return COURSE_CATALOG.filter(({ label }) => isSpringCampaignLabel(label) === isSpringCampaignLabel(selectedSlotLabel));
+  }
+
   function openCoursePickerSheet(attendeeIndex) {
     activeAttendeeIndex = attendeeIndex;
     const currentValue = attendeeGroups[attendeeIndex].primary.course;
     coursePickerList.innerHTML = "";
-    const slotIsCampaign = isSpringCampaignLabel(selectedSlotLabel);
-    const options = groupMode
-      ? COURSE_CATALOG.filter((c) => (groupType === "adult" ? GROUP_ADULT_COURSES.includes(c.label) : c.label === GROUP_COURSE))
-      : COURSE_CATALOG.filter((c) => isSpringCampaignLabel(c.label) === slotIsCampaign);
+    const options = coursePickerOptions();
     options.forEach((c) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
@@ -265,8 +275,8 @@ function normalizeInstagram(value) {
   function courseForSlotLabel(label) {
     if (groupMode) return groupType === "kid" ? GROUP_COURSE : groupAdultCourse;
     const l = String(label || "");
+    if (kolType === "family" || isKidClassLabel(l)) return GROUP_COURSE;
     if (!l) return null;
-    if (isKidClassLabel(l)) return GROUP_COURSE;
     const hit = COURSE_CATALOG.find((c) => l === c.label || (isSpringCampaignLabel(c.label) && l.includes(c.label.split("（")[0])));
     return hit ? hit.label : null;
   }
@@ -277,7 +287,12 @@ function normalizeInstagram(value) {
       return;
     }
     lockedCourse = next;
-    attendeeGroups.forEach((g) => { g.primary = { course: next || "", design: null }; g.addon = null; g.alumniWorks = []; });
+    attendeeGroups.forEach((g) => {
+      if (g.primary.course === next) return;
+      g.primary = { course: next || "", design: null };
+      g.addon = null;
+      g.alumniWorks = [];
+    });
     renderAttendeeCourses();
   }
   const MAX_QTY = NORMAL_MAX_QTY;
@@ -527,7 +542,7 @@ function normalizeInstagram(value) {
     const headcount = currentQty();
     const base = COURSE_PRICE[lockedCourse] || 0;
     const paid = invitePrice(lockedCourse, headcount);
-    const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && isKidClassLabel(selectedSlotLabel) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
+    const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && (kolType === "family" || isKidClassLabel(selectedSlotLabel)) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
     const priceHtml = paid < base
       ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
       : formatMoney(paid);
@@ -541,7 +556,7 @@ function normalizeInstagram(value) {
       }
       stepIntro.textContent = groupMode
         ? (isKidGroup() ? "請為每一幅作品選好想做的款式。" : "請為每一位選好想做的款式。") + (addonOk ? `想現場多做一幅，也可以在${isKidGroup() ? "作品" : "每一位"}下方勾選「加購第二幅」（限同一人）。` : "")
-        : `這個時段的課程已經固定，請為每一位選好想做的款式。${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
+        : `${kolType === "family" ? "親子場固定為春聯沙畫班，請選好想做的款式。" : "這個時段的課程已經固定，請為每一位選好想做的款式。"}${addonOk ? "想現場多做一幅，也可以在下方勾選「加購第二幅」（限同一人）。" : ""}`;
     }
   }
 
@@ -916,7 +931,7 @@ function normalizeInstagram(value) {
           selectedDate = ds;
           selectedTime = s.time;
           selectedSlotLabel = s.label || "";
-          if (!groupMode && isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
+          if (!groupMode && !courseForSlotLabel(selectedSlotLabel) && isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
             attendeeGroups.forEach((g) => { g.primary = { course: "", design: null }; g.addon = null; g.alumniWorks = []; });
             renderAttendeeCourses();
           }
@@ -1415,6 +1430,7 @@ function normalizeInstagram(value) {
       }
       syncQtyButtons();
       form.hidden = false;
+      applySlotCourseLock();
       renderAttendeeCourses();
       await loadAvailability();
     } catch {
