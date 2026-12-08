@@ -899,11 +899,15 @@ function normalizeInstagram(value) {
     }
   }
 
-  function selectDate(ds) {
+  function selectDate(ds, chooseSingleSlot = true) {
+    const availableSlots = chooseSingleSlot && SLOT_LABEL_FILTER === "春聯" && ds >= todayStr
+      ? (slotsByDate.get(ds) || []).filter((slot) => slot.remaining >= currentQty())
+      : [];
+    const onlySlot = availableSlots.length === 1 ? availableSlots[0] : null;
     selectedDate = ds;
-    selectedTime = null;
-    selectedSlotLabel = "";
-    slotIdInput.value = "";
+    selectedTime = onlySlot?.time || null;
+    selectedSlotLabel = onlySlot?.label || "";
+    slotIdInput.value = onlySlot ? `${ds}|${onlySlot.time}` : "";
     renderCalendar();
     renderTimeslotsForDate(ds);
     updateSelectedSlotSummary();
@@ -1005,7 +1009,7 @@ function normalizeInstagram(value) {
     const candidates = Array.from(slotsByDate.keys())
       .filter((ds) => ds >= todayStr && (slotsByDate.get(ds) || []).some((s) => s.remaining >= qty))
       .sort();
-    if (candidates.length > 0) selectDate(candidates[0]);
+    if (candidates.length > 0) selectDate(candidates[0], false);
     else renderTimeslotsForDate(null);
   }
 
