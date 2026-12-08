@@ -116,71 +116,14 @@
       margin-top: var(--space-2);
     }
 
-    .alumni-party[hidden],
-    #qty-section > [hidden] {
+    #qty-section > .chapter__intro[hidden] {
       display: none;
     }
-
-    .alumni-party {
-      min-inline-size: 0;
-      margin: var(--space-4) 0 0;
-      padding: 0;
-      border: 0;
-    }
-
-    .alumni-party__choices {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-2);
-    }
-
-    .alumni-party__choice {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 48px;
-      padding: var(--space-2);
-      border: 1px solid color-mix(in srgb, var(--color-text-secondary) 35%, transparent);
-      border-radius: var(--space-1);
-      color: var(--color-text-primary);
-      cursor: pointer;
-    }
-
-    .alumni-party__choice:has(:checked) {
-      border-color: var(--color-text-primary);
-      background: color-mix(in srgb, var(--color-text-primary) 5%, var(--color-surface-light));
-    }
-
-    .alumni-party__choice:has(:focus-visible) {
-      outline: 2px solid var(--color-text-primary);
-      outline-offset: 2px;
-    }
-
-    .alumni-party__choice input {
-      flex: none;
-      accent-color: var(--color-text-primary);
-    }
-
-    .alumni-party__choice strong,
-    .alumni-party__choice small {
-      display: block;
-      letter-spacing: normal;
-    }
-
-    .alumni-party__choice strong { font-size: var(--font-size-sm); }
-    .alumni-party__choice small { color: var(--color-text-secondary); }
 
     .alumni-work .text-link,
     .alumni-work-add {
       align-self: flex-start;
       margin-top: var(--space-2);
-    }
-
-    .alumni-party__note {
-      margin: var(--space-2) 0 0;
-      color: var(--color-text-secondary);
-      font-size: var(--font-size-xs);
-      line-height: 1.55;
     }
 
     #live-advantage > .chapter__title,
@@ -840,14 +783,7 @@
       <form id="booking-form">
 
         <section class="chapter fade-in delay-1" id="qty-section">
-          <h2 id="spring-qty-title" class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>報名人數</h2>
-          <fieldset class="alumni-party" id="alumni-party" aria-labelledby="spring-qty-title" aria-describedby="alumni-party-note" hidden>
-            <div class="alumni-party__choices">
-              <label class="alumni-party__choice"><input type="radio" name="alumni-party" value="1" checked><span><strong>自己來</strong><small>1 人</small></span></label>
-              <label class="alumni-party__choice"><input type="radio" name="alumni-party" value="2"><span><strong>帶朋友</strong><small>2 人</small></span></label>
-            </div>
-            <p class="alumni-party__note" id="alumni-party-note">親子場以作品數計。</p>
-          </fieldset>
+          <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>報名人數</h2>
           <p class="chapter__intro">先選人數，才能篩出剩餘名額足夠的時段。若要報名親子班，請填你們要完成的作品數量（小學 4 年級（含）以下的小朋友需由家長協助，一起完成 1 幅）。</p>
           <div class="confirm-field booking-qty-field">
             <span id="booking-qty-label">人數</span>
@@ -1150,7 +1086,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261208-alumni-works"></script>
+  <script src="../js/booking.js?v=20261208-alumni-stepper"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>

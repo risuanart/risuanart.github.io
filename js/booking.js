@@ -1396,17 +1396,6 @@ function normalizeInstagram(value) {
       qtyInput.value = String(currentQty());
       if (alumni) {
         qtyIntro.hidden = true;
-        qtyInput.closest(".booking-qty-field").hidden = true;
-        const party = document.getElementById("alumni-party");
-        party.querySelectorAll("input").forEach((choice) => {
-          choice.checked = choice.value === qtyInput.value;
-          choice.disabled = Number(choice.value) > kolMaxGuests;
-        });
-        party.addEventListener("change", (event) => {
-          qtyInput.value = event.target.value;
-          qtyInput.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-        party.hidden = false;
       } else {
         qtyIntro.textContent = family
           ? "請選要做的作品份數，最多 2 幅免費。小學 4 年級（含）以下須由一位家長陪同完成 1 幅。"
