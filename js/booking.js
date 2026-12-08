@@ -1394,6 +1394,7 @@ function normalizeInstagram(value) {
       kolCode = kolRequest;
       kolType = data.type;
       const family = kolType === "family";
+      if (family) document.querySelector(".spring-schedule").hidden = true;
       const alumni = kolType === "alumni";
       if (!alumni && data.instagram) {
         document.getElementById("kol-welcome-title").textContent = `@${data.instagram}，謝謝你接受日宣繪畫室的邀請！`;
