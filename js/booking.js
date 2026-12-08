@@ -189,7 +189,7 @@ function normalizeInstagram(value) {
 
   const designPickerSheet = document.getElementById("design-picker-sheet");
   const designPickerList = document.getElementById("design-picker-list");
-  let activeDesignTarget = null; // { attendeeIndex, slotKey }
+  let activeDesignTarget = null;
 
   function closeDesignPickerSheet() {
     if (designPickerSheet) designPickerSheet.hidden = true;
@@ -214,10 +214,12 @@ function normalizeInstagram(value) {
   function openDesignPickerSheet(attendeeIndex, slotKey, courseLabel) {
     const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[courseLabel];
     if (!designPickerSheet || !designs) return;
-    activeDesignTarget = { attendeeIndex, slotKey };
+    const group = attendeeGroups[attendeeIndex];
+    activeDesignTarget = slotKey === "primary" ? group.primary
+      : slotKey === "addon" ? group.addon : group.alumniWorks?.[slotKey];
+    if (!activeDesignTarget) return;
     designPickerList.innerHTML = "";
-    const g = attendeeGroups[attendeeIndex];
-    const current = slotKey === "primary" ? g.primary.design : g.addon && g.addon.design;
+    const current = activeDesignTarget.design;
     designs.forEach((d) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
@@ -226,11 +228,7 @@ function normalizeInstagram(value) {
       btn.setAttribute("aria-pressed", d.name === current ? "true" : "false");
       btn.innerHTML = `<div class="shop-product-card__media"><img src="${d.image}" alt="${d.name}款式圖樣參考"></div><p class="shop-product-card__name">${d.name}</p>`;
       btn.addEventListener("click", () => {
-        if (activeDesignTarget.slotKey === "primary") {
-          attendeeGroups[activeDesignTarget.attendeeIndex].primary.design = d.name;
-        } else if (attendeeGroups[activeDesignTarget.attendeeIndex].addon) {
-          attendeeGroups[activeDesignTarget.attendeeIndex].addon.design = d.name;
-        }
+        if (activeDesignTarget) activeDesignTarget.design = d.name;
         closeDesignPickerSheet();
         renderAttendeeCourses();
       });
@@ -261,7 +259,7 @@ function normalizeInstagram(value) {
   let groupAdultCourse = null;
   let groupCourseChoiceOpen = false;
   function maxQty() { return groupMode ? GROUP_QTY : kolMaxGuests || NORMAL_MAX_QTY; }
-  function maxPieces() { return groupMode ? GROUP_QTY * 2 : kolType === "alumni" ? 2 : NORMAL_MAX_QTY; }
+  function maxPieces() { return groupMode ? GROUP_QTY * 2 : NORMAL_MAX_QTY; }
 
   let lockedCourse = null;
   function courseForSlotLabel(label) {
@@ -274,9 +272,12 @@ function normalizeInstagram(value) {
   }
   function applySlotCourseLock() {
     const next = courseForSlotLabel(selectedSlotLabel);
-    if (next === lockedCourse) return;
+    if (next === lockedCourse) {
+      if (kolType === "alumni") renderAttendeeCourses();
+      return;
+    }
     lockedCourse = next;
-    attendeeGroups.forEach((g) => { g.primary = { course: next || "", design: null }; g.addon = null; });
+    attendeeGroups.forEach((g) => { g.primary = { course: next || "", design: null }; g.addon = null; g.alumniWorks = []; });
     renderAttendeeCourses();
   }
   const MAX_QTY = NORMAL_MAX_QTY;
@@ -300,6 +301,7 @@ function normalizeInstagram(value) {
     attendeeGroups.forEach((g) => {
       if (g.primary.course) out.push(g.primary.course);
       if (g.addon && g.addon.course) out.push(g.addon.course);
+      (g.alumniWorks || []).forEach((work) => out.push(work.course));
     });
     return out;
   }
@@ -309,6 +311,7 @@ function normalizeInstagram(value) {
     attendeeGroups.forEach((g, i) => {
       if (g.primary.course) out.push(String(g.primary.course).startsWith("寵物油畫") ? Number(attendeeExtras[i] || 0) : 0);
       if (g.addon && g.addon.course) out.push(0);
+      (g.alumniWorks || []).forEach(() => out.push(0));
     });
     return out;
   }
@@ -318,14 +321,17 @@ function normalizeInstagram(value) {
     attendeeGroups.forEach((g, i) => {
       if (g.primary.design) notes.push(`第${i + 1}位首幅款式：${g.primary.design}`);
       if (g.addon && g.addon.design) notes.push(`第${i + 1}位加購款式：${g.addon.design}`);
+      (g.alumniWorks || []).forEach((work, index) => {
+        if (work.design) notes.push(`第${i + 1}位第${index + 2}幅款式：${work.design}`);
+      });
     });
     return notes.join("；");
   }
 
   let presetCourse = null;
 
-  function designPickerCardHtml(img, name, kind, hasAddon) {
-    const label = kind === "addon" ? "第二幅（加購）款式" : (hasAddon ? "第一幅款式" : "款式圖案");
+  function designPickerCardHtml(img, name, kind, hasAddon, title) {
+    const label = title || (kind === "addon" ? "第二幅（加購）款式" : (hasAddon ? "第一幅款式" : "款式圖案"));
     const arrow = '<svg viewBox="0 0 10 6" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
     if (!name) {
       return `<span class="design-picker-card__thumb design-picker-card__thumb--empty" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -370,8 +376,11 @@ function normalizeInstagram(value) {
       row.append(designRow);
     }
 
-    const showAddon = kolType !== "alumni" || currentQty() === 1;
-    const addonChoice = showAddon && existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    const addonChoice = existing && ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[existing];
+    if (kolType === "alumni") {
+      if (addonChoice && designs && lockedCourse && selectedTime) renderAlumniWorks(row, i, g, addonChoice);
+      return row;
+    }
     if (addonChoice) {
       const label = document.createElement("label");
       label.className = "confirm-checkbox attendee-addon-toggle";
@@ -390,7 +399,7 @@ function normalizeInstagram(value) {
           renderAttendeeCourses();
         }
       });
-      label.append(checkbox, document.createTextNode(`${kolType === "alumni" ? "加做第二幅（同一人）" : "現場加購第二幅（同一人）"}＋${formatMoney(kolType === "alumni" ? invitePrice(addonChoice.label, currentQty()) : addonChoice.price)}`));
+      label.append(checkbox, document.createTextNode(`現場加購第二幅（同一人）＋${formatMoney(addonChoice.price)}`));
       if (atLimit) {
         const limitNote = document.createElement("small");
         limitNote.textContent = `已達單筆預約上限${maxPieces()}${isKidGroup() ? "幅" : "份"}作品`;
@@ -451,6 +460,55 @@ function normalizeInstagram(value) {
     if (el && el.id === "course-lock-summary") el = el.previousElementSibling;
     return el && el.tagName === "P" ? el : null;
   }
+  function alumniWorkLimit() {
+    const slot = (slotsByDate.get(selectedDate) || []).find((item) => item.time === selectedTime);
+    return Math.min(maxPieces(), slot?.remaining ?? 0);
+  }
+
+  function renderAlumniWorks(row, index, group, addonChoice) {
+    const works = group.alumniWorks ||= [];
+    const total = currentQty() + attendeeGroups.slice(0, currentQty())
+      .reduce((sum, attendee) => sum + (attendee.alumniWorks?.length || 0), 0);
+    works.forEach((work, workIndex) => {
+      const wrap = document.createElement("div");
+      wrap.className = "alumni-work";
+      const picker = document.createElement("button");
+      picker.type = "button";
+      picker.className = "design-picker-card" + (work.design ? "" : " is-empty");
+      picker.innerHTML = designPickerCardHtml(findDesignImage(group.primary.course, work.design),
+        work.design, "primary", false, `第 ${workIndex + 2} 幅款式`);
+      picker.addEventListener("click", () => openDesignPickerSheet(index, workIndex, group.primary.course));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "text-link";
+      remove.textContent = `移除第 ${workIndex + 2} 幅`;
+      remove.addEventListener("click", () => {
+        works.splice(workIndex, 1);
+        renderAttendeeCourses();
+      });
+      wrap.append(picker, remove);
+      row.append(wrap);
+    });
+    const limit = alumniWorkLimit();
+    if (total < limit) {
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "text-link alumni-work-add";
+      add.textContent = "＋ 再做一幅";
+      add.addEventListener("click", () => {
+        works.push({ course: addonChoice.label, design: null });
+        renderAttendeeCourses();
+        openDesignPickerSheet(index, works.length - 1, group.primary.course);
+      });
+      row.append(add);
+    } else if (total > limit) {
+      const warning = document.createElement("p");
+      warning.className = "chapter__intro";
+      warning.textContent = `這個時段目前可預約 ${limit} 幅。請減少作品或換一個場次。`;
+      row.append(warning);
+    }
+  }
+
   function updateCourseLockSummary() {
     const stepIntro = stepIntroEl();
     if (stepIntro && stepIntroOriginal === null) stepIntroOriginal = stepIntro.textContent;
@@ -478,9 +536,7 @@ function normalizeInstagram(value) {
     if (stepIntro) {
       const addonOk = ADDON_CHOICES_OVERRIDE && ADDON_CHOICES_OVERRIDE[lockedCourse];
       if (kolType === "alumni") {
-        stepIntro.textContent = currentQty() === 2 ? "請為兩幅作品各選一個款式。" : addonOk
-          ? "請選好第一幅的款式。想再做一幅，可勾選下方選項，第二幅按相同舊生價收費。"
-          : "請選好你想做的款式。";
+        stepIntro.textContent = "請為每一幅作品選款式。";
         return;
       }
       stepIntro.textContent = groupMode
@@ -492,7 +548,6 @@ function normalizeInstagram(value) {
   function renderAttendeeCourses() {
     renderCompanionEmails();
     const qty = currentQty();
-    if (kolType === "alumni" && qty === 2) attendeeGroups.forEach((group) => { group.addon = null; });
     const sharedNotice=document.getElementById('pet-addon-notice');
     if(sharedNotice)attendeeCoursesEl.after(sharedNotice);
     attendeeCoursesEl.innerHTML = "";
@@ -862,7 +917,7 @@ function normalizeInstagram(value) {
           selectedTime = s.time;
           selectedSlotLabel = s.label || "";
           if (!groupMode && isSpringCampaignLabel(selectedSlotLabel) !== wasCampaign) {
-            attendeeGroups.forEach((g) => { g.primary = { course: "", design: null }; g.addon = null; });
+            attendeeGroups.forEach((g) => { g.primary = { course: "", design: null }; g.addon = null; g.alumniWorks = []; });
             renderAttendeeCourses();
           }
           slotIdInput.value = `${ds}|${s.time}`;
@@ -1038,7 +1093,7 @@ function normalizeInstagram(value) {
   function groupComplete(g) {
     if (!g.primary.course) return false;
     const designs = COURSE_DESIGNS_OVERRIDE && COURSE_DESIGNS_OVERRIDE[g.primary.course];
-    if (designs && !g.primary.design) return false;
+    if (designs && (!g.primary.design || g.alumniWorks?.some((work) => !work.design))) return false;
     if (g.addon) {
       if (!g.addon.course) return false;
       if (designs && !g.addon.design) return false;
@@ -1058,7 +1113,8 @@ function normalizeInstagram(value) {
     syncKidConfirm();
     const qty = currentQty();
     const allCoursesPicked = attendeeGroups.length === qty && attendeeGroups.every(groupComplete);
-    submitBtn.disabled = Boolean(kolRequest && !kolCode) || !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked && kidConfirmOk());
+    const fitsSlot = kolType !== "alumni" || flattenCourses().length <= alumniWorkLimit();
+    submitBtn.disabled = !fitsSlot || Boolean(kolRequest && !kolCode) || !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked && kidConfirmOk());
   }
 
   form.addEventListener("submit", async (event) => {
@@ -1090,6 +1146,10 @@ function normalizeInstagram(value) {
     }
 
     const pieces = flattenCourses();
+    if (kolType === "alumni" && pieces.length > alumniWorkLimit()) {
+      showError("這個時段的名額不足，請減少作品或換一個場次");
+      return;
+    }
     const designNotes = flattenDesignNotes();
     const rawNote = document.getElementById("booking-note").value.trim();
     const combinedNote = [designNotes, rawNote].filter(Boolean).join("　｜　");
@@ -1316,7 +1376,7 @@ function normalizeInstagram(value) {
         : "邀請你來畫室跟老師一起做春聯，流動畫和沙畫都可以選。";
       kolMaxGuests = data.maxGuests === 2 ? 2 : 1;
       offer.textContent = alumni
-        ? "歡迎帶一位朋友，兩人各做一幅，都享親友價。每條連結限預約一次、最多兩幅，線上付清。"
+        ? "歡迎帶一位朋友一起來，都享親友價。每條連結限預約一次，線上付清。"
         : family
         ? "這次準備了最多 2 幅免費作品。請依親子場規則填要做的作品份數。想多做一幅，可以付費加購。"
         : kolMaxGuests === 2
