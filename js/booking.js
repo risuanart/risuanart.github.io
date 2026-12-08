@@ -1333,6 +1333,16 @@ function normalizeInstagram(value) {
         status.textContent = data.error || "邀請碼無法使用，請聯絡我們";
         return;
       }
+      const igField = document.getElementById("booking-ig");
+      document.getElementById("booking-name").disabled = true;
+      document.getElementById("booking-contact").disabled = true;
+      document.getElementById("booking-social-label").textContent = "Instagram 帳號（必填）";
+      igField.setAttribute("aria-labelledby", "booking-social-label");
+      igField.required = true;
+      if (data.instagram) {
+        igField.value = data.instagram;
+        igField.readOnly = true;
+      }
       kolCode = kolRequest;
       kolType = data.type;
       const family = kolType === "family";
