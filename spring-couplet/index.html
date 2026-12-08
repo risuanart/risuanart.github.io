@@ -37,7 +37,22 @@
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
+  <script>
+    const springInviteParams = new URLSearchParams(window.location.search);
+    if (["alumni", "kol"].some((key) => springInviteParams.get(key)?.trim())) {
+      document.documentElement.classList.add("spring-invite-link");
+    }
+  </script>
   <style>
+    .spring-invite-link .group-class-card,
+    .spring-invite-link #group-offer > .chapter__title,
+    .spring-invite-link #group-offer > .chapter__intro,
+    .spring-invite-link #group-offer > .price-tier-grid,
+    .spring-invite-link #group-offer > .group-start-block,
+    .spring-invite-link .group-offer-reference {
+      display: none;
+    }
+
     .spring-invitation {
       --invitation-ink: #a8322a;
     }
@@ -727,7 +742,7 @@
         <div class="booking-notice__panel" role="tabpanel" data-panel="eligibility">
           <ul class="booking-notice__list">
             <li>一般場次（流動畫、沙畫、羊Diss限定班）恕不開放親友陪同、無法攜帶孩童入場，僅開放高中（含）以上學員報名；「親子班・春聯沙畫班」場次例外，需由一位家長全程陪同參加。</li>
-            <li>每人須獨立預約一個名額（親子班・春聯沙畫班除外，一大一小一起做一幅作品，算一個名額，詳見上方「揪越多人，越划算」說明）。</li>
+            <li>每人須獨立預約一個名額（親子班・春聯沙畫班除外，一大一小一起做一幅作品，算一個名額<span class="group-offer-reference">，詳見上方「揪越多人，越划算」說明</span>）。</li>
             <li>若報到時未符合上述報名資格，將依本須知之取消政策處理。</li>
           </ul>
         </div>
