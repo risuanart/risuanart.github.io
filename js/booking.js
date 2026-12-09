@@ -1200,7 +1200,12 @@ function normalizeInstagram(value) {
     }
     const designNotes = flattenDesignNotes();
     const rawNote = document.getElementById("booking-note").value.trim();
-    const combinedNote = [designNotes, rawNote].filter(Boolean).join("　｜　");
+    if (kolType === "family" && !rawNote) {
+      showError("請填寫到場人數（例如：2 大 1 小）");
+      return;
+    }
+    const contactNote = kolType === "family" ? `到場人數：${rawNote}` : rawNote;
+    const combinedNote = [designNotes, contactNote].filter(Boolean).join("　｜　");
 
     const payload = {
       companionEmails:Array.from(document.querySelectorAll('[name="companionEmail"]')).map(e=>e.value.trim()).filter(Boolean),
@@ -1404,7 +1409,9 @@ function normalizeInstagram(value) {
         alumniPrices = data.prices;
         kolBadge.textContent = "舊生專屬邀請";
         document.body.classList.remove("is-kol-invite");
-        document.getElementById("kol-welcome-title").textContent = "歡迎回來日宣繪畫室！";
+        document.getElementById("kol-welcome-title").textContent = data.instagram
+          ? `@${data.instagram}，歡迎回來日宣繪畫室！`
+          : "歡迎回來日宣繪畫室！";
         document.getElementById("group-offer").hidden = true;
         const fullPayCopy = {
           "alumni-payment-policy": "付款方式：舊生價於線上預約時一次付清，上課當天無須再付尾款。",
@@ -1445,6 +1452,10 @@ function normalizeInstagram(value) {
       offer.hidden = false;
       bookLink.hidden = false;
       if (family) {
+        const noteField = document.getElementById("booking-note");
+        document.getElementById("booking-note-label").textContent = "到場人數（幾大幾小）";
+        noteField.placeholder = "例如：2 大 1 小";
+        noteField.required = true;
         document.getElementById("booking-qty-label").textContent = "作品份數";
         document.getElementById("booking-qty-minus").setAttribute("aria-label", "減少作品份數");
         document.getElementById("booking-qty-plus").setAttribute("aria-label", "增加作品份數");
