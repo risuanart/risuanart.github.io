@@ -287,7 +287,7 @@
               <span class="account-order-item__date">${escapeHtml(formatDate(o.createdAt))}</span>
               <span class="account-order-item__id">${escapeHtml(o.orderId)}</span>
               <span class="account-order-item__total">$${Number(o.total || 0).toLocaleString()}</span>
-              <span class="account-order-item__status">${escapeHtml(ORDER_STATUS_LABEL[o.status] || o.status)}</span>
+              <span class="account-order-item__status">${o.appendTo ? "加購・" : ""}${escapeHtml(ORDER_STATUS_LABEL[o.status] || o.status)}</span>
             </button>
             <div class="account-order-item__detail" hidden></div>
           </li>`
@@ -315,10 +315,154 @@
         <p>送貨方式：${escapeHtml(shipping)}</p>
         ${order.status === "awaiting_payment" ? `<p>付款狀態：待付款${order.paymentExpireAt ? `，請於 ${escapeHtml(order.paymentExpireAt)} 前完成繳費` : ""}</p>${paymentValue}` : ""}
         ${order.shippingStatus ? `<p>物流狀態：${escapeHtml(order.shippingStatus)}</p>` : ""}
+        ${order.appendTo ? `<p>併寄原單：${escapeHtml(order.appendTo)}</p>` : ""}
+        ${order.appendEligible ? `<button type="button" class="work__cta account-page__save" data-append-start>加購並一起出貨</button>
+          <div data-append-panel role="region" aria-label="訂單加購" hidden></div>` : ""}
       `;
+
+      if (order.retryAvailable !== true) return;
+      const retryPanel = document.createElement("div");
+      retryPanel.innerHTML = `
+        <label>優惠碼（選填） <input type="text" maxlength="64" autocomplete="off"></label>
+        <button type="button" class="work__cta account-page__save">重新付款</button>
+        <p role="status"></p>
+      `;
+      container.append(retryPanel);
+      const retryButton = retryPanel.querySelector("button");
+      retryButton.addEventListener("click", async () => {
+        const status = retryPanel.querySelector("[role='status']");
+        retryButton.disabled = true;
+        status.textContent = "正在載入結帳資料…";
+        try {
+          const couponCode = retryPanel.querySelector("input").value.trim();
+          const result = await window.RisuanAccount.apiFetch("/api/start-checkout", {
+            method: "POST",
+            body: JSON.stringify({ retryOrderId: order.orderId, couponCode }),
+          });
+          window.location.assign("/cart/?orderId=" + encodeURIComponent(result.orderId));
+        } catch (error) {
+          status.textContent = error.message;
+          retryButton.disabled = false;
+        }
+      });
+    }
+
+    async function openAppend(button, orderId) {
+      const panel = button.parentElement.querySelector("[data-append-panel]");
+      if (!panel.hidden) { panel.hidden = true; return; }
+      panel.hidden = false;
+      if (panel.dataset.loaded) return;
+      button.disabled = true;
+      panel.textContent = "載入可加購的商品…";
+      try {
+        const account = window.RisuanAccount;
+        const data = await account.apiFetch(`/api/account?action=order-append&orderId=${encodeURIComponent(orderId)}`);
+        panel.innerHTML = `
+          <p>沿用原訂單的${data.shippingMethod === "home" ? "宅配地址" : "超商取貨門市"}。本次加購運費 NT$0，使用信用卡支付追加款。</p>
+          <form data-append-items>
+            <div data-append-rows></div>
+            <button type="button" class="text-link" data-append-add>再加一項商品</button>
+            <button type="submit" class="work__cta account-page__save">確認加購金額</button>
+          </form>
+          <p role="status" data-append-status></p>
+          <button type="button" class="work__cta account-page__save" data-append-pay hidden>前往刷卡付款</button>`;
+        const form = panel.querySelector("[data-append-items]");
+        const rows = panel.querySelector("[data-append-rows]");
+        const add = panel.querySelector("[data-append-add]");
+        const pay = panel.querySelector("[data-append-pay]");
+        const status = panel.querySelector("[data-append-status]");
+        let approved = null;
+        const options = data.products.map((product) =>
+          `<option value="${escapeHtml(product.productKey)}">${escapeHtml(product.name)}・NT$${Number(product.price)}</option>`
+        ).join("");
+        function resetQuote() {
+          approved = null;
+          status.textContent = "";
+          pay.hidden = true;
+        }
+        function addRow() {
+          resetQuote();
+          const row = document.createElement("p");
+          row.innerHTML = `<label>商品 <select name="product" required><option value="">請選商品</option>${options}</select></label>
+            <label>數量 <input name="qty" type="number" inputmode="numeric" min="1" max="99" value="1" required></label>
+            <button type="button" class="text-link" data-append-remove>移除</button>`;
+          row.querySelector("[data-append-remove]").addEventListener("click", () => {
+            row.remove();
+            resetQuote();
+            add.disabled = false;
+            if (!rows.children.length) addRow();
+          });
+          rows.appendChild(row);
+          add.disabled = rows.children.length >= data.products.length;
+        }
+        addRow();
+        add.addEventListener("click", () => {
+          addRow();
+          rows.lastElementChild.querySelector("select").focus();
+        });
+        form.addEventListener("input", resetQuote);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          resetQuote();
+          const items = [...rows.children].map((row) => ({
+            productKey: row.querySelector("select").value,
+            qty: Number(row.querySelector("input").value),
+          }));
+          [...form.elements].forEach((element) => { element.disabled = true; });
+          status.textContent = "正在確認金額…";
+          try {
+            const quote = await account.apiFetch("/api/account", {
+              method: "POST",
+              body: JSON.stringify({ action: "order-append-quote", orderId, items }),
+            });
+            approved = { items, total: quote.total };
+            status.textContent = `追加商品金額 NT$${Number(quote.total).toLocaleString()}，併寄運費 NT$0。`;
+            pay.hidden = false;
+          } catch (error) {
+            status.textContent = error.message;
+          } finally {
+            [...form.elements].forEach((element) => { element.disabled = false; });
+            add.disabled = rows.children.length >= data.products.length;
+          }
+        });
+        pay.addEventListener("click", () => {
+          const token = account.getToken();
+          if (!approved || !token) {
+            status.textContent = "請重新登入並確認加購金額。";
+            pay.hidden = true;
+            return;
+          }
+          pay.disabled = true;
+          const payment = document.createElement("form");
+          payment.method = "POST";
+          payment.action = `${account.API_BASE}/api/account`;
+          const fields = { action: "order-append-pay", orderId, customerToken: token,
+            items: JSON.stringify(approved.items), quotedTotal: String(approved.total) };
+          for (const [name, value] of Object.entries(fields)) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = value;
+            payment.appendChild(input);
+          }
+          document.body.appendChild(payment);
+          payment.submit();
+        });
+        panel.dataset.loaded = "1";
+        rows.querySelector("select").focus();
+      } catch (error) {
+        panel.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
     }
 
     orderListEl.addEventListener("click", async (e) => {
+      const append = e.target.closest("[data-append-start]");
+      if (append) {
+        await openAppend(append, append.closest("[data-order-id]").dataset.orderId);
+        return;
+      }
       const btn = e.target.closest(".account-order-item__summary");
       if (!btn) return;
       const li = btn.closest(".account-order-item");
@@ -517,11 +661,47 @@
       });
     }
 
+    const appendResult = new URLSearchParams(location.search).get("appendResult");
+    let checkingAppend = false;
+    async function showAppendResult() {
+      if (!appendResult || checkingAppend) return;
+      checkingAppend = true;
+      document.querySelector('[data-panel="orders"]').click();
+      const message = document.getElementById("account-append-result");
+      message.hidden = false;
+      message.textContent = "正在確認加購付款結果…";
+      try {
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const { order } = await window.RisuanAccount.apiFetch(
+            `/api/account?action=order-detail&orderId=${encodeURIComponent(appendResult)}`
+          );
+          if (order.appendTo && order.status === "paid") {
+            message.textContent = order.appendReview
+              ? "已收到加購款，工作室將確認原單的出貨進度。"
+              : "加購付款成功，將與原訂單一起出貨。";
+            loadOrders();
+            return;
+          }
+          if (order.status === "payment_failed") {
+            message.textContent = "加購付款未完成，可以從原訂單重新加購。";
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+        message.textContent = "付款結果尚在確認。請稍後查看我的訂單，避免重複付款。";
+      } catch {
+        message.textContent = "暫時無法確認付款結果。請稍後查看我的訂單，避免重複付款。";
+      } finally {
+        history.replaceState(null, "", location.pathname);
+      }
+    }
+
     function showMember(customer) {
       guestSection.hidden = true;
       memberSection.hidden = false;
       fillProfileForm(customer);
       loadOrders();
+      showAppendResult();
       loadBookings();
       loadPoints();
     }

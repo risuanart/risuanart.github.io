@@ -37,6 +37,234 @@
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
+  <script>
+    const springInviteParams = new URLSearchParams(window.location.search);
+    if (["alumni", "kol"].some((key) => springInviteParams.get(key)?.trim())) {
+      document.documentElement.classList.add("spring-invite-link");
+    }
+  </script>
+  <style>
+    .is-kol-invite .price-addon-banner,
+    .spring-invite-link [data-invite-hide],
+    .spring-invite-link #live-advantage,
+    .spring-invite-link #dates-overview,
+    .spring-invite-link .group-class-card,
+    .spring-invite-link #group-offer > .chapter__title,
+    .spring-invite-link #group-offer > .chapter__intro,
+    .spring-invite-link #group-offer > .price-tier-grid,
+    .spring-invite-link #group-offer > .group-start-block,
+    .spring-invite-link .group-offer-reference {
+      display: none;
+    }
+
+    .spring-invitation {
+      --invitation-ink: #a8322a;
+    }
+
+    .spring-invitation--alumni {
+      --invitation-ink: var(--color-brand);
+    }
+
+    .spring-invitation .ent-hero__caption {
+      margin-top: var(--space-4);
+    }
+
+    .spring-invitation .ent-hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--invitation-ink);
+      font-weight: 600;
+    }
+
+    .spring-invitation .ent-hero__eyebrow::before,
+    .spring-invitation .ent-hero__eyebrow::after {
+      content: "";
+      width: var(--space-4);
+      border-top: 1px solid currentColor;
+    }
+
+    .spring-invitation [data-public-spring-intro] {
+      display: none;
+    }
+
+    #kol-welcome {
+      margin-top: var(--space-6);
+      scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
+    }
+
+    .spring-welcome__note {
+      padding-inline-start: var(--space-4);
+      border-inline-start: 2px solid var(--invitation-ink);
+    }
+
+    .spring-welcome__title {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: var(--font-size-lg);
+      line-height: 1.45;
+    }
+
+    .spring-welcome__text {
+      margin: var(--space-2) 0 0;
+      font-size: var(--font-size-sm);
+      line-height: 1.65;
+    }
+
+    .spring-invitation .spring-schedule {
+      margin-top: var(--space-6);
+    }
+
+    .spring-schedule[hidden],
+    [data-regular-booking][hidden],
+    .booking-total__row--balance[hidden],
+    #group-offer[hidden],
+    [data-spring-topic][hidden],
+    #kol-welcome[hidden],
+    #kol-welcome-offer[hidden],
+    #kol-welcome-book[hidden] {
+      display: none;
+    }
+
+    .spring-invitation #qty-section,
+    #spring-schedule-title {
+      scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
+    }
+
+    #kol-welcome-book {
+      display: inline-block;
+      margin-top: var(--space-2);
+    }
+
+    #qty-section > .chapter__intro[hidden] {
+      display: none;
+    }
+
+    .alumni-work .text-link,
+    .alumni-work-add {
+      align-self: flex-start;
+      margin-top: var(--space-2);
+    }
+
+    #live-advantage > .chapter__title,
+    #live-advantage > .chapter__intro {
+      text-align: center;
+    }
+
+    #live-advantage .live-advantage-features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+      border: 0;
+      background: transparent;
+    }
+
+    #live-advantage .course-feature {
+      padding: var(--space-2);
+      border: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+      border-radius: var(--space-1);
+      background: var(--color-surface-light);
+    }
+
+    #live-advantage .live-advantage__teacher {
+      color: inherit;
+    }
+
+    #live-advantage .course-feature__title-note {
+      display: block;
+      font-size: var(--font-size-xs);
+    }
+
+    #live-advantage .course-feature__desc {
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 768px) {
+      #live-advantage .live-advantage-features {
+        gap: var(--space-4);
+      }
+
+      #live-advantage .course-feature {
+        padding: var(--space-4);
+      }
+    }
+
+    .spring-schedule {
+      --schedule-ink: var(--invitation-ink, #a8322a);
+      --schedule-rule: color-mix(in srgb, var(--color-text-secondary) 25%, transparent);
+    }
+
+    #spring-schedule-title {
+      color: var(--schedule-ink);
+    }
+
+    .spring-schedule__hint {
+      margin: var(--space-1) 0 0;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      line-height: 1.45;
+    }
+
+    .spring-schedule__list {
+      margin: var(--space-4) 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--schedule-ink);
+    }
+
+    .spring-schedule__row {
+      display: grid;
+      grid-template-columns: 4.6rem 6.15rem minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 32px;
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--schedule-rule);
+      color: var(--color-text-primary);
+      font-size: var(--font-size-sm);
+      line-height: 1.5;
+      text-decoration: none;
+    }
+
+    .spring-schedule__row:hover strong,
+    .spring-schedule__row:focus-visible strong {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .spring-schedule__date,
+    .spring-schedule__time {
+      white-space: nowrap;
+      font-size: var(--font-size-xs);
+      letter-spacing: normal;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spring-schedule__date {
+      font-weight: 600;
+    }
+
+    .spring-schedule__row strong {
+      font-size: var(--font-size-sm);
+      letter-spacing: normal;
+    }
+
+    @media (min-width: 768px) {
+      .spring-schedule__row {
+        grid-template-columns: 6rem 9rem minmax(0, 1fr);
+      }
+
+      .spring-schedule__date,
+      .spring-schedule__time {
+        font-size: var(--font-size-sm);
+      }
+    }
+
+    :is(#spring-fluid, #spring-sand, #spring-sheep, #spring-parent) {
+      scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
+    }
+
+  </style>
 </head>
 <body>
   <div class="promo-bar" id="promo-bar">
@@ -134,13 +362,23 @@
     <section class="ent-hero fade-in">
       <video class="ent-hero__photo is-video-16x9" poster="../assets/images/products/video-posters/preview-3ad172d003.jpg" src="../assets/videos/home/春聯沙畫-旋轉卡片.mp4" autoplay muted loop playsinline preload="metadata" aria-label="春聯砂畫材料包成品旋轉展示"></video>
       <div class="ent-hero__caption">
-        <p class="ent-hero__eyebrow ent-hero__eyebrow--badge">限時檔期</p>
+        <p class="ent-hero__eyebrow ent-hero__eyebrow--badge" id="spring-hero-badge">限時檔期</p>
         <h1 class="ent-hero__title">春聯檔期限定課程</h1>
         <p class="ent-hero__credit">2026/12/27 → 2027/01/31・週末限定場次</p>
       </div>
     </section>
 
-    <section class="chapter fade-in delay-1">
+    <section class="chapter" id="kol-welcome" aria-labelledby="kol-welcome-title" hidden>
+      <div class="spring-welcome__note">
+        <h2 class="spring-welcome__title" id="kol-welcome-title">謝謝你接受日宣繪畫室的邀請！</h2>
+        <p class="spring-welcome__text" id="kol-welcome-intro">這次想邀你來畫室一起過年，在老師帶領下，挑喜歡的圖樣和沙色，親手做一幅自己的沙畫春聯。</p>
+        <p class="spring-welcome__text" id="kol-welcome-status" role="status">正在確認邀請連結…</p>
+        <p class="spring-welcome__text" id="kol-welcome-offer" hidden></p>
+        <a class="text-link" id="kol-welcome-book" href="#qty-section" hidden>選擇人數與場次 ↓</a>
+      </div>
+    </section>
+
+    <section class="chapter fade-in delay-1" data-public-spring-intro>
       <p class="chapter__intro chapter__intro--centered">過年前的這段時間，我們特別開了幾場春聯限定班，<br>在老師的帶領下，親手完成一幅屬於自己的春聯。<br>流動畫、沙畫換上應景的新年配色，<br>還有整個檔期只開一場的羊Diss進階限定班，<br>以及專為親子準備的小孩沙畫班。</p>
       <a class="regular-booking-link regular-booking-link--kit" href="../products/shop/">
         <span>春聯材料包也有販售，在家也能做</span>
@@ -148,12 +386,75 @@
       </a>
     </section>
 
+    <nav class="chapter spring-schedule" aria-labelledby="spring-schedule-title">
+      <h2 class="chapter__title" id="spring-schedule-title">春聯課程場次</h2>
+      <p class="spring-schedule__hint">點選場次，直接跳到課程介紹。</p>
+      <ul class="spring-schedule__list">
+        <li data-spring-topic="fluid">
+          <a class="spring-schedule__row" href="#spring-fluid">
+            <span class="spring-schedule__date">12/27（日）</span>
+            <span class="spring-schedule__time">10:00～11:30</span>
+            <strong>流動畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="parent">
+          <a class="spring-schedule__row" href="#spring-parent">
+            <span class="spring-schedule__date">1/2（六）</span>
+            <span class="spring-schedule__time">14:00～15:30</span>
+            <strong>親子沙畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="fluid">
+          <a class="spring-schedule__row" href="#spring-fluid">
+            <span class="spring-schedule__date">1/10（日）</span>
+            <span class="spring-schedule__time">14:00～15:30</span>
+            <strong>流動畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="sheep">
+          <a class="spring-schedule__row" href="#spring-sheep">
+            <span class="spring-schedule__date">1/17（日）</span>
+            <span class="spring-schedule__time">14:00～17:00</span>
+            <strong>羊Diss 進階</strong>
+          </a>
+        </li>
+        <li data-spring-topic="sand">
+          <a class="spring-schedule__row" href="#spring-sand">
+            <span class="spring-schedule__date">1/23（六）</span>
+            <span class="spring-schedule__time">10:00～11:30</span>
+            <strong>沙畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="parent">
+          <a class="spring-schedule__row" href="#spring-parent">
+            <span class="spring-schedule__date">1/24（日）</span>
+            <span class="spring-schedule__time">14:00～15:30</span>
+            <strong>親子沙畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="sand">
+          <a class="spring-schedule__row" href="#spring-sand">
+            <span class="spring-schedule__date">1/30（六）</span>
+            <span class="spring-schedule__time">14:00～15:30</span>
+            <strong>沙畫</strong>
+          </a>
+        </li>
+        <li data-spring-topic="fluid">
+          <a class="spring-schedule__row" href="#spring-fluid">
+            <span class="spring-schedule__date">1/31（日）</span>
+            <span class="spring-schedule__time">10:00～11:30</span>
+            <strong>流動畫</strong>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
     <section class="chapter fade-in delay-2" id="live-advantage">
       <h2 class="chapter__title">現場限定，比材料包更自由</h2>
       <p class="chapter__intro">限定班不是把材料包搬到現場做而已，現場提供不同材料讓作品更自由：</p>
       <div class="course-features__grid live-advantage-features">
         <div class="course-feature">
-          <p class="course-feature__title">沙畫</p>
+          <h3 class="course-feature__title">沙畫</h3>
           <ul class="course-feature__desc">
             <li>材料包是固定配好的色號</li>
             <li>現場<strong class="live-advantage__teacher">由老師帶著操作</strong>，可從全色72色沙裡挑選、搭配</li>
@@ -162,24 +463,23 @@
           </ul>
         </div>
         <div class="course-feature">
-          <p class="course-feature__title">流動畫</p>
+          <h3 class="course-feature__title">流動畫<span class="course-feature__title-note">老師現場協助製作</span></h3>
           <ul class="course-feature__desc">
             <li>材料包的顏色是固定搭配好的4色</li>
             <li>現場可以在春聯配色範圍13色內自由混搭</li>
-            <li><strong class="live-advantage__teacher">老師現場協助製作</strong></li>
             <li>可自由搭配書法字貼</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="chapter fade-in delay-1">
+    <section class="chapter fade-in delay-1" id="spring-fluid" data-spring-topic="fluid">
       <div class="chapter__block">
         <div class="ent-hero__caption course-heading">
           <p class="ent-hero__title-en">Fluid Art · Spring Couplet</p>
           <h2 class="ent-hero__title">流動畫春聯限定班</h2>
           <dl class="ent-hero__facts">
-            <div class="ent-hero__facts-item"><dt>價格</dt><dd>$980</dd></div>
+            <div class="ent-hero__facts-item"><dt>價格</dt><dd data-alumni-course="流動畫春聯限定班（1.5小時）">$980</dd></div>
             <div class="ent-hero__facts-item"><dt>時間</dt><dd>1.5 小時</dd></div>
             <div class="ent-hero__facts-item"><dt>尺寸</dt><dd>15×15cm</dd></div>
           </dl>
@@ -217,13 +517,13 @@
       </div>
     </section>
 
-    <section class="chapter fade-in delay-2">
+    <section class="chapter fade-in delay-2" id="spring-sand" data-spring-topic="sand">
       <div class="chapter__block">
         <div class="ent-hero__caption course-heading">
           <p class="ent-hero__title-en">Sand Art · Spring Couplet</p>
           <h2 class="ent-hero__title">沙畫春聯限定班</h2>
           <dl class="ent-hero__facts">
-            <div class="ent-hero__facts-item"><dt>價格</dt><dd>$980</dd></div>
+            <div class="ent-hero__facts-item"><dt>價格</dt><dd data-alumni-course="沙畫春聯限定班（1.5小時）">$980</dd></div>
             <div class="ent-hero__facts-item"><dt>時間</dt><dd>1.5 小時</dd></div>
             <div class="ent-hero__facts-item"><dt>尺寸</dt><dd>15×15cm</dd></div>
           </dl>
@@ -306,13 +606,13 @@
       </div>
     </section>
 
-    <section class="chapter fade-in delay-2">
+    <section class="chapter fade-in delay-2" id="spring-sheep" data-spring-topic="sheep">
       <div class="chapter__block">
         <div class="ent-hero__caption course-heading">
           <p class="ent-hero__title-en">Sheep La Danse · Spring Couplet</p>
           <h2 class="ent-hero__title">羊Diss春聯限定班</h2>
           <dl class="ent-hero__facts">
-            <div class="ent-hero__facts-item"><dt>價格</dt><dd>$1,580</dd></div>
+            <div class="ent-hero__facts-item"><dt>價格</dt><dd data-alumni-course="羊Diss春聯限定班（3小時）">$1,580</dd></div>
             <div class="ent-hero__facts-item"><dt>時間</dt><dd>3 小時</dd></div>
             <div class="ent-hero__facts-item"><dt>尺寸</dt><dd>20×20cm</dd></div>
           </dl>
@@ -326,13 +626,13 @@
       </div>
     </section>
 
-    <section class="chapter fade-in delay-2">
+    <section class="chapter fade-in delay-2" id="spring-parent" data-spring-topic="parent">
       <div class="chapter__block">
         <div class="ent-hero__caption course-heading">
           <p class="ent-hero__title-en">Parent &amp; Child · Spring Couplet</p>
           <h2 class="ent-hero__title">親子班・春聯沙畫班<span class="kid-badge">親子限定</span></h2>
           <dl class="ent-hero__facts">
-            <div class="ent-hero__facts-item"><dt>價格</dt><dd>$980／幅</dd></div>
+            <div class="ent-hero__facts-item"><dt>價格</dt><dd data-alumni-course="沙畫春聯限定班（1.5小時）">$980／幅</dd></div>
             <div class="ent-hero__facts-item"><dt>時間</dt><dd>1.5 小時</dd></div>
             <div class="ent-hero__facts-item"><dt>尺寸</dt><dd>15×15cm</dd></div>
           </dl>
@@ -343,14 +643,14 @@
           <div class="kid-design-row__grid"><div class="kid-design-item" data-hero-carousel data-carousel-loop title="福星 Starry Fu"><img class="is-active" src="../assets/images/products/sand-art-fu/sand-art-fu-combo-1.png" alt="福星 Starry Fu（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-fu/sand-art-fu-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-fu/sand-art-fu-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="春結 Chun Tied"><img class="is-active" src="../assets/images/products/sand-art-chun/sand-art-chun-combo-1.png" alt="春結 Chun Tied（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-chun/sand-art-chun-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-chun/sand-art-chun-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="花財 Cai in Bloom"><img class="is-active" src="../assets/images/products/sand-art-cai/sand-art-cai-combo-1.png" alt="花財 Cai in Bloom（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-cai/sand-art-cai-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-cai/sand-art-cai-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="格裡迎春 Checked in Chun"><img class="is-active" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-combo-1.png" alt="格裡迎春 Checked in Chun（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="格裡納福 Checked in Na Fu"><img class="is-active" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-combo-1.png" alt="格裡納福 Checked in Na Fu（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="燈上迎春 Lit in Chun"><img class="is-active" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春 Lit in Chun（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div><div class="kid-design-item" data-hero-carousel data-carousel-loop title="燈上納福 Lit in Na Fu"><img class="is-active" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福 Lit in Na Fu（配色一）" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-2.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"><img src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-3.png" alt="" aria-hidden="true" data-carousel-frame loading="lazy" decoding="async"></div></div>
         </div>
         <ul class="course-bullets">
-          <li><strong>本檔期僅此一場：1/24（日）14:00</strong></li>
-          <li>這一場特別開放親子同行</li>
+          <li><strong>親子場次｜1/2（六）、1/24（日）14:00～15:30</strong></li>
+          <li>歡迎親子一起來做春聯</li>
           <li>需由一位家長全程陪同參加，小朋友製作時家長在旁協助</li>
           <li>小學 4 年級（含）以下的小朋友一定要有大人全程陪同；小學 5 年級以上可以自己操作</li>
           <li>一位大人帶一位小孩，一起完成一幅作品，陪同的大人不另外算</li>
           <li>預約時請填要完成的作品數量，不是現場總人數：1 位小孩加 1 位大人一起做 1 幅，填 1；第二位大人若想陪同，也需要預訂 1 幅，就填 2</li>
           <li>一位小孩僅限一位家長陪同</li>
-          <li>跟一般沙畫春聯班是同一套配色、同一個圖樣，差別只在這一場有家長陪同、步調會放慢一點</li>
+          <li>跟一般沙畫春聯班是同一套配色、同一個圖樣，親子班有家長陪同，步調也會放慢一點</li>
         </ul>
         <div class="group-class-card">
           <p class="group-class-card__title">自行揪團開班</p>
@@ -420,14 +720,14 @@
             <tr><th>日期／時間</th><th>課程</th></tr>
           </thead>
           <tbody>
-            <tr><td><span class="schedule-table__date">12/27（日）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
-            <tr><td><span class="schedule-table__date">1/2（六）</span><span class="schedule-table__time">14:00～15:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>沙畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
-            <tr><td><span class="schedule-table__date">1/10（日）</span><span class="schedule-table__time">14:00～15:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
-            <tr class="schedule-table__row--highlight"><td><span class="schedule-table__date">1/17（日）</span><span class="schedule-table__time">14:00～17:00</span><span class="schedule-table__note">本檔期唯一一場</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>羊Diss春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-artist/sand-art-artist-red-cutout.webp" alt="羊Diss舞蹈／紅" title="羊Diss舞蹈／紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-artist/sand-art-artist-blue-cutout.webp" alt="羊Diss舞蹈／藍" title="羊Diss舞蹈／藍" loading="lazy"></span></span></td></tr>
-            <tr><td><span class="schedule-table__date">1/23（六）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>沙畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
-            <tr class="schedule-table__row--highlight"><td><span class="schedule-table__date">1/24（日）</span><span class="schedule-table__time">14:00～15:30</span><span class="schedule-table__note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg>親子限定</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>親子班・春聯沙畫班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
-            <tr><td><span class="schedule-table__date">1/30（六）</span><span class="schedule-table__time">14:00～15:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>沙畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
-            <tr><td><span class="schedule-table__date">1/31（日）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
+            <tr data-spring-topic="fluid"><td><span class="schedule-table__date">12/27（日）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
+            <tr class="schedule-table__row--highlight" data-spring-topic="parent"><td><span class="schedule-table__date">1/2（六）</span><span class="schedule-table__time">14:00～15:30</span><span class="schedule-table__note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg>親子限定</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>親子班・春聯沙畫班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
+            <tr data-spring-topic="fluid"><td><span class="schedule-table__date">1/10（日）</span><span class="schedule-table__time">14:00～15:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
+            <tr class="schedule-table__row--highlight" data-spring-topic="sheep"><td><span class="schedule-table__date">1/17（日）</span><span class="schedule-table__time">14:00～17:00</span><span class="schedule-table__note">本檔期唯一一場</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>羊Diss春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-artist/sand-art-artist-red-cutout.webp" alt="羊Diss舞蹈／紅" title="羊Diss舞蹈／紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-artist/sand-art-artist-blue-cutout.webp" alt="羊Diss舞蹈／藍" title="羊Diss舞蹈／藍" loading="lazy"></span></span></td></tr>
+            <tr data-spring-topic="sand"><td><span class="schedule-table__date">1/23（六）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>沙畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
+            <tr class="schedule-table__row--highlight" data-spring-topic="parent"><td><span class="schedule-table__date">1/24（日）</span><span class="schedule-table__time">14:00～15:30</span><span class="schedule-table__note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3.5 20v-4.5a4.5 4.5 0 0 1 9 0V20"/><circle cx="18" cy="11" r="2"/><path d="M15 20v-3a3 3 0 0 1 6 0v3"/></svg>親子限定</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>親子班・春聯沙畫班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
+            <tr data-spring-topic="sand"><td><span class="schedule-table__date">1/30（六）</span><span class="schedule-table__time">14:00～15:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>沙畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-fu/sand-art-fu-cutout.webp" alt="福星" title="福星" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-chun/sand-art-chun-cutout.webp" alt="春結" title="春結" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-cai/sand-art-cai-cutout.webp" alt="花財" title="花財" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun/sand-art-ying-chun-cutout.webp" alt="格裡迎春" title="格裡迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu/sand-art-na-fu-cutout.webp" alt="格裡納福" title="格裡納福" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-ying-chun-lantern/sand-art-ying-chun-lantern-combo-1.png" alt="燈上迎春" title="燈上迎春" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/sand-art-na-fu-lantern/sand-art-na-fu-lantern-combo-1.png" alt="燈上納福" title="燈上納福" loading="lazy"></span></span></td></tr>
+            <tr data-spring-topic="fluid"><td><span class="schedule-table__date">1/31（日）</span><span class="schedule-table__time">10:00～11:30</span></td><td><span class="schedule-table__course"><span class="schedule-table__name"><span>流動畫春聯限定班</span></span><span class="schedule-table__thumbs"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-red.webp" alt="經典紅" title="經典紅" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pink.webp" alt="迎春粉" title="迎春粉" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-pearl.webp" alt="珍珠光" title="珍珠光" loading="lazy"><img class="schedule-table__thumb" src="../assets/images/products/fluid-art/fluid-art-light-cutout-frost.webp" alt="極光紅" title="極光紅" loading="lazy"></span></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -447,7 +747,7 @@
         <div class="booking-notice__panel" role="tabpanel" data-panel="eligibility">
           <ul class="booking-notice__list">
             <li>一般場次（流動畫、沙畫、羊Diss限定班）恕不開放親友陪同、無法攜帶孩童入場，僅開放高中（含）以上學員報名；「親子班・春聯沙畫班」場次例外，需由一位家長全程陪同參加。</li>
-            <li>每人須獨立預約一個名額（親子班・春聯沙畫班除外，一大一小一起做一幅作品，算一個名額，詳見上方「揪越多人，越划算」說明）。</li>
+            <li>每人須獨立預約一個名額（親子班・春聯沙畫班除外，一大一小一起做一幅作品，算一個名額<span class="group-offer-reference">，詳見上方「揪越多人，越划算」說明</span>）。</li>
             <li>若報到時未符合上述報名資格，將依本須知之取消政策處理。</li>
           </ul>
         </div>
@@ -474,11 +774,11 @@
         </div>
         <div class="booking-notice__panel" role="tabpanel" data-panel="refund" hidden>
           <ul class="booking-notice__list">
-            <li><strong>預約金與尾款：</strong>每人線上預約需支付 NT$500 預約金，全額折抵課程總價；尾款於上課當天以現金或轉帳支付，恕不提供線上刷卡尾款。</li>
-            <li><strong>7 天前（含）取消：</strong>若尚未使用過免費改期，在開課日 7 天前（含）取消，退還該筆已付預約金（每人 NT$500），退回原付款方式。</li>
-            <li><strong>7 天內取消：</strong>若尚未使用過免費改期，在開課日前未滿 7 天取消，預約金不予退還；可選擇使用一次免費改期。</li>
-            <li><strong>免費改期：</strong>每筆預約可免費改期一次，不需說明理由。線上自行改期須於原訂上課日 3 天前（含）完成；距上課日未滿 3 天，請於原訂課程開始前私訊畫室，由我們協助評估，非提出即保證可改期。改期後，預約金將保留並轉用於新時段，恕不再提供第二次改期或預約金退款；取消期限也不因改期重新計算。</li>
-            <li><strong>課程開始後：</strong>課程開始後取消，或無故未到場，預約金不予退還。</li>
+            <li id="alumni-payment-policy"><strong>預約金與尾款：</strong>每人線上預約需支付 NT$500 預約金，全額折抵課程總價；尾款於上課當天以現金或轉帳支付，恕不提供線上刷卡尾款。</li>
+            <li id="alumni-cancel-policy"><strong>7 天前（含）取消：</strong>若尚未使用過免費改期，在開課日 7 天前（含）取消，退還該筆已付預約金（每人 NT$500），退回原付款方式。</li>
+            <li id="alumni-cancel-late"><strong>7 天內取消：</strong>若尚未使用過免費改期，在開課日前未滿 7 天取消，預約金不予退還；可選擇使用一次免費改期。</li>
+            <li id="alumni-reschedule"><strong>免費改期：</strong>每筆預約可免費改期一次，不需說明理由。線上自行改期須於原訂上課日 3 天前（含）完成；距上課日未滿 3 天，請於原訂課程開始前私訊畫室，由我們協助評估，非提出即保證可改期。改期後，預約金將保留並轉用於新時段，恕不再提供第二次改期或預約金退款；取消期限也不因改期重新計算。</li>
+            <li id="alumni-no-show"><strong>課程開始後：</strong>課程開始後取消，或無故未到場，預約金不予退還。</li>
             <li><strong>延長上課時間：</strong>遲到 20 分鐘內仍可上課；無論是否提前告知，課程皆依原訂時間計算並準時結束，遲到時間會減少實際創作時間，也可能影響作品完成度與細節。若因遲到、作品尚未完成，或希望進一步雕琢細節而需要延長，可自行選擇付費延長，費用為半小時 NT$300、一小時 NT$500，於課後現場支付。遲到超過 20 分鐘且未提前告知者，視同放棄本次課程，恕無法改期，亦不予退費。</li>
             <li><strong>天災不可抗力：</strong>若因天然災害達各縣市政府公告之停班停課標準，可選擇改期或退費。</li>
             <li><strong>退款方式：</strong>退款一律退回原付款方式，不轉換為網站點數或購物金；本工作室不會另外向客人收取或轉嫁刷卡手續費。退款受理後依發卡銀行作業時間入帳，一般約 7 至 15 個工作天，實際入帳時間以發卡銀行為準。</li>
@@ -504,7 +804,7 @@
 
         <section class="chapter fade-in delay-1" id="qty-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>報名人數</h2>
-          <p class="chapter__intro">先選人數，才能篩出剩餘名額足夠的時段。若要報名 1/24 親子班，請填你們要完成的作品數量（小學 4 年級（含）以下的小朋友需由家長協助，一起完成 1 幅）。</p>
+          <p class="chapter__intro">先選人數，才能篩出剩餘名額足夠的時段。若要報名親子班，請填你們要完成的作品數量（小學 4 年級（含）以下的小朋友需由家長協助，一起完成 1 幅）。</p>
           <div class="confirm-field booking-qty-field">
             <span id="booking-qty-label">人數</span>
             <div class="booking-qty-stepper">
@@ -518,7 +818,7 @@
         <section class="chapter fade-in delay-2" id="slot-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 2</span><span class="step-badge__dot">·</span>選擇日期時段</h2>
           <p class="chapter__intro">這裡只會顯示春聯檔期的限定場次。日期下方有小圓點表示當天還有足夠名額，點選之後下方會列出當天時段與剩餘名額。</p>
-          <a class="regular-booking-link" href="../booking/">
+          <a class="regular-booking-link" data-regular-booking href="../booking/">
             <span>預約一般畫畫課程</span>
             <span class="regular-booking-link__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
@@ -563,7 +863,7 @@
 
         <section class="chapter fade-in delay-3" id="course-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 3</span><span class="step-badge__dot">·</span>選擇課程</h2>
-          <p class="chapter__intro">每一位參加者請各自選擇要做的課程，同一堂課可以重複被選。想現場加做第二幅，也是在這裡為同一人多選一筆「加購第二幅」。</p>
+          <p class="chapter__intro">本次預約只需選一次課程，每位參加者再各自選款式。</p>
           <div id="attendee-courses"></div>
           <div id="pet-addon-notice" hidden style="display:none">
             <ul class="booking-pet-addon__note"><li class="pet-third-note" hidden></li><li class="pet-third-note" hidden></li></ul>
@@ -573,14 +873,14 @@
 
         <section class="chapter fade-in delay-3" id="contact-section">
           <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 4</span><span class="step-badge__dot">·</span>聯絡資訊</h2>
-          <label class="confirm-field">
+          <label class="confirm-field" data-invite-hide>
             <span>姓名</span>
             <div class="confirm-field__control">
               <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
               <input type="text" id="booking-name" required maxlength="20" autocomplete="name" placeholder="您的姓名">
             </div>
           </label>
-          <label class="confirm-field">
+          <label class="confirm-field" data-invite-hide>
             <span>聯絡方式（電話）</span>
             <div class="confirm-field__control">
               <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5c-1 0-2 .9-2 2 0 7.2 6.3 13.5 13.5 13.5 1.1 0 2-.9 2-2v-2.3l-3.7-1-1.6 1.6a9.5 9.5 0 0 1-5.6-5.6l1.6-1.6-1-3.7H6.5z"/></svg>
@@ -596,8 +896,8 @@
           </label>
           <div id="booking-companion-emails"></div>
           <div class="confirm-field">
-            <span id="booking-ig-label">聯絡帳號（選填，方便我們比對您私訊時的身分）</span>
-            <div class="contact-platform" role="group" aria-label="選擇聯絡帳號平台">
+            <span id="booking-social-label">聯絡帳號（選填，方便我們比對您私訊時的身分）</span>
+            <div class="contact-platform" data-invite-hide role="group" aria-label="選擇聯絡帳號平台">
               <button type="button" class="contact-platform__btn is-active" data-platform="IG" aria-pressed="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
                 <span>Instagram</span>
@@ -612,7 +912,7 @@
             </div>
           </div>
           <label class="confirm-field">
-            <span>備註（選填）</span>
+            <span id="booking-note-label">備註（選填）</span>
             <div class="confirm-field__control">
               <input type="text" id="booking-note" maxlength="100" placeholder="有想提醒老師的事嗎？親子班可以寫孩子的年級">
             </div>
@@ -635,13 +935,13 @@
             <div class="booking-total" id="booking-total">
               <p class="booking-total__row booking-total__row--pieces" id="booking-total-pieces" hidden></p>
               <p class="booking-total__row"><span>課程總價</span><span class="price-text" id="booking-total-price">$0</span></p>
-              <p class="booking-total__row"><span>線上預約金（現在刷卡）</span><span class="price-text" id="booking-total-deposit">$0</span></p>
+              <p class="booking-total__row"><span id="alumni-payment-label">線上預約金（現在刷卡）</span><span class="price-text" id="booking-total-deposit">$0</span></p>
               <p class="booking-total__row booking-total__row--balance"><span>尾款（上課當天現金或轉帳）</span><span class="price-text" id="booking-total-balance">$0</span></p>
             </div>
             <ul class="booking-payment-note">
-              <li>線上預約金接受信用卡及國內銀行發行的簽帳金融卡。</li>
+              <li id="alumni-card-note">線上預約金接受信用卡及國內銀行發行的簽帳金融卡。</li>
               <li>為了即時確認付款並保留課程名額，暫不提供 ATM 或超商代碼等需另行繳費的方式。</li>
-              <li>尾款於上課當天以現金或轉帳支付。</li>
+              <li id="alumni-balance-note">尾款於上課當天以現金或轉帳支付。</li>
             </ul>
           </div>
           <button type="submit" class="work__cta work__cta--primary" id="booking-submit" disabled>
@@ -806,7 +1106,7 @@
       },
     };
   </script>
-  <script src="../js/booking.js?v=20261204-fix40"></script>
+  <script src="../js/booking.js?v=20261209-invite-guests"></script>
   <script src="/js/promo-bar.js?v=20261121-fix"></script>
 </body>
 </html>

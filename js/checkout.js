@@ -604,6 +604,31 @@
 
   let currentShippingMethod = null;
 
+  function fillRetryDetails(order) {
+    const contact = order.retryCustomer;
+    if (!contact) return;
+    const [lastName = "", ...firstName] = Array.from(contact.name || "");
+    customerLastNameInput.value = lastName;
+    customerFirstNameInput.value = firstName.join("");
+    customerPhoneInput.value = contact.phone || "";
+    customerEmailInput.value = contact.email || "";
+    syncCustomerName();
+    const address = order.retryAddress && window.RisuanAccount?.splitHomeAddress(order.retryAddress.receiverAddress);
+    if (address) {
+      receiverCountySelect.value = address.county;
+      receiverCountySelect.dispatchEvent(new Event("change"));
+      receiverDistrictSelect.value = address.district;
+      receiverDistrictSelect.dispatchEvent(new Event("change"));
+      receiverAddressDetailInput.value = address.detail;
+      receiverAddressDetailInput.dispatchEvent(new Event("input"));
+    }
+    receiptWantedInput.checked = Boolean(order.retryWantsReceipt);
+    receiptTitleInput.value = order.retryReceiptTitle || "";
+    receiptTaxIdInput.value = order.retryReceiptTaxId || "";
+    syncReceiptFieldsVisibility();
+    isHomeConfirmed = order.shippingMethod === "home";
+  }
+
   async function loadAndShowConfirm(orderId) {
     const wasHidden = showConfirmView();
     loadingEl.hidden = false;
@@ -634,11 +659,16 @@
       currentOrder = order;
       loadingEl.hidden = true;
       contentEl.hidden = false;
-      window.RisuanCart?.clearCart();
+      if (!order.retryOf) window.RisuanCart?.clearCart();
       collapseCartEditView();
       cartCollapseTotal.textContent = Number.isFinite(order.total) ? formatMoney(order.total) : '已完成付款';
       headerOrderTotal.textContent = cartCollapseTotal.textContent;
       paymentComplete.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    if (order.status === "payment_failed") {
+      showConfirmError("付款未完成。你可以登入會員，在「我的訂單」查看付款狀態。");
       return;
     }
 
@@ -658,7 +688,8 @@
       if (redeemAllPointsInput) redeemAllPointsInput.checked = false;
     }
 
-    if (order.cvsStore && order.cvsStore.CVSStoreID) isHomeConfirmed = false;
+    if (order.retryOf) fillRetryDetails(order);
+    else if (order.cvsStore && order.cvsStore.CVSStoreID) isHomeConfirmed = false;
     renderShippingState(currentOrder, isHomeConfirmed);
 
     loadingEl.hidden = true;
@@ -790,7 +821,7 @@
 
   let resyncTimer = null;
   function scheduleResync() {
-    if (confirmView.hidden) return;
+    if (confirmView.hidden || currentOrder?.retryOf) return;
     if (resyncTimer) clearTimeout(resyncTimer);
     resyncTimer = setTimeout(runCheckout, 400);
   }
