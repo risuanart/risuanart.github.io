@@ -327,8 +327,10 @@
   const receiptFields = document.getElementById("receipt-fields");
   const receiptTitleInput = document.getElementById("receipt-title");
   const receiptTaxIdInput = document.getElementById("receipt-tax-id");
+  const receiptAddressInput = document.getElementById("receipt-address");
   function syncReceiptFieldsVisibility() {
     receiptFields.hidden = !receiptWantedInput.checked;
+    receiptAddressInput.required = receiptWantedInput.checked;
   }
   receiptWantedInput.addEventListener("change", syncReceiptFieldsVisibility);
   syncReceiptFieldsVisibility();
@@ -346,6 +348,7 @@
     receiptWantedInput,
     receiptTitleInput,
     receiptTaxIdInput,
+    receiptAddressInput,
   ];
 
   function saveDraft() {
@@ -625,6 +628,7 @@
     receiptWantedInput.checked = Boolean(order.retryWantsReceipt);
     receiptTitleInput.value = order.retryReceiptTitle || "";
     receiptTaxIdInput.value = order.retryReceiptTaxId || "";
+    receiptAddressInput.value = order.retryReceiptAddress || "";
     syncReceiptFieldsVisibility();
     isHomeConfirmed = order.shippingMethod === "home";
   }
