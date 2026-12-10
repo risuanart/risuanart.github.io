@@ -116,8 +116,12 @@ function normalizeInstagram(value) {
       draft = raw ? JSON.parse(raw) : null;
     } catch { draft = null; }
     if (!draft || typeof draft !== "object" || Date.now() - Number(draft.savedAt || 0) > CONTACT_DRAFT_MAX_AGE_MS) return;
-    if (draft.name) document.getElementById("booking-name").value = draft.name;
-    if (draft.contact) document.getElementById("booking-contact").value = draft.contact;
+    // 舊生／KOL 邀請流程的姓名、電話欄位會被 setupKolInvite() 停用、改走邀請碼自己的資料來源，
+    // 這裡不還原這兩欄，避免填進一個使用者看不到、也不會被用到的值。
+    if (!kolRequest) {
+      if (draft.name) document.getElementById("booking-name").value = draft.name;
+      if (draft.contact) document.getElementById("booking-contact").value = draft.contact;
+    }
     if (draft.email) document.getElementById("booking-email").value = draft.email;
     if (draft.note) document.getElementById("booking-note").value = draft.note;
     if (draft.ig) igInput.value = draft.ig;
@@ -1224,7 +1228,7 @@ function normalizeInstagram(value) {
     if (kolRequest) return; // 舊生／KOL 邀請流程自己管這欄的必填狀態與文案，這裡不要插手
     const required = igRequired();
     igInput.required = required;
-    const label = document.getElementById("booking-ig-label") || document.getElementById("booking-social-label");
+    const label = document.getElementById("booking-social-label");
     if (label) label.textContent = required
       ? "聯絡帳號（這堂課需要跟您討論圖片，請務必填寫）"
       : "聯絡帳號（選填，方便我們比對您私訊時的身分）";
