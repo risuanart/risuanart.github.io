@@ -1069,10 +1069,11 @@ function normalizeInstagram(value) {
     kidConfirmWrap.hidden = !need;
     if (!need && kidConfirmCheckbox) kidConfirmCheckbox.checked = false;
   }
-  // 這幾款課程事前需要跟客人私訊討論圖片（寵物照片、客製相片的主題），電話/Email
-  // 常常聯絡不上人，IG/FB 是實際上唯一可靠的聯絡管道，所以這幾款課程把這欄改成必填；
-  // 其他課程維持選填，避免沒有社群帳號的客人被擋在預約門外。
-  const PHOTO_DISCUSSION_COURSES = new Set(["自選主題油畫", "寵物油畫－大寵", "寵物油畫－小寵"]);
+  // 這幾款課程事前需要跟客人私訊討論圖片（寵物照片、客製相片主題、刮刀與石英砂的
+  // 構圖參考），電話/Email 常常聯絡不上人，IG/FB 是實際上唯一可靠的聯絡管道，所以
+  // 這幾款課程把這欄改成必填；流動畫、串珠等不需要討論圖片的課程維持選填，避免沒有
+  // 社群帳號的客人被擋在預約門外。
+  const PHOTO_DISCUSSION_COURSES = new Set(["自選主題油畫", "寵物油畫－大寵", "寵物油畫－小寵", "刮刀油畫", "石英砂肌理畫"]);
   function igRequired() {
     return flattenCourses().some((c) => PHOTO_DISCUSSION_COURSES.has(c));
   }
