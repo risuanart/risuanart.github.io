@@ -66,7 +66,7 @@ function normalizeInstagram(value) {
   const platformBtns = Array.from(document.querySelectorAll(".contact-platform__btn"));
   const igInput = document.getElementById("booking-ig");
   let currentPlatform = "IG";
-  igInput.addEventListener('input',()=>igInput.setCustomValidity(''));
+  igInput.addEventListener('input',()=>{igInput.setCustomValidity('');saveContactDraft();updateSubmitState();});
   igInput.addEventListener('change',()=>{if(currentPlatform!=='IG')return;try{igInput.value=normalizeInstagram(igInput.value);igInput.setCustomValidity('');}catch(error){igInput.setCustomValidity(error.message);igInput.reportValidity();}});
   const PLATFORM_PLACEHOLDER = { IG: "輸入 IG 帳號，或貼上個人檔案連結", FB: "您的 Facebook 名稱" };
   platformBtns.forEach((btn) => {
@@ -79,8 +79,63 @@ function normalizeInstagram(value) {
         b.setAttribute("aria-pressed", active ? "true" : "false");
       });
       igInput.placeholder = PLATFORM_PLACEHOLDER[currentPlatform] || "";
+      saveContactDraft();
     });
   });
+
+  // 聯絡資訊草稿：很多學生是從 IG 內嵌瀏覽器打開預約連結，填到一半想切去 IG
+  // 複製自己的個人檔案連結時，內嵌瀏覽器常常會被系統關掉、填到一半的資料就不見了。
+  // 這裡只存「聯絡資訊」這幾欄（不含日期時段、課程款式選擇），因為那些選擇可能
+  // 因為時段被約走、價格異動而過期，貿然還原反而可能跟實際狀況兜不起來；
+  // 聯絡資訊幾乎不會過期，重新填寫的成本也最高（尤其是 IG 帳號這欄），優先救回這塊。
+  const CONTACT_DRAFT_KEY = "risuan-booking-contact-draft:" + window.location.pathname;
+  const CONTACT_DRAFT_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+  function saveContactDraft() {
+    try {
+      window.localStorage.setItem(CONTACT_DRAFT_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        name: document.getElementById("booking-name").value,
+        contact: document.getElementById("booking-contact").value,
+        email: document.getElementById("booking-email").value,
+        note: document.getElementById("booking-note").value,
+        ig: igInput.value,
+        platform: currentPlatform,
+        companionValues,
+      }));
+    } catch {
+      // 私人瀏覽模式或儲存空間已滿時，草稿功能靜默失效，不影響正常填寫。
+    }
+  }
+  function clearContactDraft() {
+    try { window.localStorage.removeItem(CONTACT_DRAFT_KEY); } catch {}
+  }
+  function restoreContactDraft() {
+    let draft;
+    try {
+      const raw = window.localStorage.getItem(CONTACT_DRAFT_KEY);
+      draft = raw ? JSON.parse(raw) : null;
+    } catch { draft = null; }
+    if (!draft || typeof draft !== "object" || Date.now() - Number(draft.savedAt || 0) > CONTACT_DRAFT_MAX_AGE_MS) return;
+    if (draft.name) document.getElementById("booking-name").value = draft.name;
+    if (draft.contact) document.getElementById("booking-contact").value = draft.contact;
+    if (draft.email) document.getElementById("booking-email").value = draft.email;
+    if (draft.note) document.getElementById("booking-note").value = draft.note;
+    if (draft.ig) igInput.value = draft.ig;
+    if (draft.platform === "FB" || draft.platform === "IG") {
+      const btn = platformBtns.find((b) => b.dataset.platform === draft.platform);
+      if (btn) btn.click();
+    }
+    if (Array.isArray(draft.companionValues) && draft.companionValues.length) {
+      companionValues = draft.companionValues.slice(0, 3);
+      renderCompanionEmails(true);
+    }
+  }
+  ["booking-name", "booking-contact", "booking-email", "booking-note"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", saveContactDraft);
+  });
+  const companionHost = document.getElementById("booking-companion-emails");
+  if (companionHost) companionHost.addEventListener("input", saveContactDraft);
 
   const noticeTabs = Array.from(document.querySelectorAll(".booking-notice__tab"));
   const noticePanels = Array.from(document.querySelectorAll(".booking-notice__panel"));
@@ -1014,11 +1069,28 @@ function normalizeInstagram(value) {
     kidConfirmWrap.hidden = !need;
     if (!need && kidConfirmCheckbox) kidConfirmCheckbox.checked = false;
   }
+  // 這幾款課程事前需要跟客人私訊討論圖片（寵物照片、客製相片的主題），電話/Email
+  // 常常聯絡不上人，IG/FB 是實際上唯一可靠的聯絡管道，所以這幾款課程把這欄改成必填；
+  // 其他課程維持選填，避免沒有社群帳號的客人被擋在預約門外。
+  const PHOTO_DISCUSSION_COURSES = new Set(["自選主題油畫", "寵物油畫－大寵", "寵物油畫－小寵"]);
+  function igRequired() {
+    return flattenCourses().some((c) => PHOTO_DISCUSSION_COURSES.has(c));
+  }
+  function syncIgRequirement() {
+    const required = igRequired();
+    igInput.required = required;
+    const label = document.getElementById("booking-ig-label");
+    if (label) label.textContent = required
+      ? "聯絡帳號（這堂課需要跟您討論圖片，請務必填寫）"
+      : "聯絡帳號（選填，方便我們比對您私訊時的身分）";
+  }
   function updateSubmitState() {
     syncKidConfirm();
+    syncIgRequirement();
     const qty = currentQty();
     const allCoursesPicked = attendeeGroups.length === qty && attendeeGroups.every(groupComplete);
-    submitBtn.disabled = !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked && kidConfirmOk());
+    const igOk = !igRequired() || Boolean(igInput.value.trim());
+    submitBtn.disabled = !(allCoursesPicked && Boolean(slotIdInput.value) && agreeNoticeCheckbox.checked && kidConfirmOk() && igOk);
   }
 
   form.addEventListener("submit", async (event) => {
@@ -1045,6 +1117,10 @@ function normalizeInstagram(value) {
     }
     if (!agreeNoticeCheckbox.checked) {
       showError("請先閱讀並勾選同意課前預約須知");
+      return;
+    }
+    if (igRequired() && !igInput.value.trim()) {
+      showError("這堂課需要跟您討論圖片，請填寫聯絡帳號（IG 或 FB）");
       return;
     }
 
@@ -1084,6 +1160,7 @@ function normalizeInstagram(value) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "建立預約失敗，請稍後再試一次");
+      clearContactDraft();
 
       if (data.free) {
         window.location.href = `${window.location.origin}/booking/?bookingId=${encodeURIComponent(data.bookingId)}`;
@@ -1238,6 +1315,7 @@ function normalizeInstagram(value) {
     if (bookingId) {
       formView.hidden = true;
       resultView.hidden = false;
+      clearContactDraft();
       pollBookingStatus(bookingId, 0);
       return;
     }
@@ -1246,6 +1324,7 @@ function normalizeInstagram(value) {
     presetCourse = (courseSlug && COURSE_SLUG_DEFAULT[courseSlug]) || null;
 
     todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
+    restoreContactDraft();
     renderAttendeeCourses();
     loadAvailability();
     bindGroupModeButtons();
