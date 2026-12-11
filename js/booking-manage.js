@@ -57,18 +57,19 @@
 
     async function loadAndRender() {
       root.innerHTML = `<p class="account-page__empty">載入中…</p>`;
-      let data;
+      let data, courseChangeData;
       try {
-        data = await tokenApiFetch(
-          `/api/account?action=booking-reschedule-options&bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(token)}`
-        );
+        [data, courseChangeData] = await Promise.all([
+          tokenApiFetch(`/api/account?action=booking-reschedule-options&bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(token)}`),
+          tokenApiFetch(`/api/account?action=course-change-options&bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(token)}`),
+        ]);
       } catch (err) {
         renderInvalidLink(err.message);
         return;
       }
 
       const summary = { bookingId, date: data.currentDate, time: data.currentTime };
-      renderBookingDetail(root, summary, data);
+      renderBookingDetail(root, summary, data, courseChangeData);
       root.dataset.bookingId = bookingId;
 
       let contactInfo = null;
@@ -117,6 +118,7 @@
 
     root.addEventListener("click", async (e) => {
       const rescheduleConfirmBtn = e.target.closest(".account-booking-item__reschedule-confirm");
+      const courseChangeConfirmBtn = e.target.closest(".account-booking-item__course-change-confirm");
       const cancelToggleBtn = e.target.closest(".account-booking-item__cancel-toggle");
       const cancelSubmitBtn = e.target.closest(".account-booking-item__cancel-submit");
       const copyButton = e.target.closest(".booking-contact-card__copy-button");
@@ -155,6 +157,47 @@
           msgEl.hidden = false;
           rescheduleConfirmBtn.disabled = false;
           rescheduleConfirmBtn.textContent = "確認改期";
+        }
+        return;
+      }
+
+      if (courseChangeConfirmBtn) {
+        const msgEl = root.querySelector(".account-booking-item__msg");
+        const selects = Array.from(root.querySelectorAll(".account-booking-item__course-select"));
+        const changed = selects.filter((sel) => sel.value !== sel.dataset.originalValue);
+        if (changed.length === 0) {
+          msgEl.textContent = "請先選擇想更換成的課程項目";
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          return;
+        }
+        if (changed.length > 1) {
+          msgEl.textContent = "每次只能更換一位的課程項目，請確認只改一個下拉選單";
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          return;
+        }
+        const select = changed[0];
+        courseChangeConfirmBtn.disabled = true;
+        courseChangeConfirmBtn.textContent = "處理中…";
+        try {
+          await tokenApiFetch("/api/account", {
+            method: "POST",
+            body: JSON.stringify({
+              action: "course-change",
+              bookingId,
+              attendeeIndex: Number(select.dataset.attendeeIndex),
+              newCourse: select.value,
+              token,
+            }),
+          });
+          await loadAndRender();
+        } catch (err) {
+          msgEl.textContent = err.message;
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          courseChangeConfirmBtn.disabled = false;
+          courseChangeConfirmBtn.textContent = "確認更換課程項目";
         }
         return;
       }

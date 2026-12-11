@@ -399,6 +399,34 @@
 .account-booking-item__msg.is-error { color: var(--color-interactive); }
 .account-booking-item__msg.is-ok { color: var(--color-brand); }
 
+/* 自助更換課程項目（2026-12-11新增），比照.account-booking-item__slot-option
+   的視覺語言（同樣的邊框／圓角），不另外發明樣式。 */
+.account-booking-item__course-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.account-booking-item__course-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent);
+  border-radius: var(--radius-sharp);
+}
+.account-booking-item__course-row-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.account-booking-item__course-select {
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 30%, transparent);
+  border-radius: var(--radius-sharp);
+  background: var(--color-surface-light);
+}
+
 .account-points__balance {
   margin: 0 0 var(--space-6);
   font-size: var(--font-size-xl);

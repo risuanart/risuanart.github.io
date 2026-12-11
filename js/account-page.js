@@ -529,6 +529,7 @@
     bookingListEl.addEventListener("click", async (e) => {
       const summaryBtn = e.target.closest(".account-booking-item__summary");
       const rescheduleConfirmBtn = e.target.closest(".account-booking-item__reschedule-confirm");
+      const courseChangeConfirmBtn = e.target.closest(".account-booking-item__course-change-confirm");
       const cancelToggleBtn = e.target.closest(".account-booking-item__cancel-toggle");
       const cancelSubmitBtn = e.target.closest(".account-booking-item__cancel-submit");
 
@@ -552,8 +553,11 @@
         }
         detail.innerHTML = "載入中…";
         try {
-          const data = await window.RisuanAccount.apiFetch(`/api/account?action=booking-reschedule-options&bookingId=${encodeURIComponent(bookingId)}`);
-          renderBookingDetail(detail, summary, data);
+          const [data, courseChangeData] = await Promise.all([
+            window.RisuanAccount.apiFetch(`/api/account?action=booking-reschedule-options&bookingId=${encodeURIComponent(bookingId)}`),
+            window.RisuanAccount.apiFetch(`/api/account?action=course-change-options&bookingId=${encodeURIComponent(bookingId)}`),
+          ]);
+          renderBookingDetail(detail, summary, data, courseChangeData);
           detail.dataset.loaded = "1";
         } catch (err) {
           detail.innerHTML = `<p class="account-booking-item__msg is-error">載入失敗：${escapeHtml(err.message)}</p>`;
@@ -584,6 +588,50 @@
           msgEl.hidden = false;
           rescheduleConfirmBtn.disabled = false;
           rescheduleConfirmBtn.textContent = "確認改期";
+        }
+        return;
+      }
+
+      if (courseChangeConfirmBtn) {
+        const li = courseChangeConfirmBtn.closest(".account-booking-item");
+        const detail = li.querySelector(".account-booking-item__detail");
+        const msgEl = detail.querySelector(".account-booking-item__msg");
+        // 同一筆預約一次只能換一位的課程項目（後端也只接受一筆），比對
+        // 每個下拉選單目前的值跟原本的值，只有剛好一個不一樣才送出。
+        const selects = Array.from(detail.querySelectorAll(".account-booking-item__course-select"));
+        const changed = selects.filter((sel) => sel.value !== sel.dataset.originalValue);
+        if (changed.length === 0) {
+          msgEl.textContent = "請先選擇想更換成的課程項目";
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          return;
+        }
+        if (changed.length > 1) {
+          msgEl.textContent = "每次只能更換一位的課程項目，請確認只改一個下拉選單";
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          return;
+        }
+        const select = changed[0];
+        courseChangeConfirmBtn.disabled = true;
+        courseChangeConfirmBtn.textContent = "處理中…";
+        try {
+          await window.RisuanAccount.apiFetch("/api/account", {
+            method: "POST",
+            body: JSON.stringify({
+              action: "course-change",
+              bookingId: li.dataset.bookingId,
+              attendeeIndex: Number(select.dataset.attendeeIndex),
+              newCourse: select.value,
+            }),
+          });
+          await loadBookings();
+        } catch (err) {
+          msgEl.textContent = err.message;
+          msgEl.className = "account-booking-item__msg is-error";
+          msgEl.hidden = false;
+          courseChangeConfirmBtn.disabled = false;
+          courseChangeConfirmBtn.textContent = "確認更換課程項目";
         }
         return;
       }
