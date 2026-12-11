@@ -15,12 +15,6 @@
   const quotaEl = document.getElementById("gift-quota");
   const errorEl = document.getElementById("gift-error");
   const gridEl = document.getElementById("gift-grid");
-  const nextBtn = document.getElementById("gift-next");
-  const itemsSection = document.getElementById("gift-items-section");
-  const contactSection = document.getElementById("gift-contact-section");
-  const shippingSection = document.getElementById("gift-shipping-section");
-  const noteSection = document.getElementById("gift-note-section");
-  const submitSection = document.getElementById("gift-submit-section");
   const submitBtn = document.getElementById("gift-submit");
 
   const nameInput = document.getElementById("gift-name");
@@ -62,7 +56,7 @@
   }
 
   // 收件人填到一半如果點「超商取貨」，整頁會跳轉去綠界選門市再跳回來，
-  // DOM 會重新載入、STEP2/4 已經填的姓名/電話/Email/留言會不見——比照
+  // DOM 會重新載入、已經填的姓名/電話/Email/留言會不見——比照
   // js/checkout.js 的 DRAFT_STORAGE_KEY 作法，送出前先存 sessionStorage，
   // 回來後自動帶回。
   const DRAFT_KEY = "risuan-gift-draft";
@@ -84,6 +78,7 @@
 
   let maxQty = 0;
   const picks = new Map(); // productKey -> qty
+  let itemsLocked = false; // true 之後（已經建立草稿訂單）不能再改款式／份數
 
   function totalPicked() {
     let sum = 0;
@@ -96,9 +91,17 @@
     quotaEl.textContent = `已選 ${total}／${maxQty} 份`;
     quotaEl.classList.toggle("is-full", total >= maxQty);
     gridEl.querySelectorAll("[data-plus]").forEach((btn) => {
-      btn.disabled = total >= maxQty;
+      btn.disabled = itemsLocked || total >= maxQty;
     });
-    nextBtn.disabled = total <= 0;
+    gridEl.querySelectorAll("[data-minus]").forEach((btn) => {
+      if (itemsLocked) btn.disabled = true;
+    });
+  }
+
+  function lockItems() {
+    itemsLocked = true;
+    gridEl.querySelectorAll(".gift-stepper").forEach((el) => el.setAttribute("data-locked", ""));
+    updateQuota();
   }
 
   function renderCatalog(catalog) {
@@ -121,9 +124,10 @@
       function sync() {
         const qty = picks.get(item.productKey) || 0;
         countEl.textContent = String(qty);
-        minusBtn.disabled = qty <= 0;
+        minusBtn.disabled = itemsLocked || qty <= 0;
       }
       minusBtn.addEventListener("click", () => {
+        if (itemsLocked) return;
         const qty = Math.max(0, (picks.get(item.productKey) || 0) - 1);
         if (qty <= 0) picks.delete(item.productKey); else picks.set(item.productKey, qty);
         sync();
@@ -131,7 +135,7 @@
         hideError();
       });
       plusBtn.addEventListener("click", () => {
-        if (totalPicked() >= maxQty) return;
+        if (itemsLocked || totalPicked() >= maxQty) return;
         picks.set(item.productKey, (picks.get(item.productKey) || 0) + 1);
         sync();
         updateQuota();
@@ -152,7 +156,6 @@
       list.appendChild(li);
     });
     gridEl.appendChild(list);
-    nextBtn.hidden = true;
   }
 
   // --- 縣市／鄉鎮市區自動帶出郵遞區號（比照 js/checkout.js 同一段邏輯） ---
@@ -236,9 +239,44 @@
     receiverCountySelect.focus();
   });
 
-  shippingCvsLink.addEventListener("click", (event) => {
+  // 選款式／填聯絡資料／選送貨方式全部放同一頁（2026-12-11 使用者反映分
+  // 步驟的「下一步」按鈕沒反應，加上這是要給朋友的贈禮連結，不需要太嚴謹
+  // 的分段流程，改成一頁show完，只在真的需要 orderId 的時候（要去綠界
+  // 選超商門市、或是送出送出）才在背景建立草稿訂單，使用者感覺不到這個
+  // 步驟存在。
+  async function ensureDraftOrder() {
+    if (orderId) return true;
+    if (totalPicked() <= 0) {
+      showError("請先選擇想要的款式");
+      return false;
+    }
+    hideError();
+    try {
+      const res = await fetch(`${API_BASE}/api/create-order?action=gift-order-start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          items: Array.from(picks.entries()).map(([productKey, qty]) => ({ productKey, qty })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "建立失敗，請稍後再試");
+      orderId = data.orderId;
+      saveOrderAccess(orderId, data.orderAccessToken);
+      history.replaceState(null, "", `?orderId=${encodeURIComponent(orderId)}`);
+      lockItems();
+      return true;
+    } catch (err) {
+      showError(err.message);
+      return false;
+    }
+  }
+
+  shippingCvsLink.addEventListener("click", async (event) => {
     event.preventDefault();
-    if (!orderId) return;
+    const ok = await ensureDraftOrder();
+    if (!ok) return;
     saveDraft();
     const mapForm = document.createElement("form");
     mapForm.method = "POST";
@@ -255,43 +293,6 @@
     mapForm.submit();
   });
 
-  function revealRestOfForm() {
-    contactSection.hidden = false;
-    shippingSection.hidden = false;
-    noteSection.hidden = false;
-    submitSection.hidden = false;
-    restoreDraft();
-    renderShippingState();
-  }
-
-  nextBtn.addEventListener("click", async () => {
-    if (totalPicked() <= 0) return;
-    hideError();
-    nextBtn.disabled = true;
-    nextBtn.textContent = "處理中…";
-    try {
-      const res = await fetch(`${API_BASE}/api/create-order?action=gift-order-start`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code,
-          items: Array.from(picks.entries()).map(([productKey, qty]) => ({ productKey, qty })),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "建立失敗，請稍後再試");
-      orderId = data.orderId;
-      saveOrderAccess(orderId, data.orderAccessToken);
-      history.replaceState(null, "", `?orderId=${encodeURIComponent(orderId)}`);
-      nextBtn.hidden = true;
-      revealRestOfForm();
-    } catch (err) {
-      showError(err.message);
-      nextBtn.disabled = false;
-      nextBtn.textContent = "下一步";
-    }
-  });
-
   async function initFromCode() {
     try {
       const res = await fetch(`${API_BASE}/api/create-order?action=gift-invite-check&code=${encodeURIComponent(code)}`);
@@ -302,6 +303,8 @@
       subtitleEl.textContent = `可以挑 ${maxQty} 份自己喜歡的款式，同一款也可以重複選，運費由畫室吸收。`;
       renderCatalog(data.catalog);
       updateQuota();
+      restoreDraft();
+      renderShippingState();
       loadingEl.hidden = true;
       formEl.hidden = false;
     } catch (err) {
@@ -326,13 +329,15 @@
       subtitleEl.textContent = "請完成收件資料，確認後就會送出。";
       quotaEl.hidden = true;
       renderItemsSummary(data.items);
+      itemsLocked = true;
       if (data.shippingMethod === "cvs" && data.cvsStore) {
         currentShippingMethod = "cvs";
         currentCvsStore = data.cvsStore;
       }
+      restoreDraft();
+      renderShippingState();
       loadingEl.hidden = true;
       formEl.hidden = false;
-      revealRestOfForm();
     } catch (err) {
       showInvalid("暫時無法確認連結，請稍後重新整理再試。");
     }
@@ -348,19 +353,29 @@
     if (!name || !phone) { showError("請填寫收件人姓名與手機"); return; }
     if (!currentShippingMethod) { showError("請選擇送貨方式"); return; }
 
+    submitBtn.disabled = true;
+    submitBtn.textContent = "送出中…";
+
+    const ok = await ensureDraftOrder();
+    if (!ok) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "確認收下禮物";
+      return;
+    }
+
     const payload = { orderId, orderAccessToken: readOrderAccess(orderId), name, phone, email, note, shippingMethod: currentShippingMethod };
     if (currentShippingMethod === "home") {
       const address = `${receiverCountySelect.value}${receiverDistrictSelect.value}${receiverAddressDetailInput.value.trim()}`;
       if (!receiverZipcodeInput.value.trim() || !receiverAddressDetailInput.value.trim()) {
         showError("請填寫完整的宅配地址");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "確認收下禮物";
         return;
       }
       payload.zip = receiverZipcodeInput.value.trim();
       payload.address = address;
     }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "送出中…";
     try {
       const res = await fetch(`${API_BASE}/api/create-order?action=gift-redeem`, {
         method: "POST",

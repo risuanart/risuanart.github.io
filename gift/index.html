@@ -61,15 +61,8 @@
     #gift-done h1 { margin-bottom: var(--space-4); }
 
     #gift-submit[disabled] { opacity: 0.4; cursor: not-allowed; }
-    #gift-next[disabled] { opacity: 0.4; cursor: not-allowed; }
 
-    /* .work__cta--primary 的 display:inline-flex 跟 [hidden] 屬性的內建
-       display:none 規則選擇器優先度相同，後載入的 CSS 檔案會蓋掉前者，
-       這裡的按鈕才需要額外補一條 [hidden] 規則；一般沒有自訂 display
-       的元素不需要這樣做。 */
-    #gift-next[hidden] { display: none; }
-
-    #gift-shipping-section[hidden], #gift-contact-section[hidden], #gift-note-section[hidden], #gift-submit-section[hidden] { display: none; }
+    .gift-stepper[data-locked] button { opacity: 0.3; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -104,10 +97,9 @@
       <section class="chapter gift-step" id="gift-items-section">
         <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>挑選想要的款式</h2>
         <div class="gift-grid" id="gift-grid"></div>
-        <button type="button" class="work__cta work__cta--primary" id="gift-next" disabled>下一步</button>
       </section>
 
-      <section class="chapter gift-step" id="gift-contact-section" hidden>
+      <section class="chapter gift-step" id="gift-contact-section">
         <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 2</span><span class="step-badge__dot">·</span>收件人資料</h2>
         <label class="confirm-field">
           <span>收件姓名</span>
@@ -132,7 +124,7 @@
         </label>
       </section>
 
-      <section class="chapter gift-step" id="gift-shipping-section" hidden>
+      <section class="chapter gift-step" id="gift-shipping-section">
         <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 3</span><span class="step-badge__dot">·</span>送貨方式</h2>
 
         <div id="gift-shipping-picker" class="shipping-options">
@@ -193,7 +185,7 @@
         </div>
       </section>
 
-      <section class="chapter gift-step" id="gift-note-section" hidden>
+      <section class="chapter gift-step" id="gift-note-section">
         <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 4</span><span class="step-badge__dot">·</span>想對送禮的人說的話</h2>
         <div class="gift-note-box">
           <label class="confirm-field">
@@ -205,7 +197,7 @@
         </div>
       </section>
 
-      <section class="chapter" id="gift-submit-section" hidden>
+      <section class="chapter" id="gift-submit-section">
         <button type="submit" class="work__cta work__cta--primary" id="gift-submit" disabled>確認收下禮物</button>
       </section>
     </form>
