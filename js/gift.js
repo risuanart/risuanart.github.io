@@ -12,6 +12,7 @@
   const formEl = document.getElementById("gift-form");
   const titleEl = document.getElementById("gift-title");
   const subtitleEl = document.getElementById("gift-subtitle");
+  const noteTitleEl = document.getElementById("gift-note-title");
   const quotaEl = document.getElementById("gift-quota");
   const errorEl = document.getElementById("gift-error");
   const gridEl = document.getElementById("gift-grid");
@@ -318,14 +319,22 @@
     mapForm.submit();
   });
 
+  // 這個頁面是朋友私下送材料包的年節賀禮連結，不是賣場結帳頁，文案要
+  // 像「朋友想到你」而不是「商家公告條款」——標題／副標／STEP4留言的
+  // 對象，都盡量帶出送禮人的名字（後台填的label），不是泛稱「送禮的人」。
+  function applyGiverLabel(label) {
+    titleEl.textContent = label ? `${label} 想在新年送你一份材料包` : "有人想在新年送你一份材料包";
+    noteTitleEl.textContent = label ? `想對${label}說的話` : "想對送禮的人說的話";
+  }
+
   async function initFromCode() {
     try {
       const res = await fetch(`${API_BASE}/api/create-order?action=gift-invite-check&code=${encodeURIComponent(code)}`);
       const data = await res.json();
       if (!data.ok) { showInvalid(data.error); return; }
       maxQty = data.maxQty;
-      titleEl.textContent = data.label ? `${data.label} 想送你材料包` : "有人想送你材料包";
-      subtitleEl.textContent = `可以挑 ${maxQty} 份自己喜歡的款式，同一款也可以重複選，運費由畫室吸收。`;
+      applyGiverLabel(data.label);
+      subtitleEl.textContent = `新的一年，想親手挑一份材料包送給你。可以挑 ${maxQty} 份自己喜歡的款式，同一款也能重複選，運費我們來出。`;
       renderCatalog(data.catalog);
       updateQuota();
       restoreDraft();
@@ -350,7 +359,7 @@
         showInvalid("連結已遺失，請從原本收到的贈禮連結重新打開。");
         return;
       }
-      titleEl.textContent = data.giftLabel ? `${data.giftLabel} 想送你材料包` : "有人想送你材料包";
+      applyGiverLabel(data.giftLabel);
       subtitleEl.textContent = "請完成收件資料，確認後就會送出。";
       quotaEl.hidden = true;
       renderItemsSummary(data.items);
