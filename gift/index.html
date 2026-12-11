@@ -29,6 +29,21 @@
     .gift-step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; }
     .gift-step .chapter__title { margin-bottom: 0; }
 
+    /* STEP 徽章改成實心藥丸造型，用品牌色跳出來一點，取代結帳頁那種
+       純文字＋間隔點的素色版本，讓贈禮頁多一點節慶感、不要太像結帳頁。 */
+    .gift-step .step-badge--label {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin-right: var(--space-2);
+      padding: 0.2em 0.75em;
+      border-radius: 999px;
+      background: var(--color-brand);
+      color: var(--color-surface-light);
+      font-weight: 700;
+    }
+    .gift-step .step-badge__dot { display: none; }
+
     .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); width: 100%; }
     @media (min-width: 560px) { .gift-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 841px) { .gift-grid { grid-template-columns: repeat(4, 1fr); } }
