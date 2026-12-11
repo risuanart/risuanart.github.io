@@ -104,13 +104,38 @@
     updateQuota();
   }
 
+  // 羊Diss舞蹈實際是20cm，其餘春聯款式都是15cm（跟js/cart.js的
+  // PRODUCTS.sizeCm一致，後端的贈禮目錄沒有存這個欄位，直接在前端寫
+  // 死這張小對照表）。比照js/products-overview.js既有的縮放作法：
+  // 用padding把縮圖往內縮，尺寸越小的款式縮圖留白越多，20cm的款式
+  // 縮圖才會明顯比15cm的大一點，而不是每款都硬塞滿整個格子。
+  const GIFT_SIZE_CM = {
+    "sand-art-artist-sheep-red": 20,
+    "sand-art-artist-sheep-blue": 20,
+  };
+  const DEFAULT_SIZE_CM = 15;
+  const MAX_FILL_RATIO = 0.82;
+  function sizeScalePadding(sizeCm, maxSizeCm) {
+    if (!sizeCm || !maxSizeCm) return 0;
+    const ratio = (sizeCm / maxSizeCm) * MAX_FILL_RATIO;
+    const paddingPercent = ((1 - ratio) / 2) * 100;
+    return paddingPercent > 0.05 ? paddingPercent : 0;
+  }
+
   function renderCatalog(catalog) {
     gridEl.innerHTML = "";
+    const maxSizeCm = catalog.reduce((max, item) => {
+      const sizeCm = GIFT_SIZE_CM[item.productKey] || DEFAULT_SIZE_CM;
+      return sizeCm > max ? sizeCm : max;
+    }, 0);
     catalog.forEach((item) => {
+      const sizeCm = GIFT_SIZE_CM[item.productKey] || DEFAULT_SIZE_CM;
+      const inset = sizeScalePadding(sizeCm, maxSizeCm);
+      const mediaStyle = inset ? ` style="padding:${inset.toFixed(2)}%"` : "";
       const card = document.createElement("div");
       card.className = "gift-card";
       card.innerHTML = `
-        <div class="gift-card__media">${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}</div>
+        <div class="gift-card__media"${mediaStyle}>${item.image ? `<img src="${item.image}" alt="${item.name}">` : ""}</div>
         <p class="gift-card__name">${item.name}</p>
         <div class="gift-stepper">
           <button type="button" data-minus aria-label="減少${item.name}">−</button>
