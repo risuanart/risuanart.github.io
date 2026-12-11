@@ -13,98 +13,140 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/products.css">
   <link rel="stylesheet" href="../css/cart.css">
-  <link rel="stylesheet" href="../css/booking.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <style>
-    .gift-page { padding: var(--space-6) 0 var(--space-8); }
-    .gift-hero { text-align: center; margin-bottom: var(--space-6); }
-    .gift-hero__eyebrow { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--color-text-secondary); }
-    .gift-hero h1 { margin: var(--space-2) 0 0; font-size: 26px; }
-    .gift-hero p { margin: var(--space-2) 0 0; color: var(--color-text-secondary); }
-    .gift-step { margin-bottom: var(--space-7); }
-    .gift-step__title { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
-    .gift-step__badge { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--color-brand, #8a6d3b); }
-    .gift-quota { position: sticky; top: 0; z-index: 2; background: var(--color-surface, #fff); padding: var(--space-2) 0; margin-bottom: var(--space-3); font-weight: 600; text-align: center; border-bottom: 1px solid var(--color-border, #e5e5df); }
-    .gift-quota.is-full { color: var(--color-brand, #8a6d3b); }
-    .gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--space-4); }
+    .gift-page { padding-top: var(--space-10); padding-bottom: var(--space-24); }
+
+    .gift-hero { text-align: center; }
+    .gift-hero__eyebrow { font-size: var(--font-size-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-secondary); }
+    .gift-hero h1 { margin: var(--space-2) 0 0; }
+    .gift-hero p { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+
+    .gift-quota-bar { position: sticky; top: 0; z-index: 5; background: var(--color-surface-light); border-bottom: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent); }
+    .gift-quota { margin: 0 auto; padding: var(--space-2) var(--content-pad); max-width: var(--content-max-width); text-align: center; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-primary); }
+    .gift-quota.is-full { color: var(--color-brand); }
+
+    .gift-step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; }
+    .gift-step .chapter__title { margin-bottom: 0; }
+
+    .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); width: 100%; }
+    @media (min-width: 560px) { .gift-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 841px) { .gift-grid { grid-template-columns: repeat(4, 1fr); } }
+
     .gift-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
-    .gift-card__media { width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 8px; filter: drop-shadow(0 10px 14px rgba(20,20,10,0.16)); }
+    .gift-card__media { width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 10px; background: var(--color-surface-neutral); filter: drop-shadow(0 10px 14px rgba(20, 20, 10, 0.16)); }
     .gift-card__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .gift-card__name { font-size: 13px; font-weight: 500; }
-    .gift-stepper { display: flex; align-items: center; gap: var(--space-2); }
-    .gift-stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--color-border, #ccc); background: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
-    .gift-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .gift-stepper__count { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
-    .gift-note-box { margin: var(--space-2) 0 var(--space-6); padding: var(--space-4); border: 1px solid var(--color-border, #e5e5df); border-radius: 8px; }
-    #gift-error { color: #b3261e; margin: var(--space-3) 0; }
-    #gift-loading, #gift-invalid, #gift-done { text-align: center; padding: var(--space-8) 0; }
-    #gift-done h2 { margin-top: 0; }
+    .gift-card__name { font-size: var(--font-size-xs); font-weight: 500; line-height: 1.4; }
+
+    .gift-stepper { display: flex; align-items: center; gap: var(--space-4); }
+    .gift-stepper button {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1.5px solid var(--color-text-primary);
+      background: var(--color-surface-light); color: var(--color-text-primary);
+      font-size: 1rem; line-height: 1; cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
+    }
+    .gift-stepper button:not(:disabled):active { background: var(--color-surface-neutral); }
+    .gift-stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .gift-stepper__count { min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .gift-note-box { width: 100%; padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent); border-radius: 10px; }
+
+    #gift-error { color: var(--color-warning); font-size: var(--font-size-sm); }
+
+    #gift-loading, #gift-invalid, #gift-done { text-align: center; }
+    #gift-done h1 { margin-bottom: var(--space-4); }
+
+    #gift-submit[disabled] { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <main class="content-container gift-page">
-    <div id="gift-loading"><p>連結確認中…</p></div>
+  <main class="gift-page">
+    <section class="chapter" id="gift-loading"><p>連結確認中…</p></section>
 
-    <div id="gift-invalid" hidden>
-      <h1>這個連結沒辦法使用</h1>
-      <p id="gift-invalid-message"></p>
-    </div>
+    <section class="chapter" id="gift-invalid" hidden>
+      <h1 class="chapter__title">這個連結沒辦法使用</h1>
+      <p class="chapter__intro" id="gift-invalid-message"></p>
+    </section>
 
-    <div id="gift-done" hidden>
-      <h1>贈禮已經確認！</h1>
-      <p>已經寄出確認信給收件人填寫的信箱（如果有填的話）。材料包會依照預購時程出貨，謝謝你！</p>
-    </div>
+    <section class="chapter" id="gift-done" hidden>
+      <h1 class="chapter__title">贈禮已經確認！</h1>
+      <p class="chapter__intro">已經寄出確認信給收件人填寫的信箱（如果有填的話）。材料包會依照預購時程出貨，謝謝你！</p>
+    </section>
 
     <form id="gift-form" hidden>
-      <div class="gift-hero">
-        <p class="gift-hero__eyebrow">A GIFT FOR YOU</p>
-        <h1 id="gift-title">有人想送你材料包</h1>
+      <section class="chapter gift-hero">
+        <p class="gift-hero__eyebrow">A Gift For You</p>
+        <h1 class="chapter__title" id="gift-title">有人想送你材料包</h1>
         <p id="gift-subtitle"></p>
+      </section>
+
+      <div class="gift-quota-bar">
+        <p class="gift-quota" id="gift-quota">已選 0／0 份</p>
       </div>
 
-      <p class="gift-quota" id="gift-quota">已選 0／0 份</p>
-      <p id="gift-error" role="alert" hidden></p>
+      <section class="chapter">
+        <p id="gift-error" role="alert" hidden></p>
+      </section>
 
-      <section class="gift-step">
-        <div class="gift-step__title"><span class="gift-step__badge">STEP 1</span><h2>挑選想要的款式</h2></div>
+      <section class="chapter gift-step">
+        <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 1</span><span class="step-badge__dot">·</span>挑選想要的款式</h2>
         <div class="gift-grid" id="gift-grid"></div>
       </section>
 
-      <section class="gift-step">
-        <div class="gift-step__title"><span class="gift-step__badge">STEP 2</span><h2>收件資料</h2></div>
+      <section class="chapter gift-step">
+        <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 2</span><span class="step-badge__dot">·</span>收件資料</h2>
         <label class="confirm-field">
           <span>收件姓名</span>
-          <div class="confirm-field__control"><input type="text" id="gift-name" maxlength="100" required autocomplete="name"></div>
+          <div class="confirm-field__control">
+            <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+            <input type="text" id="gift-name" maxlength="100" required autocomplete="name" placeholder="收件人姓名">
+          </div>
         </label>
         <label class="confirm-field">
           <span>收件電話</span>
-          <div class="confirm-field__control"><input type="tel" id="gift-phone" maxlength="10" required autocomplete="tel" placeholder="09XXXXXXXX"></div>
+          <div class="confirm-field__control">
+            <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5c-1 0-2 .9-2 2 0 7.2 6.3 13.5 13.5 13.5 1.1 0 2-.9 2-2v-2.3l-3.7-1-1.6 1.6a9.5 9.5 0 0 1-5.6-5.6l1.6-1.6-1-3.7H6.5z"/></svg>
+            <input type="tel" id="gift-phone" maxlength="10" required autocomplete="tel" placeholder="09XXXXXXXX">
+          </div>
         </label>
         <label class="confirm-field">
           <span>Email（選填，填寫可收到確認信）</span>
-          <div class="confirm-field__control"><input type="email" id="gift-email" maxlength="254" autocomplete="email"></div>
+          <div class="confirm-field__control">
+            <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
+            <input type="email" id="gift-email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+          </div>
         </label>
         <label class="confirm-field">
           <span>郵遞區號</span>
-          <div class="confirm-field__control"><input type="text" id="gift-zip" inputmode="numeric" maxlength="6" required placeholder="例如：220"></div>
+          <div class="confirm-field__control">
+            <input type="text" id="gift-zip" inputmode="numeric" maxlength="6" required placeholder="例如：220">
+          </div>
         </label>
         <label class="confirm-field">
           <span>宅配地址</span>
-          <div class="confirm-field__control"><input type="text" id="gift-address" maxlength="60" required autocomplete="street-address"></div>
+          <div class="confirm-field__control">
+            <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.2"/></svg>
+            <input type="text" id="gift-address" maxlength="60" required autocomplete="street-address" placeholder="例如：松仁路100號">
+          </div>
         </label>
       </section>
 
-      <section class="gift-step">
-        <div class="gift-step__title"><span class="gift-step__badge">STEP 3</span><h2>想對送禮的人說的話</h2></div>
+      <section class="chapter gift-step">
+        <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 3</span><span class="step-badge__dot">·</span>想對送禮的人說的話</h2>
         <div class="gift-note-box">
           <label class="confirm-field">
             <span>留言（選填，會一起通知對方）</span>
-            <div class="confirm-field__control"><input type="text" id="gift-note" maxlength="500" placeholder="謝謝你一直以來的照顧！"></div>
+            <div class="confirm-field__control">
+              <input type="text" id="gift-note" maxlength="500" placeholder="謝謝你一直以來的照顧！">
+            </div>
           </label>
         </div>
       </section>
 
-      <button type="submit" class="work__cta work__cta--primary" id="gift-submit" disabled>確認收下禮物</button>
+      <section class="chapter">
+        <button type="submit" class="work__cta work__cta--primary" id="gift-submit" disabled>確認收下禮物</button>
+      </section>
     </form>
   </main>
   <script src="../js/gift.js"></script>
