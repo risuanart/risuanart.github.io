@@ -1,7 +1,9 @@
 (function () {
   const API_BASE = "https://risuan-checkout.vercel.app";
 
-  const code = new URLSearchParams(window.location.search).get("code") || "";
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code") || "";
+  let orderId = params.get("orderId") || "";
 
   const loadingEl = document.getElementById("gift-loading");
   const invalidEl = document.getElementById("gift-invalid");
@@ -13,7 +15,27 @@
   const quotaEl = document.getElementById("gift-quota");
   const errorEl = document.getElementById("gift-error");
   const gridEl = document.getElementById("gift-grid");
+  const nextBtn = document.getElementById("gift-next");
+  const itemsSection = document.getElementById("gift-items-section");
+  const contactSection = document.getElementById("gift-contact-section");
+  const shippingSection = document.getElementById("gift-shipping-section");
+  const noteSection = document.getElementById("gift-note-section");
+  const submitSection = document.getElementById("gift-submit-section");
   const submitBtn = document.getElementById("gift-submit");
+
+  const nameInput = document.getElementById("gift-name");
+  const phoneInput = document.getElementById("gift-phone");
+  const emailInput = document.getElementById("gift-email");
+  const noteInput = document.getElementById("gift-note");
+
+  const shippingCvsLink = document.getElementById("gift-shipping-cvs-link");
+  const shippingHomeBtn = document.getElementById("gift-shipping-home-btn");
+  const confirmStoreEl = document.getElementById("gift-confirm-store");
+  const homeAddressFields = document.getElementById("gift-home-address-fields");
+  const receiverCountySelect = document.getElementById("gift-receiver-county");
+  const receiverDistrictSelect = document.getElementById("gift-receiver-district");
+  const receiverZipcodeInput = document.getElementById("gift-receiver-zipcode");
+  const receiverAddressDetailInput = document.getElementById("gift-receiver-address-detail");
 
   function showInvalid(message) {
     loadingEl.hidden = true;
@@ -28,6 +50,37 @@
   function hideError() {
     errorEl.hidden = true;
   }
+
+  function orderAccessKey(id) {
+    return "risuan-gift-access:" + id;
+  }
+  function saveOrderAccess(id, token) {
+    try { sessionStorage.setItem(orderAccessKey(id), token); } catch {}
+  }
+  function readOrderAccess(id) {
+    try { return sessionStorage.getItem(orderAccessKey(id)) || ""; } catch { return ""; }
+  }
+
+  // 收件人填到一半如果點「超商取貨」，整頁會跳轉去綠界選門市再跳回來，
+  // DOM 會重新載入、STEP2/4 已經填的姓名/電話/Email/留言會不見——比照
+  // js/checkout.js 的 DRAFT_STORAGE_KEY 作法，送出前先存 sessionStorage，
+  // 回來後自動帶回。
+  const DRAFT_KEY = "risuan-gift-draft";
+  const draftInputs = [nameInput, phoneInput, emailInput, noteInput];
+  function saveDraft() {
+    const draft = {};
+    draftInputs.forEach((el) => { draft[el.id] = el.value; });
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+  }
+  function restoreDraft() {
+    let draft;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch { draft = null; }
+    if (!draft) return;
+    draftInputs.forEach((el) => {
+      if (draft[el.id] && !el.value) el.value = draft[el.id];
+    });
+  }
+  draftInputs.forEach((el) => el.addEventListener("input", saveDraft));
 
   let maxQty = 0;
   const picks = new Map(); // productKey -> qty
@@ -45,7 +98,7 @@
     gridEl.querySelectorAll("[data-plus]").forEach((btn) => {
       btn.disabled = total >= maxQty;
     });
-    submitBtn.disabled = total <= 0;
+    nextBtn.disabled = total <= 0;
   }
 
   function renderCatalog(catalog) {
@@ -89,8 +142,157 @@
     });
   }
 
-  async function init() {
-    if (!code) { showInvalid(); return; }
+  function renderItemsSummary(items) {
+    gridEl.innerHTML = "";
+    const list = document.createElement("ul");
+    list.className = "gift-items-summary";
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = `${item.name} × ${item.qty}`;
+      list.appendChild(li);
+    });
+    gridEl.appendChild(list);
+    nextBtn.hidden = true;
+  }
+
+  // --- 縣市／鄉鎮市區自動帶出郵遞區號（比照 js/checkout.js 同一段邏輯） ---
+  if (window.TW_POSTAL_CODES) {
+    Object.keys(window.TW_POSTAL_CODES).forEach((county) => {
+      const opt = document.createElement("option");
+      opt.value = county;
+      opt.textContent = county;
+      receiverCountySelect.appendChild(opt);
+    });
+  }
+  function resetDistrictSelect(placeholder) {
+    receiverDistrictSelect.innerHTML = "";
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = placeholder;
+    receiverDistrictSelect.appendChild(opt);
+  }
+  resetDistrictSelect("請先選縣市");
+  receiverCountySelect.addEventListener("change", () => {
+    const county = receiverCountySelect.value;
+    receiverZipcodeInput.value = "";
+    if (!county || !window.TW_POSTAL_CODES) {
+      receiverDistrictSelect.disabled = true;
+      resetDistrictSelect("請先選縣市");
+      updateSubmitEnabled();
+      return;
+    }
+    receiverDistrictSelect.disabled = false;
+    resetDistrictSelect("請選擇");
+    Object.keys(window.TW_POSTAL_CODES[county]).forEach((district) => {
+      const opt = document.createElement("option");
+      opt.value = district;
+      opt.textContent = district;
+      receiverDistrictSelect.appendChild(opt);
+    });
+    updateSubmitEnabled();
+  });
+  receiverDistrictSelect.addEventListener("change", () => {
+    const county = receiverCountySelect.value;
+    const district = receiverDistrictSelect.value;
+    receiverZipcodeInput.value =
+      county && district && window.TW_POSTAL_CODES ? window.TW_POSTAL_CODES[county][district] || "" : "";
+    updateSubmitEnabled();
+  });
+  receiverAddressDetailInput.addEventListener("input", updateSubmitEnabled);
+
+  let currentShippingMethod = null;
+  let currentCvsStore = null;
+
+  function renderShippingState() {
+    shippingCvsLink.setAttribute("aria-pressed", currentShippingMethod === "cvs" ? "true" : "false");
+    shippingHomeBtn.setAttribute("aria-pressed", currentShippingMethod === "home" ? "true" : "false");
+
+    confirmStoreEl.hidden = !(currentShippingMethod === "cvs" && currentCvsStore);
+    if (currentShippingMethod === "cvs" && currentCvsStore) {
+      confirmStoreEl.querySelector(".confirm-store__name").textContent = currentCvsStore.CVSStoreName;
+      confirmStoreEl.querySelector(".confirm-store__address").textContent = currentCvsStore.CVSAddress;
+    }
+
+    homeAddressFields.hidden = currentShippingMethod !== "home";
+    updateSubmitEnabled();
+  }
+
+  function updateSubmitEnabled() {
+    if (!submitBtn) return;
+    const contactOk = Boolean(nameInput.value.trim()) && /^09\d{8}$/.test(phoneInput.value.trim());
+    const shippingOk = currentShippingMethod === "cvs"
+      ? Boolean(currentCvsStore && currentCvsStore.CVSStoreID)
+      : currentShippingMethod === "home"
+        ? Boolean(receiverZipcodeInput.value.trim() && receiverAddressDetailInput.value.trim())
+        : false;
+    submitBtn.disabled = !(contactOk && shippingOk);
+  }
+  [nameInput, phoneInput].forEach((el) => el.addEventListener("input", updateSubmitEnabled));
+
+  shippingHomeBtn.addEventListener("click", () => {
+    currentShippingMethod = "home";
+    currentCvsStore = null;
+    renderShippingState();
+    receiverCountySelect.focus();
+  });
+
+  shippingCvsLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (!orderId) return;
+    saveDraft();
+    const mapForm = document.createElement("form");
+    mapForm.method = "POST";
+    mapForm.action = `${API_BASE}/api/logistics-map`;
+    const data = { orderId, orderAccessToken: readOrderAccess(orderId) };
+    Object.entries(data).forEach(([name, value]) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = value;
+      mapForm.appendChild(input);
+    });
+    document.body.appendChild(mapForm);
+    mapForm.submit();
+  });
+
+  function revealRestOfForm() {
+    contactSection.hidden = false;
+    shippingSection.hidden = false;
+    noteSection.hidden = false;
+    submitSection.hidden = false;
+    restoreDraft();
+    renderShippingState();
+  }
+
+  nextBtn.addEventListener("click", async () => {
+    if (totalPicked() <= 0) return;
+    hideError();
+    nextBtn.disabled = true;
+    nextBtn.textContent = "處理中…";
+    try {
+      const res = await fetch(`${API_BASE}/api/create-order?action=gift-order-start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          items: Array.from(picks.entries()).map(([productKey, qty]) => ({ productKey, qty })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "建立失敗，請稍後再試");
+      orderId = data.orderId;
+      saveOrderAccess(orderId, data.orderAccessToken);
+      history.replaceState(null, "", `?orderId=${encodeURIComponent(orderId)}`);
+      nextBtn.hidden = true;
+      revealRestOfForm();
+    } catch (err) {
+      showError(err.message);
+      nextBtn.disabled = false;
+      nextBtn.textContent = "下一步";
+    }
+  });
+
+  async function initFromCode() {
     try {
       const res = await fetch(`${API_BASE}/api/create-order?action=gift-invite-check&code=${encodeURIComponent(code)}`);
       const data = await res.json();
@@ -107,17 +309,55 @@
     }
   }
 
+  async function initFromOrderId() {
+    try {
+      const token = readOrderAccess(orderId);
+      const res = await fetch(`${API_BASE}/api/account?orderId=${encodeURIComponent(orderId)}`, {
+        headers: token ? { "X-Order-Access": token } : {},
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "找不到這筆贈禮");
+      if (data.status === "paid") { showInvalid("這組連結已經使用過了"); return; }
+      if (data.status !== "draft" || !Array.isArray(data.items)) {
+        showInvalid("連結已遺失，請從原本收到的贈禮連結重新打開。");
+        return;
+      }
+      titleEl.textContent = data.giftLabel ? `${data.giftLabel} 想送你材料包` : "有人想送你材料包";
+      subtitleEl.textContent = "請完成收件資料，確認後就會送出。";
+      quotaEl.hidden = true;
+      renderItemsSummary(data.items);
+      if (data.shippingMethod === "cvs" && data.cvsStore) {
+        currentShippingMethod = "cvs";
+        currentCvsStore = data.cvsStore;
+      }
+      loadingEl.hidden = true;
+      formEl.hidden = false;
+      revealRestOfForm();
+    } catch (err) {
+      showInvalid("暫時無法確認連結，請稍後重新整理再試。");
+    }
+  }
+
   formEl.addEventListener("submit", async (event) => {
     event.preventDefault();
     hideError();
-    if (totalPicked() <= 0) { showError("請至少選一份款式"); return; }
-    const name = document.getElementById("gift-name").value.trim();
-    const phone = document.getElementById("gift-phone").value.trim();
-    const email = document.getElementById("gift-email").value.trim();
-    const zip = document.getElementById("gift-zip").value.trim();
-    const address = document.getElementById("gift-address").value.trim();
-    const note = document.getElementById("gift-note").value.trim();
-    if (!name || !phone || !zip || !address) { showError("請填寫完整的收件資料"); return; }
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const email = emailInput.value.trim();
+    const note = noteInput.value.trim();
+    if (!name || !phone) { showError("請填寫收件人姓名與手機"); return; }
+    if (!currentShippingMethod) { showError("請選擇送貨方式"); return; }
+
+    const payload = { orderId, orderAccessToken: readOrderAccess(orderId), name, phone, email, note, shippingMethod: currentShippingMethod };
+    if (currentShippingMethod === "home") {
+      const address = `${receiverCountySelect.value}${receiverDistrictSelect.value}${receiverAddressDetailInput.value.trim()}`;
+      if (!receiverZipcodeInput.value.trim() || !receiverAddressDetailInput.value.trim()) {
+        showError("請填寫完整的宅配地址");
+        return;
+      }
+      payload.zip = receiverZipcodeInput.value.trim();
+      payload.address = address;
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "送出中…";
@@ -125,13 +365,11 @@
       const res = await fetch(`${API_BASE}/api/create-order?action=gift-redeem`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code, name, phone, email, zip, address, note,
-          items: Array.from(picks.entries()).map(([productKey, qty]) => ({ productKey, qty })),
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "送出失敗，請稍後再試");
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
       formEl.hidden = true;
       doneEl.hidden = false;
     } catch (err) {
@@ -141,5 +379,7 @@
     }
   });
 
-  init();
+  if (orderId) initFromOrderId();
+  else if (code) initFromCode();
+  else showInvalid();
 })();
