@@ -767,6 +767,11 @@
     return data;
   }
 
+  const springCoupon = document.getElementById("cart-spring-coupon");
+  if (springCoupon && Date.now() >= Date.parse(springCoupon.dataset.expiresAt)) {
+    springCoupon.remove();
+  }
+
   const couponButton = document.querySelector(".cart-discount__apply");
   const couponInput = document.querySelector(".cart-discount__input");
   const couponResult = document.getElementById("cart-coupon-result");
