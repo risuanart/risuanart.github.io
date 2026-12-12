@@ -79,6 +79,8 @@
     .gift-stepper__count { min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
 
     .gift-note-box { width: 100%; padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent); border-radius: 10px; }
+    #gift-shipping-picker[hidden], #gift-international-fields[hidden] { display: none; }
+
 
     .gift-items-summary { width: 100%; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
     .gift-items-summary li { padding: var(--space-2) var(--space-4); border: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent); border-radius: 10px; font-size: var(--font-size-sm); }
@@ -142,7 +144,8 @@
           <span>收件電話</span>
           <div class="confirm-field__control">
             <svg class="confirm-field__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5c-1 0-2 .9-2 2 0 7.2 6.3 13.5 13.5 13.5 1.1 0 2-.9 2-2v-2.3l-3.7-1-1.6 1.6a9.5 9.5 0 0 1-5.6-5.6l1.6-1.6-1-3.7H6.5z"/></svg>
-            <input type="tel" id="gift-phone" maxlength="10" required autocomplete="tel" placeholder="09XXXXXXXX">
+            <span id="gift-phone-code" hidden></span>
+            <input type="tel" id="gift-phone" aria-describedby="gift-phone-code" maxlength="10" required autocomplete="tel" placeholder="09XXXXXXXX">
           </div>
         </label>
         <label class="confirm-field">
@@ -157,6 +160,22 @@
       <section class="chapter gift-step" id="gift-shipping-section">
         <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 3</span><span class="step-badge__dot">·</span>送貨方式</h2>
 
+        <div id="gift-international-fields" class="gift-note-box" hidden>
+          <p id="gift-international-country"></p>
+          <p>請用英文填寫收件姓名和地址。請填寫國碼後的電話號碼。</p>
+          <label class="confirm-field">街道地址、門牌及公寓號碼（如適用）
+            <input id="gift-international-street" type="text" autocomplete="street-address" maxlength="150">
+          </label>
+          <label class="confirm-field">城市／市郊
+            <input id="gift-international-city" type="text" autocomplete="address-level2" maxlength="60">
+          </label>
+          <label class="confirm-field">州／省
+            <input id="gift-international-region" type="text" autocomplete="address-level1" maxlength="40">
+          </label>
+          <label class="confirm-field">郵遞區號
+            <input id="gift-international-zip" type="text" autocomplete="postal-code" maxlength="7">
+          </label>
+        </div>
         <div id="gift-shipping-picker" class="shipping-options">
           <a class="shipping-option" id="gift-shipping-cvs-link" href="#" aria-pressed="false">
             <svg class="shipping-option__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M4 9.5V20h16V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
@@ -233,6 +252,6 @@
     </form>
   </main>
   <script src="../js/tw-postal-codes.js"></script>
-  <script src="../js/gift.js?v=20261212"></script>
+  <script src="../js/gift.js?v=20261212-overseas"></script>
 </body>
 </html>

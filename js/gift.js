@@ -229,6 +229,28 @@
   receiverAddressDetailInput.addEventListener("input", updateSubmitEnabled);
 
   let currentShippingMethod = null;
+  let giftCountry = "";
+  const internationalFields = document.getElementById("gift-international-fields");
+  const internationalAddressInputs = ["street", "city", "region"].map(
+    field => document.getElementById(`gift-international-${field}`)
+  );
+  const internationalZip = document.getElementById("gift-international-zip");
+
+  function applyGiftCountry(country) {
+    if (!country) return;
+    giftCountry = country;
+    currentShippingMethod = "international";
+    document.getElementById("gift-shipping-picker").hidden = true;
+    internationalFields.hidden = false;
+    document.getElementById("gift-international-country").textContent =
+      country === "AU" ? "寄送至澳洲 Australia" : "寄送至加拿大 Canada";
+    phoneInput.maxLength = 25;
+    const phoneCode = document.getElementById("gift-phone-code");
+    phoneCode.textContent = country === "AU" ? "澳洲 +61" : "加拿大 +1";
+    phoneCode.hidden = false;
+    phoneInput.placeholder = country === "AU" ? "412 345 678" : "416 555 0123";
+    nameInput.placeholder = "Full name in English";
+  }
   let currentCvsStore = null;
 
   function renderShippingState() {
@@ -247,15 +269,26 @@
 
   function updateSubmitEnabled() {
     if (!submitBtn) return;
-    const contactOk = Boolean(nameInput.value.trim()) && /^09\d{8}$/.test(phoneInput.value.trim());
-    const shippingOk = currentShippingMethod === "cvs"
+    const phone = phoneInput.value.trim();
+    const international = currentShippingMethod === "international";
+    const digits = phone.replace(/\D/g, "");
+    const phoneOk = international
+      ? /^[\d ()-]+$/.test(phone) &&
+        (giftCountry === "AU" ? /^(?:0)?[2-478]\d{8}$/.test(digits) : /^[2-9]\d{9}$/.test(digits))
+      : /^09\d{8}$/.test(phone);
+    const name = nameInput.value.trim();
+    const contactOk = (international ? /^[A-Za-z][A-Za-z .'-]*$/.test(name) : Boolean(name)) && phoneOk;
+    const shippingOk = international
+      ? internationalAddressInputs.every(input => /^[ -~]+$/.test(input.value.trim()) && /[A-Za-z]/.test(input.value)) &&
+        (giftCountry === "AU" ? /^\d{4}$/ : /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i).test(internationalZip.value.trim())
+      : currentShippingMethod === "cvs"
       ? Boolean(currentCvsStore && currentCvsStore.CVSStoreID)
       : currentShippingMethod === "home"
         ? Boolean(receiverZipcodeInput.value.trim() && receiverAddressDetailInput.value.trim())
         : false;
     submitBtn.disabled = !(contactOk && shippingOk);
   }
-  [nameInput, phoneInput].forEach((el) => el.addEventListener("input", updateSubmitEnabled));
+  [nameInput, phoneInput, ...internationalAddressInputs, internationalZip].forEach((el) => el.addEventListener("input", updateSubmitEnabled));
 
   shippingHomeBtn.addEventListener("click", () => {
     currentShippingMethod = "home";
@@ -329,6 +362,7 @@
       if (!data.ok) { showInvalid(data.error); return; }
       maxQty = data.maxQty;
       applyRecipientGreeting(data.instagram);
+      applyGiftCountry(data.country);
       subtitleEl.textContent = `新的一年，想親手挑一份春聯材料包送給你！可以挑 ${maxQty} 份自己喜歡的款式，寄給你呦！`;
       renderCatalog(data.catalog);
       updateQuota();
@@ -355,6 +389,7 @@
         return;
       }
       applyRecipientGreeting(data.giftInstagram);
+      applyGiftCountry(data.giftCountry);
       subtitleEl.textContent = "請完成收件資料，確認後就會送出。";
       quotaEl.hidden = true;
       renderItemsSummary(data.items);
@@ -393,7 +428,10 @@
     }
 
     const payload = { orderId, orderAccessToken: readOrderAccess(orderId), name, phone, email, note, shippingMethod: currentShippingMethod };
-    if (currentShippingMethod === "home") {
+    if (currentShippingMethod === "international") {
+      payload.zip = internationalZip.value.trim();
+      payload.address = internationalAddressInputs.map(input => input.value.trim()).join(", ");
+    } else if (currentShippingMethod === "home") {
       const address = `${receiverCountySelect.value}${receiverDistrictSelect.value}${receiverAddressDetailInput.value.trim()}`;
       if (!receiverZipcodeInput.value.trim() || !receiverAddressDetailInput.value.trim()) {
         showError("請填寫完整的宅配地址");
