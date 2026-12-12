@@ -18,7 +18,9 @@
     .gift-page { padding-top: var(--space-10); padding-bottom: var(--space-24); }
 
     .gift-hero { text-align: center; }
+    .gift-hero__logo { display: block; width: 100px; height: auto; margin: 0 auto var(--space-4); }
     .gift-hero__eyebrow { font-size: var(--font-size-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-secondary); }
+    .gift-hero__photo { display: block; width: 100%; max-width: 640px; height: auto; margin: var(--space-6) auto 0; border-radius: 12px; }
     .gift-hero h1 { margin: var(--space-2) 0 0; }
     .gift-hero p { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 
@@ -96,9 +98,11 @@
 
     <form id="gift-form" hidden>
       <section class="chapter gift-hero">
+        <img class="gift-hero__logo" src="../assets/images/logo-risuan拷貝.png" alt="日宣繪畫室" width="1000" height="785">
         <p class="gift-hero__eyebrow">A Gift For You</p>
-        <h1 class="chapter__title" id="gift-title">有人想送你材料包</h1>
+        <h1 class="chapter__title"><span id="gift-greeting">嗨～親愛的你</span><br>宛暄想在新年送你一份材料包！</h1>
         <p id="gift-subtitle"></p>
+        <img class="gift-hero__photo" src="../assets/images/gift-cars-land.webp" alt="宛暄和閃電麥坤的合照" width="1280" height="854">
       </section>
 
       <div class="gift-quota-bar">
@@ -201,10 +205,10 @@
       </section>
 
       <section class="chapter gift-step" id="gift-note-section">
-        <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 4</span><span class="step-badge__dot">·</span><span id="gift-note-title">想對送禮的人說的話</span></h2>
+        <h2 class="chapter__title"><span class="step-badge step-badge--label">STEP 4</span><span class="step-badge__dot">·</span><span>想對暄說的話</span></h2>
         <div class="gift-note-box">
           <label class="confirm-field">
-            <span>留言（選填，會一起通知對方）</span>
+            <span>留言</span>
             <div class="confirm-field__control">
               <input type="text" id="gift-note" maxlength="500" placeholder="新年快樂！謝謝你想到我～">
             </div>
@@ -218,6 +222,6 @@
     </form>
   </main>
   <script src="../js/tw-postal-codes.js"></script>
-  <script src="../js/gift.js"></script>
+  <script src="../js/gift.js?v=20261212"></script>
 </body>
 </html>
