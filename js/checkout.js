@@ -507,7 +507,18 @@
   customerLastNameInput.addEventListener("input", syncReceiverSameAsCustomer);
   customerPhoneInput.addEventListener("input", syncReceiverSameAsCustomer);
   customerEmailInput.addEventListener("input", syncReceiverSameAsCustomer);
-  form.addEventListener("submit", syncReceiverSameAsCustomer);
+  form.addEventListener("submit", (event) => {
+    if (currentShippingMethod === "cvs") receiverSameCheckbox.checked = pickupModeSelf.checked;
+    syncReceiverSameAsCustomer();
+    const invalidPart = [customerLastNameInput, customerFirstNameInput].find(input => !/\p{L}/u.test(input.value));
+    const field = invalidPart || (!window.validFullName(customerNameHidden.value) ? customerFirstNameInput :
+      !receiverSameCheckbox.checked && !window.validFullName(receiverNameInput.value) ? receiverNameInput : null);
+    if (!field) return;
+    event.preventDefault();
+    field.setCustomValidity("請填寫與證件相符的完整姓名，勿使用稱謂或暱稱。");
+    field.reportValidity();
+    field.setCustomValidity("");
+  });
   syncReceiverSameAsCustomer();
 
   const pickupModePicker = document.getElementById("pickup-mode-picker");
@@ -516,6 +527,10 @@
   const pickupModeOther = document.getElementById("pickup-mode-other");
   function syncPickupModeControls(method) {
     const isCvs = method === "cvs";
+    if (isCvs) {
+      receiverSameCheckbox.checked = pickupModeSelf.checked;
+      syncReceiverSameAsCustomer();
+    }
     pickupModePicker.hidden = !isCvs;
     receiverSameRow.hidden = isCvs;
   }

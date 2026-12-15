@@ -1247,6 +1247,12 @@ function normalizeInstagram(value) {
     event.preventDefault();
     if (kolRequest && !kolCode) return;
     hideError();
+    const fullName = document.getElementById("booking-name");
+    if (!kolCode && !window.validFullName(fullName.value)) {
+      showError("請填寫真實完整姓名，勿使用稱謂、暱稱、數字或特殊符號。");
+      fullName.focus();
+      return;
+    }
 
     const qty = currentQty();
     if (!slotIdInput.value) {
