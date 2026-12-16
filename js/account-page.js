@@ -666,11 +666,18 @@
     });
 
 
-    const POINTS_TYPE_LABEL = { signup: "新會員禮", earn: "購物回饋", redeem: "結帳折抵" };
+    const POINTS_TYPE_LABEL = { signup: "新會員禮", earn: "購物回饋", redeem: "結帳折抵", refund: "訂單取消，點數調整" };
     async function loadPoints() {
       try {
         const data = await window.RisuanAccount.apiFetch("/api/account?action=points");
         pointsBalanceEl.textContent = data.balance;
+        const negativeEl = document.getElementById("account-points-negative");
+        if (negativeEl) {
+          negativeEl.hidden = !(data.balance < 0);
+          negativeEl.textContent = data.balance < 0
+            ? `目前顯示 ${data.balance} 點，是因為有訂單已取消退款，該訂單賺到的回饋點數已被使用，需要扣回。之後獲得的點數會先抵掉這 ${Math.abs(data.balance)} 點，不是系統錯誤。`
+            : "";
+        }
         if (data.reservedPoints > 0) {
           pointsReservationEl.hidden = false;
           pointsReservationEl.textContent = `有 ${data.reservedPoints} 點正在付款流程中暫留，尚未扣除；付款完成後才會列入已使用。您目前可用 ${data.availableBalance} 點。`;
@@ -688,7 +695,7 @@
             return `
           <li class="account-points-item">
             <span class="account-points-item__date">${escapeHtml(formatDate(entry.createdAt))}</span>
-            <span class="account-points-item__type">${escapeHtml(POINTS_TYPE_LABEL[entry.type] || entry.type)}</span>
+            <span class="account-points-item__type">${escapeHtml(POINTS_TYPE_LABEL[entry.type] || entry.type)}${entry.type === "refund" ? `<small style="display:block;opacity:.7;">${entry.earnedReversed ? `扣回該訂單回饋 ${entry.earnedReversed} 點` : ""}${entry.earnedReversed && entry.redeemedReturned ? "，" : ""}${entry.redeemedReturned ? `退還折抵 ${entry.redeemedReturned} 點` : ""}</small>` : ""}</span>
             <span class="account-points-item__amount">${sign}${entry.amount}</span>
           </li>`;
           })
