@@ -171,8 +171,8 @@
   const EARLY_BIRD_CUTOFF = "2026-12-15";
   const EARLY_BIRD_RATE = 0.85;
 
-  const PREORDER_NOTE = "預購・2027 年 1 月初陸續出貨";
-  const PREORDER_NOTE_SHORT = "預購・1 月初出貨";
+  const PREORDER_NOTE = "預購・2027 年 1/15 陸續出貨";
+  const PREORDER_NOTE_SHORT = "預購・1/15 出貨";
   function todayInTaipei() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   }
