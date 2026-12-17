@@ -19,6 +19,11 @@
   .guide-color-intro .demo-video { margin: 0 auto; }
 }
 
+#sheep-la-danse-guide-page .chapter__intro,
+#sheep-la-danse-guide-page .guide-quiz__question {
+  line-break: strict;
+}
+
 .guide-quiz__question {
   text-align: center;
   margin-top: var(--space-4);
