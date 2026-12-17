@@ -6,6 +6,8 @@
   if (!root || !window.RisuanAccount) return;
 
   const views = ["share-loading", "share-choose", "share-login", "share-empty", "share-form", "share-done"];
+  // 預覽模式（?preview=畫面名稱）：不用登入就能看到每一個畫面，全部是示範資料，不會送出任何資料或點數。
+  const preview = new URLSearchParams(location.search).get("preview");
   const PENDING_KEY = "risuan-share-pending";
   const PENDING_MS = 60 * 60 * 1000;
 
@@ -205,6 +207,7 @@
 
   $("share-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (preview) return runPreview("done");
     setError("");
     const text = $("share-text").value.trim();
     if (!$("share-slot").value) return setError("請選擇要分享哪一款。");
@@ -275,6 +278,7 @@
 
   $("share-giver-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (preview) return runPreview("form-gift");
     const errorEl = $("share-giver-error");
     errorEl.hidden = true;
     const name = $("share-giver-name").value.trim();
@@ -341,7 +345,82 @@
     else show("share-choose");
   });
 
-  $("share-giver-reset").addEventListener("click", load);
+  $("share-giver-reset").addEventListener("click", () => (preview ? runPreview("form") : load()));
+
+  const PREVIEW_STATES = [
+    ["choose", "選擇身分"],
+    ["login", "登入（自己下單）"],
+    ["gift-entry", "朋友送的：填送禮人資料"],
+    ["gift-error", "找不到送禮人"],
+    ["empty", "沒有可分享的項目"],
+    ["form", "上傳表單（自己下單）"],
+    ["form-gift", "上傳表單（朋友送的）"],
+    ["done", "送出後的感謝畫面"],
+    ["feed", "送禮人看到的朋友名單"],
+  ];
+  const MOCK_SLOTS = [
+    { orderId: "RS-DEMO", slotKey: "kit:sand-art-fu", label: "春聯砂畫材料包・福星 Starry Fu", schemeName: "", createdAt: "2026-12-10T08:00:00Z", capacity: 2, used: 0, remaining: 2 },
+    { orderId: "RS-DEMO", slotKey: "free", label: "自由創作組合（底板、色沙等單買商品）", schemeName: "", createdAt: "2026-12-10T08:00:00Z", capacity: 1, used: 0, remaining: 1 },
+  ];
+
+  function runPreview(state) {
+    // 預覽用的橫幅與切換連結
+    let banner = $("share-preview-banner");
+    if (!banner) {
+      banner = document.createElement("article");
+      banner.className = "share-card share-preview";
+      banner.id = "share-preview-banner";
+      banner.innerHTML = `<p class="share-note"><strong>預覽模式</strong>：這是示範畫面，不會送出任何資料，也不會給點數。</p>
+        <p class="share-preview__links">${PREVIEW_STATES.map(([key, label]) => `<a href="?preview=${key}" data-preview="${key}">${label}</a>`).join("")}</p>`;
+      root.insertBefore(banner, root.firstChild);
+      banner.addEventListener("click", (event) => {
+        const link = event.target.closest("a[data-preview]");
+        if (!link) return;
+        event.preventDefault();
+        history.replaceState(null, "", `?preview=${link.dataset.preview}`);
+        runPreview(link.dataset.preview);
+      });
+    }
+    banner.querySelectorAll("a[data-preview]").forEach((a) => a.classList.toggle("is-current", a.dataset.preview === state));
+
+    giver = null;
+    $("share-giver-error").hidden = true;
+    $("share-feed-card").hidden = true;
+    rules = { basePoints: 10, textMin: 10, textMax: 300, maxImages: 3 };
+    slots = MOCK_SLOTS;
+    switch (state) {
+      case "login": show("share-login"); break;
+      case "gift-entry": show("share-none", { giverEntry: true }); break;
+      case "gift-error":
+        show("share-none", { giverCard: true });
+        $("share-giver-error").textContent = "找不到這份訂單，是不是送禮人的姓名或 Email 輸入錯了呢？請確認和他下單時填的一樣，再試一次，送禮人的心意正在等你。如果這份訂單已經有人分享過了，也會查不到喔。";
+        $("share-giver-error").hidden = false;
+        break;
+      case "empty": show("share-empty"); break;
+      case "form": renderSlots(); updateSubmit(); show("share-form"); break;
+      case "form-gift": giver = { name: "陳大明", email: "friend@example.com" }; renderSlots(); updateSubmit(); show("share-form"); break;
+      case "done":
+        $("share-done-text").textContent = "已經送給你 10 點回饋點數，登入會員中心就能看到。如果你寫的內容特別用心，我們看過之後還會額外加點。";
+        $("share-again").hidden = false;
+        show("share-done");
+        break;
+      case "feed":
+        $("share-feed-list").innerHTML = `<li>
+          <div><span class="share-feed__who">阿美</span>（friend@example.com）</div>
+          <div class="share-feed__meta">2026-12-18　分享了「春聯砂畫材料包・福星 Starry Fu」</div>
+          <p class="share-feed__msg">謝謝你送我這份禮物，做的時候一直想到你。</p></li>`;
+        $("share-feed-card").hidden = false;
+        show("share-done");
+        break;
+      default: show("share-choose");
+    }
+  }
+
+  if (preview) {
+    runPreview(preview);
+    return;
+  }
+
   window.addEventListener(window.RisuanAccount.CHANGE_EVENT, () => {
     const customer = window.RisuanAccount.getCustomer();
     const key = customer ? customer.email : "";
