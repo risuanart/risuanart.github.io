@@ -105,6 +105,9 @@
   flex: 1 1 260px;
   min-width: 240px;
 }
+.guide-step-pair .chapter__step + .chapter__step {
+  padding-top: 0;
+}
 @media (max-width: 700px) {
   .guide-step-pair { flex-direction: column; }
 }
