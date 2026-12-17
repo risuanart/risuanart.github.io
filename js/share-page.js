@@ -37,7 +37,9 @@
     views.forEach((v) => { $(v).hidden = v !== id; });
     // 登入後，沒有完成分享的畫面都提供「朋友送的」入口；沒登入選「朋友送的」時也顯示
     const loggedIn = Boolean(window.RisuanAccount.getCustomer());
-    $("share-giver-card").hidden = !(opts.giverEntry || opts.giverCard || id === "share-empty" || id === "share-form" || id === "share-done");
+    // 已經查到送禮人的訂單、正在用他的名額時，不需要再顯示「這是來自朋友的禮物嗎？」
+    const usingGiverOrder = Boolean(giver) && (id === "share-form" || id === "share-done");
+    $("share-giver-card").hidden = usingGiverOrder || !(opts.giverEntry || opts.giverCard || id === "share-empty" || id === "share-form" || id === "share-done");
     $("share-giver-hint").hidden = loggedIn;
     $("share-giver-back").hidden = !(opts.giverEntry || opts.giverCard);
     $("share-giver-back").textContent = loggedIn ? "回到我自己下單的" : "重新選擇";
