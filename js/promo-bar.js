@@ -6,8 +6,9 @@
 (function () {
   const track = document.querySelector(".promo-bar__track");
   if (!track) return;
-  const coupon = track.querySelector("#spring-coupon");
-  if (coupon && Date.now() >= Date.parse(coupon.dataset.expiresAt)) coupon.remove();
+  track.querySelectorAll("[data-expires-at]").forEach((el) => {
+    if (Date.now() >= Date.parse(el.dataset.expiresAt)) el.remove();
+  });
   const messages = Array.from(track.querySelectorAll(".promo-bar__msg"));
   if (messages.length < 2) return;
 

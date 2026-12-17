@@ -22,7 +22,8 @@
     </form>
     ${couponActive ? `
       <h2 id="material-offer-title">材料包購物優惠</h2>
-      <p>輸入優惠碼 <strong>SPRING1000</strong>，滿 <strong>NT$1,000 折 NT$100</strong></p>
+      <p>含材料包的訂單，商品每滿 <strong>NT$1,000</strong> 結帳自動折 <strong>NT$100</strong>，不用輸入優惠碼。</p>
+      ${Date.now() < Date.parse("2026-12-26T00:00:00+08:00") ? "<p>12/25 前下單，購物回饋點數 <strong>2 倍</strong>。</p>" : ""}
       <a class="material-offer__link" href="/account/">登入／加入會員，領 50 點新會員禮</a>
     ` : `
       <h2 id="material-offer-title">材料包購物優惠</h2>
