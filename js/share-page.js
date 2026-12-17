@@ -38,8 +38,8 @@
     // 登入後，沒有完成分享的畫面都提供「朋友送的」入口；沒登入選「朋友送的」時也顯示
     const loggedIn = Boolean(window.RisuanAccount.getCustomer());
     // 已經查到送禮人的訂單、正在用他的名額時，不需要再顯示「這是來自朋友的禮物嗎？」
-    const usingGiverOrder = Boolean(giver) && (id === "share-form" || id === "share-done");
-    $("share-giver-card").hidden = usingGiverOrder || !(opts.giverEntry || opts.giverCard || id === "share-empty" || id === "share-form" || id === "share-done");
+    const usingGiverOrder = Boolean(giver) && id === "share-form";
+    $("share-giver-card").hidden = usingGiverOrder || !(opts.giverEntry || opts.giverCard || opts.giverFooter || id === "share-empty" || id === "share-form");
     $("share-giver-hint").hidden = loggedIn;
     $("share-giver-back").hidden = !(opts.giverEntry || opts.giverCard);
     $("share-giver-back").textContent = loggedIn ? "回到我自己下單的" : "重新選擇";
@@ -205,7 +205,7 @@
       rules = data.rules || rules;
       slots = data.slots || [];
       if (!slots.some((s) => s.remaining > 0)) {
-        show(slots.length ? "share-done" : "share-empty");
+        show(slots.length ? "share-done" : "share-empty", { giverFooter: true });
         if (slots.length) {
           $("share-done-text").textContent = "你目前買過的品項，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
           $("share-again").hidden = true;
@@ -288,7 +288,7 @@
         }),
       });
       $("share-done-text").textContent = result.points > 0
-        ? `已經送給你 ${result.points} 點回饋點數，登入會員中心就能看到。如果你寫的內容特別用心，我們看過之後還會額外加點。`
+        ? `${result.points} 點回饋點數已經存入，登入會員中心就能看到～\n寫的內容特別用心，我們看過之後還會驚喜加點！`
         : "我們收到你的分享了。";
       show("share-done");
       // 還有剩餘次數才顯示「再分享一則」
@@ -413,6 +413,7 @@
     ["form", "上傳表單（自己下單）"],
     ["form-gift", "上傳表單（朋友送的）"],
     ["done", "送出後的感謝畫面"],
+    ["used-up", "次數都用完了"],
     ["feed", "送禮人看到的朋友名單"],
   ];
   const MOCK_SLOTS = [
@@ -459,9 +460,14 @@
       case "form": renderSlots(); updateSubmit(); show("share-form"); break;
       case "form-gift": giver = { name: "陳大明", email: "friend@example.com" }; renderSlots(); updateSubmit(); show("share-form"); break;
       case "done":
-        $("share-done-text").textContent = "已經送給你 10 點回饋點數，登入會員中心就能看到。如果你寫的內容特別用心，我們看過之後還會額外加點。";
+        $("share-done-text").textContent = "10 點回饋點數已經存入，登入會員中心就能看到～\n寫的內容特別用心，我們看過之後還會驚喜加點！";
         $("share-again").hidden = false;
         show("share-done");
+        break;
+      case "used-up":
+        $("share-done-text").textContent = "你目前買過的品項，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
+        $("share-again").hidden = true;
+        show("share-done", { giverFooter: true });
         break;
       case "feed":
         $("share-feed-list").innerHTML = `<li>
