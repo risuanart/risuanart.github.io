@@ -96,19 +96,27 @@
   color: var(--color-text-secondary, #767676);
 }
 
-.chapter__step-color-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0 0;
-  font-size: 12px;
+.guide-step-group__label {
+  margin-top: var(--space-6);
+  font-size: var(--font-size-xs, 12px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--color-text-secondary, #767676);
 }
-.chapter__step-color-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.guide-color-group {
+  margin-top: var(--space-6);
+}
+.guide-color-group__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--color-text-primary, #1a1815);
+}
+.guide-color-group .chapter__step {
+  margin-top: var(--space-4);
 }
 
 .guide-quiz__question {
