@@ -33,7 +33,8 @@
   margin-top: var(--space-3);
 }
 .guide-quiz__tile {
-  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
   background: var(--color-surface-light, #fff);
   border-radius: var(--radius-sharp);
   transition: transform var(--duration-fast, 150ms) var(--ease-standard, ease);
@@ -44,11 +45,18 @@
 }
 .guide-quiz__tile img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
 }
+.guide-quiz__tile .tile__overlay {
+  position: static;
+  background: none;
+  padding: 0 var(--space-3) var(--space-3);
+}
 .guide-quiz__tile .tile__name {
+  color: var(--color-text-primary, #1a1a1a);
   font-size: 16px;
+  text-align: center;
 }
 [id="chun-hong"],
 [id="yuan-hua-se"] {
