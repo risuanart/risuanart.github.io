@@ -96,6 +96,19 @@
   color: var(--color-text-secondary, #767676);
 }
 
+.guide-step-pair {
+  display: flex;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+.guide-step-pair .chapter__step {
+  flex: 1 1 260px;
+  min-width: 240px;
+}
+@media (max-width: 700px) {
+  .guide-step-pair { flex-direction: column; }
+}
+
 .guide-step-group__label {
   margin-top: var(--space-6);
   font-size: var(--font-size-xs, 12px);
