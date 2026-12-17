@@ -34,6 +34,7 @@
 }
 .guide-quiz__tile {
   aspect-ratio: 3 / 4;
+  background: var(--color-surface-light, #fff);
   border-radius: var(--radius-sharp);
   transition: transform var(--duration-fast, 150ms) var(--ease-standard, ease);
 }
@@ -44,7 +45,7 @@
 .guide-quiz__tile img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .guide-quiz__tile .tile__name {
   font-size: 16px;
