@@ -833,6 +833,13 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
+.work-heading__coupon {
+  margin: 0 0 var(--space-2);
+  text-align: left;
+  text-wrap: balance;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
 
 
 
