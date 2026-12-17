@@ -2,8 +2,6 @@
 .guide-article-back { margin-bottom: var(--space-6); }
 .guide-article-back + .chapter__title { margin-top: 0; }
 
-.chapter__step-caption--en { opacity: .6; font-size: 0.9em; margin-top: 2px; }
-
 .guide-color-intro {
   display: flex;
   align-items: center;
@@ -56,14 +54,33 @@
   color: #fff;
 }
 
-#sheep-la-danse-guide-page .chapter__step-caption--en {
+#sheep-la-danse-guide-page .chapter__step-caption--en,
+#sheep-la-danse-guide-page .guide-intro-caption--en,
+#sheep-la-danse-guide-page .guide-quiz__question--en,
+#sheep-la-danse-guide-page .guide-color-title--en,
+#sheep-la-danse-guide-page .guide-color-statement--en {
   display: none;
 }
-#sheep-la-danse-guide-page.show-en-captions .chapter__step-caption:not(.chapter__step-caption--en) {
+#sheep-la-danse-guide-page .tile__name--en {
   display: none;
 }
-#sheep-la-danse-guide-page.show-en-captions .chapter__step-caption--en {
+#sheep-la-danse-guide-page.show-en-captions .chapter__step-caption:not(.chapter__step-caption--en),
+#sheep-la-danse-guide-page.show-en-captions .guide-intro-caption:not(.guide-intro-caption--en),
+#sheep-la-danse-guide-page.show-en-captions .guide-quiz__question:not(.guide-quiz__question--en),
+#sheep-la-danse-guide-page.show-en-captions h2.chapter__title:not(.guide-color-title--en),
+#sheep-la-danse-guide-page.show-en-captions .chapter__statement:not(.guide-color-statement--en):not(.guide-quiz__question--en),
+#sheep-la-danse-guide-page.show-en-captions .tile__name:not(.tile__name--en) {
+  display: none;
+}
+#sheep-la-danse-guide-page.show-en-captions .chapter__step-caption--en,
+#sheep-la-danse-guide-page.show-en-captions .guide-intro-caption--en,
+#sheep-la-danse-guide-page.show-en-captions .guide-quiz__question--en,
+#sheep-la-danse-guide-page.show-en-captions .guide-color-title--en,
+#sheep-la-danse-guide-page.show-en-captions .guide-color-statement--en {
   display: block;
+}
+#sheep-la-danse-guide-page.show-en-captions .tile__name--en {
+  display: inline;
 }
 
 .guide-quiz__question {
