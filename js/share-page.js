@@ -5,13 +5,40 @@
   const root = $("share-root");
   if (!root || !window.RisuanAccount) return;
 
-  const views = ["share-loading", "share-login", "share-empty", "share-form", "share-done"];
-  let giver = null; // 收禮人使用送禮人訂單名額時：{ name, email }
+  const views = ["share-loading", "share-choose", "share-login", "share-empty", "share-form", "share-done"];
+  const PENDING_KEY = "risuan-share-pending";
+  const PENDING_MS = 60 * 60 * 1000;
 
-  function show(id) {
+  // 登入或註冊會離開這一頁，回來之前先把「選了哪一種、送禮人資料」記起來（一小時內有效）
+  function readPending() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+      if (p && Date.now() - p.at < PENDING_MS) return p;
+    } catch (e) {}
+    return null;
+  }
+  function writePending(data) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ ...data, at: Date.now() })); } catch (e) {}
+  }
+  function clearPending() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
+  function goLogin() {
+    try { sessionStorage.setItem("risuan-login-return-to", location.pathname); } catch (e) {}
+    location.assign("../account/");
+  }
+  let giver = null; // 收禮人使用送禮人訂單名額時：{ name, email }
+  const EMPTY_NOTE = $("share-empty").querySelector(".share-note").textContent;
+
+  function show(id, opts = {}) {
     views.forEach((v) => { $(v).hidden = v !== id; });
-    // 登入後，沒有完成分享的畫面都提供「朋友送的」入口
-    $("share-giver-card").hidden = !(id === "share-empty" || id === "share-form" || id === "share-done");
+    // 登入後，沒有完成分享的畫面都提供「朋友送的」入口；沒登入選「朋友送的」時也顯示
+    const loggedIn = Boolean(window.RisuanAccount.getCustomer());
+    $("share-giver-card").hidden = !(opts.giverEntry || opts.giverCard || id === "share-empty" || id === "share-form" || id === "share-done");
+    $("share-giver-hint").hidden = loggedIn;
+    $("share-giver-back").hidden = !(opts.giverEntry || opts.giverCard);
+    $("share-giver-back").textContent = loggedIn ? "回到我自己下單的" : "重新選擇";
+    $("share-giver-submit").textContent = loggedIn ? "查詢他的訂單" : "下一步：登入並查詢";
     $("share-giver-badge").hidden = !giver;
     $("share-gift-message-field").hidden = !giver;
   }
@@ -103,13 +130,24 @@
   async function load() {
     const customer = window.RisuanAccount.getCustomer();
     if (!customer) {
-      try { sessionStorage.setItem("risuan-login-return-to", location.pathname); } catch (e) {}
-      show("share-login");
+      // 還沒登入：先讓他選是自己下單的、還是朋友送的，不要一進來就是登入畫面
+      show("share-choose");
       return;
     }
     show("share-loading");
     giver = null;
+    $("share-empty").querySelector(".share-note").textContent = EMPTY_NOTE;
+    $("share-giver-error").hidden = true;
     loadFeed();
+    // 剛從登入／註冊回來，而且登入前已經填好送禮人資料：直接幫他查
+    const pending = readPending();
+    clearPending();
+    if (pending && pending.mode === "gift" && pending.giver) {
+      $("share-giver-name").value = pending.giver.name;
+      $("share-giver-email").value = pending.giver.email;
+      await lookupGiver(pending.giver.name, pending.giver.email);
+      return;
+    }
     try {
       const data = await window.RisuanAccount.apiFetch("/api/account", {
         method: "POST",
@@ -242,12 +280,29 @@
     const name = $("share-giver-name").value.trim();
     const email = $("share-giver-email").value.trim();
     if (!name || !email) {
-      errorEl.textContent = "請填寫送禮人的姓名和 Email。";
+      errorEl.textContent = "還差一點點，請填寫送禮人的姓名和 Email。";
       errorEl.hidden = false;
+      return;
+    }
+    // 還沒登入：先記起來，去登入或註冊，回來後自動查詢
+    if (!window.RisuanAccount.getCustomer()) {
+      writePending({ mode: "gift", giver: { name, email } });
+      goLogin();
       return;
     }
     const button = $("share-giver-submit");
     button.disabled = true;
+    try {
+      await lookupGiver(name, email);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // 用送禮人的姓名與 Email 查詢，成功就顯示表單，失敗留在送禮人資料卡並顯示原因
+  async function lookupGiver(name, email) {
+    const errorEl = $("share-giver-error");
+    errorEl.hidden = true;
     try {
       const data = await window.RisuanAccount.apiFetch("/api/account", {
         method: "POST",
@@ -266,11 +321,24 @@
       updateSubmit();
       show("share-form");
     } catch (err) {
-      errorEl.textContent = err.message || "查詢失敗，請稍後再試一次。";
+      giver = null;
+      show("share-none", { giverCard: true });
+      errorEl.textContent = err.message || "咦，查詢好像出了一點問題，請稍後再試一次。";
       errorEl.hidden = false;
-    } finally {
-      button.disabled = false;
     }
+  }
+
+  // 沒登入時的選擇
+  $("share-choose-own").addEventListener("click", () => {
+    writePending({ mode: "own" });
+    try { sessionStorage.setItem("risuan-login-return-to", location.pathname); } catch (e) {}
+    show("share-login");
+  });
+  $("share-choose-gift").addEventListener("click", () => show("share-none", { giverEntry: true }));
+  $("share-login-back").addEventListener("click", () => show("share-choose"));
+  $("share-giver-back").addEventListener("click", () => {
+    if (window.RisuanAccount.getCustomer()) load();
+    else show("share-choose");
   });
 
   $("share-giver-reset").addEventListener("click", load);

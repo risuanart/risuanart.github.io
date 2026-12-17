@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../css/cart.css?v=20261121-fix3">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/share.css?v=20261217c">
+  <link rel="stylesheet" href="../css/share.css?v=20261217d">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -126,7 +126,7 @@
 
     <header class="work__intro fade-in">
       <h1 class="work-heading"><span class="inner">分享你的成品</span></h1>
-      <p class="intro">謝謝你完成作品。上傳成品照，寫下給我們的鼓勵或建議，每則分享可以得到 10 點回饋點數，寫得特別用心的，我們還會額外加點。每份材料包可以分享 1 次，剩下幾次會顯示在下方。</p>
+      <p class="intro">謝謝你完成作品！<br>上傳成品照，寫下給我們的鼓勵或建議，每則分享可以得到 10 點回饋點數，寫得特別用心的，我們還會額外加點。<br>每份材料包可以分享 1 次，剩下幾次會顯示在下方。</p>
     </header>
 
     <section class="chapter fade-in share" id="share-root">
@@ -135,10 +135,25 @@
         <p class="share-note">載入中…</p>
       </article>
 
+      <article class="share-card" id="share-choose" hidden>
+        <h2 class="share-card__title">這份材料包是…</h2>
+        <div class="share-choices">
+          <button type="button" class="share-choice" id="share-choose-own">
+            <strong>我自己下單的</strong>
+            <span>用下單時的 Email 登入就能看到</span>
+          </button>
+          <button type="button" class="share-choice" id="share-choose-gift">
+            <strong>朋友送我的</strong>
+            <span>填寫送禮人的資料，我們就能找到這份禮物</span>
+          </button>
+        </div>
+      </article>
+
       <article class="share-card" id="share-login" hidden>
         <h2 class="share-card__title">先登入會員</h2>
-        <p class="share-note">點數會記在你的會員帳號，所以需要先登入。用買材料包時填的 Email 登入，就能看到你買過的材料包。</p>
+        <p class="share-note">點數會記在你的會員帳號，所以需要先登入。用買材料包時填的 Email 登入，就能看到你買過的材料包。第一次使用會自動建立會員，不用設定密碼。</p>
         <a class="share-button share-button--primary" id="share-login-link" href="../account/">登入／加入會員</a>
+        <button type="button" class="share-button" id="share-login-back">重新選擇</button>
       </article>
 
       <article class="share-card" id="share-empty" hidden>
@@ -150,7 +165,7 @@
       <form class="share-card" id="share-form" hidden novalidate>
         <h2 class="share-card__title">上傳你的成品</h2>
 
-        <p class="share-note" id="share-giver-badge" hidden>你正在使用送禮人的訂單名額，次數與他共用。<button type="button" class="share-linkbtn" id="share-giver-reset">改回我自己的訂單</button></p>
+        <p class="share-note" id="share-giver-badge" hidden>這是朋友送你的材料包，放心分享吧！點數會進你自己的帳號，不會影響送禮人的點數，我們也會寄信讓他知道你做得很開心。<button type="button" class="share-linkbtn" id="share-giver-reset">我要用自己下單的</button></p>
 
         <div class="share-fields">
           <label class="confirm-field">
@@ -194,13 +209,14 @@
 
       <article class="share-card" id="share-feed-card" hidden>
         <h2 class="share-card__title">收到你禮物的朋友</h2>
-        <p class="share-note">你送出的材料包，收到的朋友用你的名額分享了作品。</p>
+        <p class="share-note">你送出的材料包，收到的朋友分享了他的作品。</p>
         <ul class="share-feed" id="share-feed-list"></ul>
       </article>
 
       <article class="share-card" id="share-giver-card" hidden>
         <h2 class="share-card__title">這份材料包是朋友送你的？</h2>
-        <p class="share-note">填寫送你材料包的朋友「下單時用的姓名和 Email」，就可以用他那張訂單的名額來分享，點數會進你自己的會員帳號。次數和他共用，不需要任何分享碼。</p>
+        <p class="share-note">填寫送你材料包的朋友「下單時用的姓名和 Email」，我們就能找到這份禮物。點數會進你自己的會員帳號，不需要任何分享碼。</p>
+        <p class="share-note" id="share-giver-hint" hidden>填好之後會請你登入或註冊，回到這裡會自動幫你查詢，不用重填。</p>
         <form id="share-giver-form" novalidate>
           <div class="share-fields">
             <label class="confirm-field">
@@ -213,7 +229,8 @@
             </label>
           </div>
           <p class="share-error" id="share-giver-error" role="alert" hidden></p>
-          <button type="submit" class="share-button" id="share-giver-submit">查詢他的訂單</button>
+          <button type="submit" class="share-button share-button--primary" id="share-giver-submit">查詢他的訂單</button>
+          <button type="button" class="share-button" id="share-giver-back" hidden>重新選擇</button>
         </form>
       </article>
 
@@ -230,7 +247,7 @@
           <li>每一份材料包可以分享 1 次，買 3 份就能分享 3 次，每次選擇是哪一款。</li>
           <li>單買的底板、色沙、工具等，每累積 NT$500 可以再分享 1 次，材料包的金額不計入。</li>
           <li>只計算已付款且沒有退款的訂單，訂單之後若退款，分享的點數也會一併收回。</li>
-          <li>材料包如果是朋友送你的，可以填送禮人下單時的姓名和 Email 來使用他那張訂單的名額，次數與送禮人共用，點數進你自己的帳號；我們會寄信讓送禮人知道。</li>
+          <li>材料包如果是朋友送你的，填寫送禮人下單時的姓名和 Email 就能分享，點數進你自己的帳號，我們也會寄信讓送禮人知道你做得很開心。同一份材料包只有一次分享機會，送禮人和收禮人其中一位分享即可。</li>
         </ul>
       </article>
 
@@ -276,6 +293,6 @@
   <script src="../js/account-widget.js?v=20261121-fix"></script>
   <script src="../js/site-menu.js?v=20261121-fix"></script>
   <script src="../js/scroll-reveal.js?v=20261121-fix"></script>
-  <script src="../js/share-page.js?v=20261217-giver3"></script>
+  <script src="../js/share-page.js?v=20261217-warm"></script>
 </body>
 </html>
