@@ -37,12 +37,12 @@
     views.forEach((v) => { $(v).hidden = v !== id; });
     // 登入後，沒有完成分享的畫面都提供「朋友送的」入口；沒登入選「朋友送的」時也顯示
     const loggedIn = Boolean(window.RisuanAccount.getCustomer());
-    // 已經查到送禮人的訂單、正在用他的名額時，不需要再顯示「這是來自朋友的禮物嗎？」
-    const usingGiverOrder = Boolean(giver) && id === "share-form";
-    $("share-giver-card").hidden = usingGiverOrder || !(opts.giverEntry || opts.giverCard || opts.giverFooter || id === "share-empty" || id === "share-form");
+    // 「這是來自朋友的禮物嗎？」只屬於「朋友送我的」那條路：填送禮人資料、查不到時才顯示。
+    // 走「我自己下單的」那條路時不再另外補入口，避免客人搞不清楚自己在哪一條路上。
+    $("share-giver-card").hidden = !(opts.giverEntry || opts.giverCard);
     $("share-giver-hint").hidden = loggedIn;
     $("share-giver-back").hidden = !(opts.giverEntry || opts.giverCard);
-    $("share-giver-back").textContent = loggedIn ? "回到我自己下單的" : "重新選擇";
+    $("share-giver-back").textContent = "重新選擇";
     $("share-giver-submit").textContent = loggedIn ? "查詢他的訂單" : "下一步：登入並查詢";
     $("share-giver-badge").hidden = !giver;
     $("share-gift-message-field").hidden = !giver;
@@ -176,22 +176,28 @@
     }
   }
 
-  async function load() {
+  // opts.own：客人在「我自己下單的」按鈕上按下去，直接載入自己的訂單
+  async function load(opts = {}) {
     const customer = window.RisuanAccount.getCustomer();
+    giver = null;
     if (!customer) {
       // 還沒登入：先讓他選是自己下單的、還是朋友送的，不要一進來就是登入畫面
       show("share-choose");
       return;
     }
+    const pending = readPending();
+    loadFeed();
+    // 已登入，但還沒選要走哪一條路（也不是剛從登入回來）：先停在選擇畫面
+    if (!opts.own && !pending) {
+      show("share-choose");
+      return;
+    }
     show("share-loading");
-    giver = null;
     $("share-empty").querySelector(".share-note").textContent = EMPTY_NOTE;
     $("share-giver-error").hidden = true;
-    loadFeed();
     // 剛從登入／註冊回來，而且登入前已經填好送禮人資料：直接幫他查
-    const pending = readPending();
     clearPending();
-    if (pending && pending.mode === "gift" && pending.giver) {
+    if (!opts.own && pending && pending.mode === "gift" && pending.giver) {
       $("share-giver-name").value = pending.giver.name;
       $("share-giver-email").value = pending.giver.email;
       await lookupGiver(pending.giver.name, pending.giver.email);
@@ -205,7 +211,7 @@
       rules = data.rules || rules;
       slots = data.slots || [];
       if (!slots.some((s) => s.remaining > 0)) {
-        show(slots.length ? "share-done" : "share-empty", { giverFooter: true });
+        show(slots.length ? "share-done" : "share-empty");
         if (slots.length) {
           $("share-done-text").textContent = "你目前買過的品項，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
           $("share-again").hidden = true;
@@ -306,7 +312,7 @@
   });
 
   $("share-again").addEventListener("click", async () => {
-    if (!giver) return load();
+    if (!giver) return load({ own: true });
     // 繼續用同一位送禮人的名額，不用重填
     const saved = giver;
     try {
@@ -388,18 +394,20 @@
 
   // 沒登入時的選擇
   $("share-choose-own").addEventListener("click", () => {
+    if (window.RisuanAccount.getCustomer()) return load({ own: true });
     writePending({ mode: "own" });
     try { sessionStorage.setItem("risuan-login-return-to", location.pathname); } catch (e) {}
     show("share-login");
   });
   $("share-choose-gift").addEventListener("click", () => show("share-none", { giverEntry: true }));
   $("share-login-back").addEventListener("click", () => show("share-choose"));
-  $("share-giver-back").addEventListener("click", () => {
-    if (window.RisuanAccount.getCustomer()) load();
-    else show("share-choose");
-  });
+  $("share-giver-back").addEventListener("click", () => show("share-choose"));
+  $("share-empty-back").addEventListener("click", () => show("share-choose"));
 
-  $("share-giver-reset").addEventListener("click", () => (preview ? runPreview("form") : load()));
+  $("share-giver-reset").addEventListener("click", () => {
+    giver = null;
+    show("share-choose");
+  });
   $("share-logout").addEventListener("click", async () => {
     try { await window.RisuanAccount.logout(); } catch (err) { /* 登出失敗時保持原狀 */ }
   });
@@ -467,7 +475,7 @@
       case "used-up":
         $("share-done-text").textContent = "你目前買過的品項，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
         $("share-again").hidden = true;
-        show("share-done", { giverFooter: true });
+        show("share-done");
         break;
       case "feed":
         $("share-feed-list").innerHTML = `<li>
