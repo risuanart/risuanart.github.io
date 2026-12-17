@@ -60,6 +60,13 @@
   font-size: 16px;
   text-align: center;
 }
+#sheep-la-danse-guide-page .chapter__step-photo {
+  aspect-ratio: 9 / 16;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 [id="chun-hong"],
 [id="yuan-hua-se"] {
   scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
