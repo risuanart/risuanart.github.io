@@ -118,6 +118,11 @@
 .guide-color-group .chapter__step {
   margin-top: var(--space-4);
 }
+.chapter__step-title-modifier {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--color-text-secondary, #767676);
+}
 
 .guide-quiz__question {
   text-align: center;
