@@ -411,6 +411,7 @@
           productKey: item.productKey,
           name: product ? product.name : item.productKey,
           schemeName: SCHEME_NAMES[item.scheme] || "",
+          scheme: item.scheme || "",
           qty: item.qty,
         };
       });
@@ -421,6 +422,55 @@
       }).catch(() => {});
     }, 2000);
   }
+
+  // 登入後還原購物車：本機購物車是各瀏覽器自己的，換裝置或清除網站資料就空了。
+  // 每次登入（以token區分）只合併一次，避免之後在這台刪掉的商品又被補回來。
+  // 合併規則：兩邊都有的商品取較大數量，只有一邊有的就保留。
+  const CART_RESTORE_KEY = "risuan-cart-restored";
+  let cartRestoring = false;
+  async function restoreMemberCart() {
+    if (cartRestoring) return;
+    const account = window.RisuanAccount;
+    const token = account && typeof account.getToken === "function" ? account.getToken() : null;
+    if (!token) return;
+    const mark = token.slice(-16);
+    try {
+      if (localStorage.getItem(CART_RESTORE_KEY) === mark) return;
+    } catch (e) {}
+    cartRestoring = true;
+    try {
+      const res = await fetch(`${CART_SYNC_API_BASE}/api/account`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "get-cart" }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const remote = Array.isArray(data.items) ? data.items : [];
+      try { localStorage.setItem(CART_RESTORE_KEY, mark); } catch (e) {}
+      const items = readCart();
+      let changed = false;
+      for (const r of remote) {
+        if (!PRODUCTS[r.productKey]) continue;
+        const scheme = r.scheme || "default";
+        const id = [r.productKey, scheme].join("__");
+        const qty = Math.min(99, Math.max(1, Number(r.qty) || 1));
+        const existing = items.find((item) => item.id === id);
+        if (existing) {
+          if (qty > existing.qty) { existing.qty = qty; changed = true; }
+        } else {
+          items.push({ id, productKey: r.productKey, scheme, qty });
+          changed = true;
+        }
+      }
+      if (changed) writeCart(items);
+    } catch (e) {
+    } finally {
+      cartRestoring = false;
+    }
+  }
+  window.addEventListener("load", restoreMemberCart);
+  window.addEventListener("risuan:account-changed", restoreMemberCart);
 
   function mergeItem(items, productKey, scheme, qty) {
     const id = [productKey, scheme].join("__");
