@@ -140,6 +140,11 @@
 
   // 把每個可分享的品項畫成有商品圖的卡片，點選就是選擇；次數用完的也列出來但不能選
   const FREE_ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
+  // 卡片下方的次數說明：材料包「共購買 N 份」，單買品項依金額算
+  function slotMeta(s, available) {
+    if (s.kind === "free") return available ? `單買品項每滿 NT$500 算 1 次，還可分享 ${s.remaining} 次` : "單買品項已分享完";
+    return available ? `共購買 ${s.capacity} 份，還可分享 ${s.remaining} 次` : `共購買 ${s.capacity} 份，已分享完`;
+  }
   function renderSlots() {
     const grid = $("share-slot-grid");
     const hidden = $("share-slot");
@@ -149,7 +154,6 @@
     slots.forEach((s, index) => {
       const available = s.remaining > 0;
       const value = `${s.orderId}|${s.slotKey}`;
-      const date = s.createdAt ? s.createdAt.slice(5, 10).replace("-", "/") : "";
       const name = `${s.label}${s.schemeName ? `（${s.schemeName}）` : ""}`;
       const card = document.createElement("label");
       card.className = "share-slot" + (available ? "" : " is-disabled");
@@ -157,7 +161,7 @@
         <input type="radio" name="share-slot-choice" value="${escapeHtml(value)}" ${available ? "" : "disabled"}>
         <span class="share-slot__img">${s.image ? `<img src="${escapeHtml(s.image)}" alt="" loading="lazy">` : FREE_ICON}</span>
         <span class="share-slot__name">${escapeHtml(name)}</span>
-        <span class="share-slot__meta">${available ? `剩 ${s.remaining} 次` : "已分享完"}　${escapeHtml(date)} 訂單</span>`;
+        <span class="share-slot__meta">${escapeHtml(slotMeta(s, available))}</span>`;
       const radio = card.querySelector("input");
       radio.addEventListener("change", () => { hidden.value = value; });
       grid.appendChild(card);
