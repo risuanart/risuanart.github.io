@@ -472,6 +472,37 @@
   window.addEventListener("load", restoreMemberCart);
   window.addEventListener("risuan:account-changed", restoreMemberCart);
 
+  // 連結帶入優惠碼：IG 私訊的連結加上 ?coupon=CHUN50，客人點進任何一頁就先記住
+  // （localStorage，3 天有效），到購物車頁時自動填入並按下「套用」，客人不用打字。
+  // 折扣碼是否有效、折多少完全由後端判斷，這裡只負責「填入並送去驗證」。
+  const COUPON_PENDING_KEY = "risuan-coupon-pending";
+  const COUPON_PENDING_MS = 3 * 24 * 60 * 60 * 1000;
+  (function capturePendingCoupon() {
+    try {
+      const raw = new URLSearchParams(window.location.search).get("coupon");
+      const code = String(raw || "").trim().toUpperCase();
+      if (/^[A-Z0-9_-]{3,32}$/.test(code)) {
+        localStorage.setItem(COUPON_PENDING_KEY, JSON.stringify({ code, at: Date.now() }));
+      }
+    } catch (e) {}
+  })();
+
+  function applyPendingCoupon() {
+    const input = document.querySelector(".cart-discount__input");
+    const button = document.querySelector(".cart-discount__apply");
+    if (!input || !button || input.value.trim()) return;
+    let pending = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(COUPON_PENDING_KEY) || "null");
+    } catch (e) {}
+    if (!pending || !pending.code || Date.now() - pending.at > COUPON_PENDING_MS) return;
+    input.value = pending.code;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (readCart().length > 0) button.click();
+  }
+  // 等 checkout.js 把「套用」按鈕的處理器掛好再執行
+  window.addEventListener("load", () => setTimeout(applyPendingCoupon, 300));
+
   function mergeItem(items, productKey, scheme, qty) {
     const id = [productKey, scheme].join("__");
     const existing = items.find((item) => item.id === id);
