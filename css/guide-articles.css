@@ -27,23 +27,33 @@
 .guide-lang-toggle {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
   margin-top: var(--space-5);
 }
+.guide-lang-toggle__track {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+}
 .guide-lang-toggle__btn {
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--color-border, currentColor);
-  border-radius: var(--radius-sharp);
+  padding: 7px 20px;
+  border: none;
+  border-radius: 999px;
   background: none;
   font-weight: 600;
   font-size: var(--font-size-sm);
-  color: inherit;
+  color: var(--color-text-secondary, #767676);
   cursor: pointer;
+  transition: background var(--duration-fast, 150ms) var(--ease-standard, ease),
+    color var(--duration-fast, 150ms) var(--ease-standard, ease);
+}
+.guide-lang-toggle__btn:hover:not(.is-active) {
+  color: var(--color-text-primary, #1a1815);
 }
 .guide-lang-toggle__btn.is-active {
-  background: var(--color-surface-black, #1a1a1a);
-  border-color: var(--color-surface-black, #1a1a1a);
-  color: var(--color-surface-light, #fff);
+  background: var(--color-interactive, #4f6b85);
+  color: #fff;
 }
 
 #sheep-la-danse-guide-page .chapter__step-caption--en {
