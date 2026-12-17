@@ -27,6 +27,7 @@
 .share-choice { appearance:none; display:flex; align-items:center; justify-content:center; height:48px; padding:0 var(--space-2); border:0; border-radius:0; background:var(--color-surface-black); color:#fff; font:inherit; font-size:var(--font-size-sm); font-weight:600; letter-spacing:2px; text-align:center; cursor:pointer; }
 .share-choice:hover { opacity:.88; }
 .share-choice:focus-visible { outline:2px solid var(--color-interactive); outline-offset:var(--space-1); }
+#share-choose .share-card__title { text-align:center; margin-bottom:var(--space-4); }
 .share-choice-notes { list-style:none; margin:var(--space-4) 0 0; padding:0; color:var(--color-text-secondary); font-size:var(--font-size-xs); line-height:1.8; }
 .share-choice-notes strong { color:var(--color-text-primary); font-weight:600; }
 .share-linkbtn { appearance:none; border:0; background:none; padding:0 0 0 var(--space-2); font:inherit; color:var(--color-interactive); text-decoration:underline; cursor:pointer; }
