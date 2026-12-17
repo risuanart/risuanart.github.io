@@ -58,7 +58,8 @@
 #sheep-la-danse-guide-page .guide-intro-caption--en,
 #sheep-la-danse-guide-page .guide-quiz__question--en,
 #sheep-la-danse-guide-page .guide-color-title--en,
-#sheep-la-danse-guide-page .guide-color-statement--en {
+#sheep-la-danse-guide-page .guide-color-statement--en,
+#sheep-la-danse-guide-page .guide-color-order__text--en {
   display: none;
 }
 #sheep-la-danse-guide-page .tile__name--en {
@@ -69,6 +70,7 @@
 #sheep-la-danse-guide-page.show-en-captions .guide-quiz__question:not(.guide-quiz__question--en),
 #sheep-la-danse-guide-page.show-en-captions h2.chapter__title:not(.guide-color-title--en),
 #sheep-la-danse-guide-page.show-en-captions .chapter__statement:not(.guide-color-statement--en):not(.guide-quiz__question--en),
+#sheep-la-danse-guide-page.show-en-captions .guide-color-order__text:not(.guide-color-order__text--en),
 #sheep-la-danse-guide-page.show-en-captions .tile__name:not(.tile__name--en) {
   display: none;
 }
@@ -76,11 +78,63 @@
 #sheep-la-danse-guide-page.show-en-captions .guide-intro-caption--en,
 #sheep-la-danse-guide-page.show-en-captions .guide-quiz__question--en,
 #sheep-la-danse-guide-page.show-en-captions .guide-color-title--en,
-#sheep-la-danse-guide-page.show-en-captions .guide-color-statement--en {
+#sheep-la-danse-guide-page.show-en-captions .guide-color-statement--en,
+#sheep-la-danse-guide-page.show-en-captions .guide-color-order__text--en {
   display: block;
 }
 #sheep-la-danse-guide-page.show-en-captions .tile__name--en {
   display: inline;
+}
+
+.guide-color-order {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.guide-color-order__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary, #767676);
+}
+.guide-color-order__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.guide-color-order__list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.guide-color-order__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.guide-color-order__dot--outline {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.guide-color-order__label {
+  font-size: 12px;
+  color: var(--color-text-secondary, #767676);
+}
+
+.chapter__step-color-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-secondary, #767676);
+}
+.chapter__step-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .guide-quiz__question {
