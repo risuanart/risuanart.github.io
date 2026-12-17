@@ -666,7 +666,7 @@
     });
 
 
-    const POINTS_TYPE_LABEL = { signup: "新會員禮", earn: "購物回饋", redeem: "結帳折抵", refund: "訂單取消，點數調整" };
+    const POINTS_TYPE_LABEL = { signup: "新會員禮", earn: "購物回饋", redeem: "結帳折抵", refund: "訂單取消，點數調整", share: "分享成品，謝謝你", "share-bonus": "分享精選獎勵", "share-reverse": "訂單取消，分享點數調整" };
     async function loadPoints() {
       try {
         const data = await window.RisuanAccount.apiFetch("/api/account?action=points");

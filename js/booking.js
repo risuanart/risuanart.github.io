@@ -808,6 +808,7 @@ function normalizeInstagram(value) {
       totalPriceEl.textContent = formatMoney(sum);
     }
     totalDepositEl.textContent = formatMoney(deposit);
+    if (window.RisuanBookingPoints) window.RisuanBookingPoints.setDeposit(kolCode ? 0 : deposit);
     totalBalanceEl.textContent = formatMoney(sum - deposit);
     const piecesEl = document.getElementById('booking-total-pieces');
     if (piecesEl) {
@@ -1314,6 +1315,10 @@ function normalizeInstagram(value) {
     };
     if (groupMode) { payload.groupClass = true; payload.groupType = groupType; }
     if (kolCode) payload.inviteCode = kolCode;
+    // 登入會員折抵預約金的點數（後端會再驗證可用點數與上限）
+    const pointsToUse = window.RisuanBookingPoints ? window.RisuanBookingPoints.getPointsToUse() : 0;
+    const accountToken = pointsToUse > 0 && window.RisuanAccount ? window.RisuanAccount.getToken() : null;
+    if (pointsToUse > 0 && accountToken) payload.pointsToUse = pointsToUse;
 
     submitBtn.disabled = true;
     submitBtn.querySelector("span").textContent = "處理中…";
@@ -1321,7 +1326,7 @@ function normalizeInstagram(value) {
     try {
       const res = await fetch(`${API_BASE}/api/course-booking?action=create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(payload.pointsToUse ? { Authorization: "Bearer " + accountToken } : {}) },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
