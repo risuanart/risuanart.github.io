@@ -95,32 +95,6 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary, #767676);
 }
-.guide-color-order__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-top: var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-.guide-color-order__list li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.guide-color-order__dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-}
-.guide-color-order__dot--outline {
-  border: 1px solid rgba(0, 0, 0, 0.2);
-}
-.guide-color-order__label {
-  font-size: 12px;
-  color: var(--color-text-secondary, #767676);
-}
 
 .chapter__step-color-tag {
   display: inline-flex;
