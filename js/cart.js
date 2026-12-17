@@ -549,6 +549,38 @@
     return total;
   }
 
+  // 春季滿額折扣（2026-12-17起自動套用，不用輸入優惠碼）：含材料包的訂單，
+  // 商品每滿 NT$1,000 折 NT$100，可累折。要跟後端 lib/products.js
+  // orderThresholdDiscount() 的規則一致；實際折抵金額以後端為準，這裡只用來
+  // 在購物車頁提示「已折多少、還差多少」。
+  const THRESHOLD_START = "2026-12-16";
+  const THRESHOLD_END = "2027-01-31";
+  const THRESHOLD_STEP = 1000;
+  const THRESHOLD_OFF = 100;
+  function thresholdInfo() {
+    const today = todayInTaipei();
+    const active = today >= THRESHOLD_START && today <= THRESHOLD_END;
+    const items = readCart();
+    const hasKit = items.some((i) => PRODUCTS[i.productKey] && !PRODUCTS[i.productKey].noEarlyBird);
+    const total = cartTotal();
+    const eligible = active && hasKit;
+    const discount = eligible ? Math.floor(total / THRESHOLD_STEP) * THRESHOLD_OFF : 0;
+    const gap = THRESHOLD_STEP - (total % THRESHOLD_STEP);
+    return { active, hasKit, eligible, total, discount, gap, empty: items.length === 0 };
+  }
+
+  function pointsBonusMessage() {
+    return todayInTaipei() <= "2026-12-25" ? "12/25 前下單，購物回饋點數 2 倍。" : "";
+  }
+
+  function thresholdMessage() {
+    const info = thresholdInfo();
+    if (!info.active) return "";
+    if (info.empty || !info.hasKit) return "含材料包的訂單，商品每滿 NT$1,000 自動折 NT$100，結帳時直接折抵。";
+    if (info.discount === 0) return `再買 NT$${info.gap.toLocaleString()}，結帳自動折 NT$${THRESHOLD_OFF}。`;
+    return `已折 NT$${info.discount.toLocaleString()}，折後小計 NT$${(info.total - info.discount).toLocaleString()}。再買 NT$${info.gap.toLocaleString()}，可再折 NT$${THRESHOLD_OFF}。`;
+  }
+
   function cartTotalOriginal() {
     return readCart().reduce((sum, i) => sum + itemLineTotal(i), 0);
   }
@@ -1128,6 +1160,14 @@
             ? `小計 <s class="price-discount__original">$${original.toLocaleString()}</s> <span class="price-discount__final">$${discounted.toLocaleString()}</span>`
             : `小計 $${discounted.toLocaleString()}`;
       }
+
+      const thresholdNote = document.getElementById("cart-threshold-note");
+      if (thresholdNote) {
+        const msg = [thresholdMessage(), pointsBonusMessage()].filter(Boolean).join("");
+        thresholdNote.textContent = msg;
+        const offerBox = thresholdNote.closest(".cart-discount__offer");
+        if (offerBox) offerBox.hidden = !msg;
+      }
     }
 
     render();
@@ -1160,6 +1200,7 @@
     readCart,
     clearCart,
     cartTotal,
+    thresholdInfo,
 
     addItem,
     importMetaItems,

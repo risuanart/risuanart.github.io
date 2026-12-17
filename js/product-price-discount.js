@@ -69,17 +69,25 @@
       priceEl.dataset.preorderInjected = "1";
     }
 
-    // 早鳥結束後商品頁沒有任何優惠提示，補一行結帳優惠碼說明。
+    // 早鳥結束後商品頁沒有任何優惠提示，補一行滿額自動折扣說明（不用輸入優惠碼）。
     // 只在含材料包的商品頁顯示（加購品單獨買不適用），活動結束後自動不顯示。
     const couponActive = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }) <= "2027-01-31";
     if (couponActive && !product.noEarlyBird && !earlyBirdActive() && !priceEl.dataset.couponInjected) {
       const coupon = document.createElement("p");
       coupon.className = "work-heading__coupon";
-      coupon.textContent = "結帳輸入優惠碼 SPRING1000，每滿 NT$1,000 折 NT$100";
+      coupon.textContent = "含材料包的訂單，每滿 NT$1,000 自動折 NT$100";
       // 放進數量區塊最前面（不新增網格子元素，桌機版面才不會被擠位）。
       const qtyBox = row.parentElement && row.parentElement.querySelector(".work-heading__qty");
       if (!qtyBox) return;
       qtyBox.insertAdjacentElement("afterbegin", coupon);
+      // 12/25（含）前下單，購物回饋點數加倍（後端 lib/points.js earnMultiplier 同一個日期）
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+      if (today <= "2026-12-25") {
+        const bonus = document.createElement("p");
+        bonus.className = "work-heading__coupon";
+        bonus.textContent = "12/25 前下單，購物回饋點數 2 倍";
+        coupon.insertAdjacentElement("afterend", bonus);
+      }
       priceEl.dataset.couponInjected = "1";
     }
   });

@@ -798,7 +798,7 @@
     couponResult.textContent = couponQuote
       ? `優惠碼已套用，折抵 ${formatMoney(couponQuote.thresholdDiscount)}，折後小計 ${formatMoney(couponQuote.itemsTotal)}。`
       : "";
-    renderFreeShipping(freeShippingHint, couponQuote?.itemsTotal ?? window.RisuanCart.cartTotal());
+    renderFreeShipping(freeShippingHint, couponQuote?.itemsTotal ?? (window.RisuanCart.cartTotal() - (window.RisuanCart.thresholdInfo?.().discount || 0)));
   }
 
   function clearCouponQuote() {
