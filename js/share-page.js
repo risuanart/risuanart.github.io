@@ -8,6 +8,7 @@
   const views = ["share-loading", "share-choose", "share-login", "share-empty", "share-form", "share-done"];
   // 預覽模式（?preview=畫面名稱）：不用登入就能看到每一個畫面，全部是示範資料，不會送出任何資料或點數。
   const preview = new URLSearchParams(location.search).get("preview");
+  let previewLoggedIn = true; // 預覽時，哪些畫面算「已登入」（只影響是否顯示目前登入的帳號那一列）
   const PENDING_KEY = "risuan-share-pending";
   const PENDING_MS = 60 * 60 * 1000;
 
@@ -43,6 +44,16 @@
     $("share-giver-submit").textContent = loggedIn ? "查詢他的訂單" : "下一步：登入並查詢";
     $("share-giver-badge").hidden = !giver;
     $("share-gift-message-field").hidden = !giver;
+    updateAccountBar();
+  }
+
+  // 登入後每個畫面都顯示「目前登入哪個帳號」，點數會進這個帳號，也能直接換帳號
+  function updateAccountBar() {
+    const bar = $("share-account-bar");
+    const customer = preview ? (previewLoggedIn ? { email: "demo@example.com" } : null) : window.RisuanAccount.getCustomer();
+    bar.hidden = !customer;
+    if (customer) $("share-account-email").textContent = customer.email;
+    $("share-logout").hidden = Boolean(preview);
   }
 
   function escapeHtml(value) {
@@ -75,6 +86,16 @@
   let loadedFor = null;
 
   function charCount(text) { return Array.from(text).length; }
+
+  // 暱稱跟會員姓名、送禮人姓名一樣（或包含）時，送出前提醒一次，避免不小心公開真名
+  function normalizeName(value) { return String(value || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase(); }
+  function nicknameLooksLikeName(nickname) {
+    const nick = normalizeName(nickname);
+    if (nick.length < 2) return false;
+    const customer = window.RisuanAccount.getCustomer();
+    const names = [customer && customer.name, giver && giver.name].map(normalizeName).filter((n) => n.length >= 2);
+    return names.some((name) => nick === name || nick.includes(name) || name.includes(nick));
+  }
 
   // 前端先把照片縮到最長邊 1280px、JPEG 約 380KB 以內，手機直接上傳原圖會太大。
   function shrink(file, cb) {
@@ -117,16 +138,36 @@
     $("share-submit").disabled = busy > 0;
   }
 
+  // 把每個可分享的品項畫成有商品圖的卡片，點選就是選擇；次數用完的也列出來但不能選
+  const FREE_ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
   function renderSlots() {
-    const select = $("share-slot");
-    select.innerHTML = "";
-    slots.filter((s) => s.remaining > 0).forEach((s) => {
-      const option = document.createElement("option");
-      option.value = `${s.orderId}|${s.slotKey}`;
+    const grid = $("share-slot-grid");
+    const hidden = $("share-slot");
+    grid.innerHTML = "";
+    hidden.value = "";
+    let firstAvailable = null;
+    slots.forEach((s, index) => {
+      const available = s.remaining > 0;
+      const value = `${s.orderId}|${s.slotKey}`;
       const date = s.createdAt ? s.createdAt.slice(5, 10).replace("-", "/") : "";
-      option.textContent = `剩 ${s.remaining} 次｜${s.label}${s.schemeName ? `（${s.schemeName}）` : ""}｜${date} 訂單`;
-      select.appendChild(option);
+      const name = `${s.label}${s.schemeName ? `（${s.schemeName}）` : ""}`;
+      const card = document.createElement("label");
+      card.className = "share-slot" + (available ? "" : " is-disabled");
+      card.innerHTML = `
+        <input type="radio" name="share-slot-choice" value="${escapeHtml(value)}" ${available ? "" : "disabled"}>
+        <span class="share-slot__img">${s.image ? `<img src="${escapeHtml(s.image)}" alt="" loading="lazy">` : FREE_ICON}</span>
+        <span class="share-slot__name">${escapeHtml(name)}</span>
+        <span class="share-slot__meta">${available ? `剩 ${s.remaining} 次` : "已分享完"}　${escapeHtml(date)} 訂單</span>`;
+      const radio = card.querySelector("input");
+      radio.addEventListener("change", () => { hidden.value = value; });
+      grid.appendChild(card);
+      if (available && !firstAvailable) firstAvailable = radio;
     });
+    // 預設選第一個還有次數的品項，客人只有一種可選時就不用再點
+    if (firstAvailable) {
+      firstAvailable.checked = true;
+      hidden.value = firstAvailable.value;
+    }
   }
 
   async function load() {
@@ -215,6 +256,13 @@
     if (charCount(text) < rules.textMin) return setError(`鼓勵或建議至少要 ${rules.textMin} 個字。`);
     if (charCount(text) > rules.textMax) return setError(`鼓勵或建議最多 ${rules.textMax} 個字。`);
     if (!$("share-consent").checked) return setError("請先勾選同意公開展示。");
+    const nickname = $("share-nickname").value.trim();
+    if (nickname && nicknameLooksLikeName(nickname)) {
+      if (!window.confirm(`你填的暱稱「${nickname}」和姓名一樣，公開展示時會顯示這個名字。\n\n確定要使用嗎？按「取消」可以回去修改。`)) {
+        $("share-nickname").focus();
+        return;
+      }
+    }
     const [orderId, slotKey] = $("share-slot").value.split("|");
     const button = $("share-submit");
     button.disabled = true;
@@ -346,6 +394,9 @@
   });
 
   $("share-giver-reset").addEventListener("click", () => (preview ? runPreview("form") : load()));
+  $("share-logout").addEventListener("click", async () => {
+    try { await window.RisuanAccount.logout(); } catch (err) { /* 登出失敗時保持原狀 */ }
+  });
 
   const PREVIEW_STATES = [
     ["choose", "選擇身分"],
@@ -359,8 +410,9 @@
     ["feed", "送禮人看到的朋友名單"],
   ];
   const MOCK_SLOTS = [
-    { orderId: "RS-DEMO", slotKey: "kit:sand-art-fu", label: "春聯砂畫材料包・福星 Starry Fu", schemeName: "", createdAt: "2026-12-10T08:00:00Z", capacity: 2, used: 0, remaining: 2 },
-    { orderId: "RS-DEMO", slotKey: "free", label: "自由創作組合（底板、色沙等單買商品）", schemeName: "", createdAt: "2026-12-10T08:00:00Z", capacity: 1, used: 0, remaining: 1 },
+    { orderId: "RS-DEMO", slotKey: "kit:sand-art-fu", label: "春聯砂畫材料包・福星 Starry Fu", schemeName: "", image: "/assets/images/products/sand-art-fu/sand-art-fu-cutout.webp", createdAt: "2026-12-10T08:00:00Z", capacity: 2, used: 0, remaining: 2 },
+    { orderId: "RS-DEMO", slotKey: "kit:fluid-art-light-red", label: "春聯流動畫材料包（經典紅）", schemeName: "", image: "/assets/images/products/fluid-art/fluid-art-light-cutout-red.webp", createdAt: "2026-12-10T08:00:00Z", capacity: 1, used: 1, remaining: 0 },
+    { orderId: "RS-DEMO", slotKey: "free", label: "自由創作組合（底板、色沙等單買商品）", schemeName: "", image: "", createdAt: "2026-12-10T08:00:00Z", capacity: 1, used: 0, remaining: 1 },
   ];
 
   function runPreview(state) {
@@ -384,6 +436,7 @@
     banner.querySelectorAll("a[data-preview]").forEach((a) => a.classList.toggle("is-current", a.dataset.preview === state));
 
     giver = null;
+    previewLoggedIn = !["choose", "login", "gift-entry"].includes(state);
     $("share-giver-error").hidden = true;
     $("share-feed-card").hidden = true;
     rules = { basePoints: 10, textMin: 10, textMax: 300, maxImages: 3 };

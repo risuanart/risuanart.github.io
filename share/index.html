@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../css/cart.css?v=20261121-fix3">
   <link rel="stylesheet" href="../css/site-menu.css?v=20261121-fix">
   <link rel="stylesheet" href="../css/site-footer.css?v=20261121-fix">
-  <link rel="stylesheet" href="../css/share.css?v=20261217g">
+  <link rel="stylesheet" href="../css/share.css?v=20261217i">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -131,6 +131,8 @@
 
     <section class="chapter fade-in share" id="share-root">
 
+      <p class="share-account" id="share-account-bar" hidden>目前登入的帳號：<strong id="share-account-email"></strong>，點數會進這個帳號。<button type="button" class="share-linkbtn" id="share-logout">換帳號</button></p>
+
       <article class="share-card" id="share-loading">
         <p class="share-note">載入中…</p>
       </article>
@@ -165,39 +167,46 @@
 
         <p class="share-note" id="share-giver-badge" hidden>這是朋友送你的材料包，放心分享吧！點數會進你自己的帳號，不會影響送禮人的點數，我們也會寄信讓他知道你做得很開心。<button type="button" class="share-linkbtn" id="share-giver-reset">我要用自己下單的</button></p>
 
+        <div class="share-privacy" role="note">
+          <div><strong>會公開展示</strong><span>成品照片、暱稱、你寫的鼓勵或建議</span></div>
+          <div><strong>不會公開</strong><span>你的姓名、Email、訂單資料</span></div>
+        </div>
+
         <div class="share-fields">
-          <label class="confirm-field">
-            <span>要分享哪一款</span>
-            <span class="confirm-field__control"><select name="slot" id="share-slot" required></select></span>
-          </label>
+          <div class="confirm-field">
+            <span>要分享哪一款 <em class="share-tag">不公開</em></span>
+            <input type="hidden" id="share-slot">
+            <div class="share-slots" id="share-slot-grid" role="radiogroup" aria-label="要分享哪一款"></div>
+          </div>
 
           <div class="confirm-field">
-            <span>成品照片（1 到 3 張）</span>
+            <span>成品照片（1 到 3 張） <em class="share-tag share-tag--public">公開</em></span>
             <input type="file" id="share-files" accept="image/*" multiple hidden>
             <button type="button" class="share-button" id="share-pick">選擇照片</button>
             <div class="share-previews" id="share-previews" aria-live="polite"></div>
           </div>
 
           <label class="confirm-field">
-            <span>顯示的暱稱（選填）</span>
+            <span>公開顯示的暱稱（選填） <em class="share-tag share-tag--public">公開</em></span>
             <span class="confirm-field__control"><input type="text" id="share-nickname" maxlength="20" placeholder="例如：小明"></span>
+            <small class="share-hint">請不要填真實姓名或 Email。不填的話會顯示為「學員」。</small>
           </label>
 
           <label class="confirm-field">
-            <span>給我們的鼓勵或建議（10 到 300 字）</span>
+            <span>給我們的鼓勵或建議（10 到 300 字） <em class="share-tag share-tag--public">公開</em></span>
             <span class="confirm-field__control"><textarea id="share-text" rows="6" maxlength="300" required placeholder="做的過程順利嗎？有哪裡覺得好用，或是希望我們改進？"></textarea></span>
             <small class="share-counter" id="share-counter">0 / 300</small>
           </label>
 
           <label class="confirm-field" id="share-gift-message-field" hidden>
-            <span>想對送禮人說的話（選填，最多 200 字）</span>
+            <span>想對送禮人說的話（選填，最多 200 字） <em class="share-tag">不公開</em></span>
             <span class="confirm-field__control"><textarea id="share-gift-message" rows="3" maxlength="200" placeholder="例如：謝謝你送我這份禮物，做的時候一直想到你。"></textarea></span>
-            <small class="share-counter">送禮人會收到通知，看到你的暱稱、Email 和這段話。</small>
+            <small class="share-counter">只有送禮人會收到通知，看到你的暱稱、Email 和這段話，其他人都看不到。</small>
           </label>
 
           <label class="share-consent">
             <input type="checkbox" id="share-consent">
-            <span>我同意日宣繪畫室在官網與社群公開展示我上傳的照片與文字（只顯示暱稱）。</span>
+            <span>我同意日宣繪畫室在官網與社群公開展示我上傳的照片、暱稱與文字，不會顯示我的姓名與 Email。個資的使用方式請見<a href="../privacy/" target="_blank" rel="noopener">隱私權政策</a>。</span>
           </label>
         </div>
 
@@ -214,15 +223,16 @@
       <article class="share-card" id="share-giver-card" hidden>
         <h2 class="share-card__title">這是來自朋友的禮物嗎？</h2>
         <p class="share-note">填寫送禮人「下單時用的姓名和 Email」，我們就能找到這份訂單。<br>分享後點數會進你自己的會員帳號。</p>
+        <p class="share-note"><strong>這裡填的是送禮人的真實資料，只用來確認訂單，不會公開，也不會出現在你的分享裡。</strong>公開時顯示的是你之後自己取的暱稱。</p>
         <p class="share-note" id="share-giver-hint" hidden>填好之後會請你登入或註冊，回到這裡會自動幫你查詢。</p>
         <form id="share-giver-form" novalidate>
           <div class="share-fields">
             <label class="confirm-field">
-              <span>送禮人的姓名</span>
+              <span>送禮人的姓名 <em class="share-tag">不公開</em></span>
               <span class="confirm-field__control"><input type="text" id="share-giver-name" maxlength="40" autocomplete="off" required></span>
             </label>
             <label class="confirm-field">
-              <span>送禮人下單用的 Email</span>
+              <span>送禮人下單用的 Email <em class="share-tag">不公開</em></span>
               <span class="confirm-field__control"><input type="email" id="share-giver-email" maxlength="254" autocomplete="off" required></span>
             </label>
           </div>
@@ -291,6 +301,6 @@
   <script src="../js/account-widget.js?v=20261121-fix"></script>
   <script src="../js/site-menu.js?v=20261121-fix"></script>
   <script src="../js/scroll-reveal.js?v=20261121-fix"></script>
-  <script src="../js/share-page.js?v=20261217-preview"></script>
+  <script src="../js/share-page.js?v=20261217-privacy"></script>
 </body>
 </html>
