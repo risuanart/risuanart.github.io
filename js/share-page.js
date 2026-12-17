@@ -160,7 +160,7 @@
       if (!slots.some((s) => s.remaining > 0)) {
         show(slots.length ? "share-done" : "share-empty");
         if (slots.length) {
-          $("share-done-text").textContent = "你目前買過的項目，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
+          $("share-done-text").textContent = "你目前買過的品項，分享次數都已經用完了。之後再買材料包，就會有新的分享次數。";
           $("share-again").hidden = true;
         }
         return;
@@ -352,7 +352,7 @@
     ["login", "登入（自己下單）"],
     ["gift-entry", "朋友送的：填送禮人資料"],
     ["gift-error", "找不到送禮人"],
-    ["empty", "沒有可分享的項目"],
+    ["empty", "沒有可分享的品項"],
     ["form", "上傳表單（自己下單）"],
     ["form-gift", "上傳表單（朋友送的）"],
     ["done", "送出後的感謝畫面"],
