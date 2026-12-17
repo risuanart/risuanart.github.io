@@ -18,3 +18,28 @@
   .guide-color-intro { flex-direction: column; align-items: stretch; }
   .guide-color-intro .demo-video { margin: 0 auto; }
 }
+
+.guide-jump-nav {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.guide-jump-nav__link {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: var(--radius-sharp);
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+  transition: background var(--duration-fast, 150ms) var(--ease-standard, ease);
+}
+.guide-jump-nav__link:hover,
+.guide-jump-nav__link:focus-visible {
+  background: var(--color-surface-tint, rgba(0, 0, 0, 0.05));
+}
+[id="chun-hong"],
+[id="yuan-hua-se"] {
+  scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4));
+}
