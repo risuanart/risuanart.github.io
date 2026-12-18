@@ -171,6 +171,9 @@
 .guide-color-group .chapter__step {
   margin-top: var(--space-4);
 }
+.guide-material-intro + .guide-color-group__heading {
+  margin-top: var(--space-6);
+}
 .chapter__step-title-modifier {
   font-size: 0.6em;
   font-weight: 500;
