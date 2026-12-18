@@ -165,7 +165,7 @@
 
 
     const discountTagline = discountActive
-      ? `<p class="shop-card__discount-tagline">${product.earlyBirdTagline || cart.EARLY_BIRD_TAGLINE}</p>`
+      ? `<p class="shop-card__discount-tagline">${(cart.secondPreorderActive() ? cart.EARLY_BIRD_TAGLINE : product.earlyBirdTagline || cart.EARLY_BIRD_TAGLINE)}</p>`
       : "";
 
 

@@ -176,9 +176,18 @@
   function todayInTaipei() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   }
+  function secondPreorderActive() {
+    const date = todayInTaipei();
+    return date >= "2026-12-18" && date <= "2026-12-25";
+  }
+
   function earlyBirdPrice(value) {
     const product = typeof value === "object" ? value : null;
     const price = product ? product.price : value;
+    if (product && secondPreorderActive() && product.preorder && !product.noEarlyBird) {
+      const discounted = Math.round(price * 0.9);
+      return { discounted, amount: price - discounted };
+    }
     if (!price || (product && product.noEarlyBird) || todayInTaipei() > EARLY_BIRD_CUTOFF) return { discounted: price, amount: 0 };
     const discounted = product && product.earlyBirdPrice != null ? product.earlyBirdPrice : Math.round(price * EARLY_BIRD_RATE);
     return { discounted, amount: price - discounted };
@@ -186,7 +195,10 @@
 
   function itemLineTotalDiscounted(item) {
     const unit = itemUnitPrice(item);
-    return earlyBirdPrice(PRODUCTS[item.productKey] || unit).discounted * item.qty;
+    const product = PRODUCTS[item.productKey];
+    const price = earlyBirdPrice(product || unit);
+    if (secondPreorderActive()) return (unit - price.amount) * item.qty;
+    return price.discounted * item.qty;
   }
 
   function priceDiscountHTMLPlain(value, qty) {
@@ -198,10 +210,10 @@
     return `<s class="price-discount__original">$${originalTotal.toLocaleString()}</s> <span class="price-discount__final">$${discountedTotal.toLocaleString()}</span>`;
   }
 
-  const EARLY_BIRD_TAGLINE = "EARLY BIRD · 早鳥優惠價";
+  const EARLY_BIRD_TAGLINE = secondPreorderActive() ? "第二批追加預購 · 9 折" : "EARLY BIRD · 早鳥優惠價";
 
   function earlyBirdActive() {
-    return todayInTaipei() <= EARLY_BIRD_CUTOFF;
+    return secondPreorderActive() || todayInTaipei() <= EARLY_BIRD_CUTOFF;
   }
 
   const SCHEME_IMAGES = {
@@ -585,7 +597,7 @@
   // orderThresholdDiscount() 的規則一致；實際折抵金額以後端為準，這裡只用來
   // 在購物車頁提示「已折多少、還差多少」。
   const THRESHOLD_START = "2026-12-16";
-  const THRESHOLD_END = "2027-01-31";
+  const THRESHOLD_END = "2026-12-17";
   const THRESHOLD_STEP = 1000;
   const THRESHOLD_OFF = 100;
   function thresholdInfo() {
@@ -606,6 +618,7 @@
 
   function thresholdMessage() {
     const info = thresholdInfo();
+    if (secondPreorderActive()) return "春聯材料包第二批追加預購 9 折，12/25 截單。";
     if (!info.active) return "";
     if (info.empty || !info.hasKit) return "含材料包的訂單，商品每滿 NT$1,000 自動折 NT$100，結帳時直接折抵。";
     if (info.discount === 0) return `再買 NT$${info.gap.toLocaleString()}，結帳自動折 NT$${THRESHOLD_OFF}。`;
@@ -1100,7 +1113,7 @@
 
     const discountActive = product.price && !product.noEarlyBird && earlyBirdActive();
     const cornerBadge = discountActive ? `<span class="discount-badge-corner discount-badge-corner--standalone">SALE</span>` : "";
-    const discountTagline = discountActive ? `<p class="cart-item__discount-tagline">${product.earlyBirdTagline || EARLY_BIRD_TAGLINE}</p>` : "";
+    const discountTagline = discountActive ? `<p class="cart-item__discount-tagline">${(secondPreorderActive() ? EARLY_BIRD_TAGLINE : product.earlyBirdTagline || EARLY_BIRD_TAGLINE)}</p>` : "";
     li.innerHTML = `
       <a class="cart-item__thumb-link" href="${productUrl}">
         ${thumbHTML(item, "cart-item__thumb")}${cornerBadge}
@@ -1210,6 +1223,13 @@
   }
 
   function init() {
+    if (secondPreorderActive()) {
+      const promo = document.querySelector(".promo-bar__msg");
+      if (promo?.textContent.trim() === "材料包開放預購中") {
+        promo.textContent = "春聯材料包第二批追加預購｜12/25 截單";
+      }
+      document.querySelectorAll("[data-second-preorder]").forEach((element) => { element.hidden = false; });
+    }
     updateBadges();
     initColorHint();
     const buyQty = initBuyQty();
@@ -1240,6 +1260,7 @@
     flyToCart,
     earlyBirdPrice,
     earlyBirdActive,
+    secondPreorderActive,
     priceDiscountHTMLPlain,
     EARLY_BIRD_TAGLINE,
     PREORDER_NOTE,
