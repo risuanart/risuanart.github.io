@@ -121,6 +121,20 @@
   .guide-step-pair .chapter__step-photo { margin-top: var(--space-4); }
 }
 
+.guide-step-media--desktop {
+  display: flex;
+  gap: var(--space-4);
+}
+.guide-step-media--desktop .chapter__step-photo {
+  flex: 1;
+}
+@media (max-width: 700px) {
+  .guide-step-media--desktop { display: none; }
+}
+@media (min-width: 701px) {
+  .guide-step-media--mobile { display: none; }
+}
+
 .guide-step-group__label {
   margin-top: var(--space-6);
   font-size: var(--font-size-xs, 12px);
