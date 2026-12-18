@@ -853,9 +853,23 @@
   function initCartEditView() {
     if (!checkoutBtn || !window.RisuanCart) return;
 
+    const restock = document.createElement("button");
+    restock.type = "button";
+    restock.className = "work__cta";
+    restock.textContent = "春聯材料包已售完・我有興趣";
+    restock.hidden = true;
+    restock.addEventListener("click", window.RisuanCart.openRestockSignup);
+    checkoutBtn.insertAdjacentElement("afterend", restock);
+
     function updateButtonState() {
-      const hasItems = window.RisuanCart.readCart().length > 0;
-      checkoutBtn.disabled = !hasItems;
+      const items = window.RisuanCart.readCart();
+      const hasItems = items.length > 0;
+      const soldOut = items.some(({ productKey }) => window.RisuanCart.springKitSoldOut(productKey));
+      checkoutBtn.disabled = !hasItems || soldOut;
+      checkoutBtn.hidden = soldOut;
+      restock.hidden = !soldOut;
+      if (soldOut) showCheckoutError("請先移除已售完的材料包，再結帳購物車裡的其他商品。");
+      else if (checkoutErrorEl?.textContent.startsWith("請先移除已售完")) hideCheckoutError();
       if (hasItems) renderCartOffer();
     }
 

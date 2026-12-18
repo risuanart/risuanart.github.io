@@ -1,8 +1,7 @@
 (function () {
-  const coupon = document.getElementById("spring-coupon");
-  const couponActive = coupon && Date.now() < Date.parse(coupon.dataset.expiresAt);
+  const couponActive = window.RisuanCart?.secondPreorderActive() === true;
   const seenKey = "risuan-material-offer-2026";
-  const couponSeenKey = "risuan-spring-coupon-2026";
+  const couponSeenKey = "risuan-second-preorder-2026";
   const dialog = document.createElement("dialog");
   if (typeof dialog.showModal !== "function") return;
 
@@ -21,9 +20,8 @@
       <button class="material-offer__close" type="submit" aria-label="關閉優惠資訊" autofocus>×</button>
     </form>
     ${couponActive ? `
-      <h2 id="material-offer-title">材料包購物優惠</h2>
-      <p>含材料包的訂單，商品每滿 <strong>NT$1,000</strong> 結帳自動折 <strong>NT$100</strong>，不用輸入優惠碼。</p>
-      ${Date.now() < Date.parse("2026-12-26T00:00:00+08:00") ? "<p>12/25 前下單，購物回饋點數 <strong>2 倍</strong>。</p>" : ""}
+      <h2 id="material-offer-title">春聯材料包第二批追加預購</h2>
+      <p><strong>12/25 截單</strong>，指定材料包自動享 <strong>9 折</strong>，預計 1/20 出貨。</p>
       <a class="material-offer__link" href="/account/">登入／加入會員，領 50 點新會員禮</a>
     ` : `
       <h2 id="material-offer-title">材料包購物優惠</h2>

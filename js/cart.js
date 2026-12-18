@@ -171,14 +171,25 @@
   const EARLY_BIRD_CUTOFF = "2026-12-15";
   const EARLY_BIRD_RATE = 0.85;
 
-  const PREORDER_NOTE = "預購・2027 年 1/15 陸續出貨";
-  const PREORDER_NOTE_SHORT = "預購・1/15 出貨";
+  const SPRING_STOCK_OPEN = false;
+  const springStockClosed = () => todayInTaipei() > "2026-12-25" && !SPRING_STOCK_OPEN;
+  const PREORDER_NOTE = springStockClosed() ? "第二批已售完" : "預購・預計 2027 年 1/20 出貨";
+  const PREORDER_NOTE_SHORT = springStockClosed() ? "第二批已售完" : "預購・預計 1/20 出貨";
   function todayInTaipei() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   }
+  function secondPreorderActive() {
+    const date = todayInTaipei();
+    return date >= "2026-12-18" && date <= "2026-12-25";
+  }
+
   function earlyBirdPrice(value) {
     const product = typeof value === "object" ? value : null;
     const price = product ? product.price : value;
+    if (product && secondPreorderActive() && product.preorder && !product.noEarlyBird) {
+      const discounted = Math.round(price * 0.9);
+      return { discounted, amount: price - discounted };
+    }
     if (!price || (product && product.noEarlyBird) || todayInTaipei() > EARLY_BIRD_CUTOFF) return { discounted: price, amount: 0 };
     const discounted = product && product.earlyBirdPrice != null ? product.earlyBirdPrice : Math.round(price * EARLY_BIRD_RATE);
     return { discounted, amount: price - discounted };
@@ -186,7 +197,10 @@
 
   function itemLineTotalDiscounted(item) {
     const unit = itemUnitPrice(item);
-    return earlyBirdPrice(PRODUCTS[item.productKey] || unit).discounted * item.qty;
+    const product = PRODUCTS[item.productKey];
+    const price = earlyBirdPrice(product || unit);
+    if (secondPreorderActive()) return (unit - price.amount) * item.qty;
+    return price.discounted * item.qty;
   }
 
   function priceDiscountHTMLPlain(value, qty) {
@@ -198,10 +212,10 @@
     return `<s class="price-discount__original">$${originalTotal.toLocaleString()}</s> <span class="price-discount__final">$${discountedTotal.toLocaleString()}</span>`;
   }
 
-  const EARLY_BIRD_TAGLINE = "EARLY BIRD · 早鳥優惠價";
+  const EARLY_BIRD_TAGLINE = secondPreorderActive() ? "第二批追加預購 · 9 折" : "EARLY BIRD · 早鳥優惠價";
 
   function earlyBirdActive() {
-    return todayInTaipei() <= EARLY_BIRD_CUTOFF;
+    return secondPreorderActive() || todayInTaipei() <= EARLY_BIRD_CUTOFF;
   }
 
   const SCHEME_IMAGES = {
@@ -585,7 +599,7 @@
   // orderThresholdDiscount() 的規則一致；實際折抵金額以後端為準，這裡只用來
   // 在購物車頁提示「已折多少、還差多少」。
   const THRESHOLD_START = "2026-12-16";
-  const THRESHOLD_END = "2027-01-31";
+  const THRESHOLD_END = "2026-12-17";
   const THRESHOLD_STEP = 1000;
   const THRESHOLD_OFF = 100;
   function thresholdInfo() {
@@ -600,12 +614,9 @@
     return { active, hasKit, eligible, total, discount, gap, empty: items.length === 0 };
   }
 
-  function pointsBonusMessage() {
-    return todayInTaipei() <= "2026-12-25" ? "12/25 前下單，購物回饋點數 2 倍。" : "";
-  }
-
   function thresholdMessage() {
     const info = thresholdInfo();
+    if (secondPreorderActive()) return "春聯材料包第二批追加預購 9 折，12/25 截單。";
     if (!info.active) return "";
     if (info.empty || !info.hasKit) return "含材料包的訂單，商品每滿 NT$1,000 自動折 NT$100，結帳時直接折抵。";
     if (info.discount === 0) return `再買 NT$${info.gap.toLocaleString()}，結帳自動折 NT$${THRESHOLD_OFF}。`;
@@ -875,8 +886,75 @@
     });
   }
 
+  function springKitSoldOut(productKey) {
+    return springStockClosed() && PRODUCTS[productKey]?.preorder === true;
+  }
+
+  function openRestockSignup() {
+    let dialog = document.getElementById("spring-restock-signup");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "spring-restock-signup";
+      dialog.className = "material-offer material-offer--restock";
+      dialog.setAttribute("aria-labelledby", "spring-restock-title");
+      dialog.innerHTML = `
+        <form method="dialog"><button class="material-offer__close" aria-label="關閉">×</button></form>
+        <h2 id="spring-restock-title">春聯材料包補貨通知</h2>
+        <p>留下 Email，現貨開賣時我們會寄信通知你。</p>
+        <form data-restock-form>
+          <label for="spring-restock-email">Email</label>
+          <input id="spring-restock-email" name="email" type="email" autocomplete="email" required maxlength="254">
+          <button class="material-offer__link" type="submit">登記補貨通知</button>
+          <p class="material-offer__status" role="status"></p>
+        </form>`;
+      document.body.append(dialog);
+      const form = dialog.querySelector("[data-restock-form]");
+      const button = form.querySelector("button");
+      const status = form.querySelector("[role=status]");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        status.textContent = "登記中…";
+        try {
+          const response = await fetch("https://risuan-checkout.vercel.app/api/start-checkout?action=spring-restock", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: form.elements.email.value }),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error);
+          form.reset();
+          status.textContent = "登記成功！現貨開賣時會寄信給你。";
+        } catch (error) {
+          status.textContent = error.message || "目前無法登記，請稍後再試。";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function replaceSoldOutButton(button) {
+    if (!springKitSoldOut(button.dataset.product)) return false;
+    if (button.parentElement?.querySelector("[data-spring-restock-button]")) {
+      button.remove();
+      return true;
+    }
+    const replacement = document.createElement("button");
+    replacement.dataset.springRestockButton = "";
+    replacement.type = "button";
+    replacement.className = "work__cta";
+    replacement.style.cssText = "width:auto;max-width:100%;min-height:44px;white-space:normal";
+    replacement.textContent = "售完・我有興趣";
+    replacement.addEventListener("click", openRestockSignup);
+    button.replaceWith(replacement);
+    return true;
+  }
+
   function initAddToCart(buyQty) {
     document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
+      if (replaceSoldOutButton(btn)) return;
       const label = btn.querySelector(".work__cta-label");
       const svg = btn.querySelector("svg");
       const originalLabel = label ? label.textContent : null;
@@ -940,6 +1018,7 @@
   function initBuyNow(buyQty) {
     const CHECKOUT_API_BASE = "https://risuan-checkout.vercel.app";
     document.querySelectorAll("[data-buy-now]").forEach((btn) => {
+      if (replaceSoldOutButton(btn)) return;
       const originalLabel = btn.textContent;
       btn.addEventListener("click", async () => {
 
@@ -1100,7 +1179,7 @@
 
     const discountActive = product.price && !product.noEarlyBird && earlyBirdActive();
     const cornerBadge = discountActive ? `<span class="discount-badge-corner discount-badge-corner--standalone">SALE</span>` : "";
-    const discountTagline = discountActive ? `<p class="cart-item__discount-tagline">${product.earlyBirdTagline || EARLY_BIRD_TAGLINE}</p>` : "";
+    const discountTagline = discountActive ? `<p class="cart-item__discount-tagline">${(secondPreorderActive() ? EARLY_BIRD_TAGLINE : product.earlyBirdTagline || EARLY_BIRD_TAGLINE)}</p>` : "";
     li.innerHTML = `
       <a class="cart-item__thumb-link" href="${productUrl}">
         ${thumbHTML(item, "cart-item__thumb")}${cornerBadge}
@@ -1194,7 +1273,7 @@
 
       const thresholdNote = document.getElementById("cart-threshold-note");
       if (thresholdNote) {
-        const msg = [thresholdMessage(), pointsBonusMessage()].filter(Boolean).join("");
+        const msg = thresholdMessage();
         thresholdNote.textContent = msg;
         const offerBox = thresholdNote.closest(".cart-discount__offer");
         if (offerBox) offerBox.hidden = !msg;
@@ -1210,6 +1289,19 @@
   }
 
   function init() {
+    if (springStockClosed()) {
+      const promo = document.querySelector(".promo-bar__msg");
+      if (promo?.textContent.trim() === "材料包開放預購中") {
+        promo.textContent = "第二批春聯材料包已售完・可登記補貨通知";
+      }
+    }
+    if (secondPreorderActive()) {
+      const promo = document.querySelector(".promo-bar__msg");
+      if (promo?.textContent.trim() === "材料包開放預購中") {
+        promo.textContent = "春聯材料包第二批追加預購｜12/25 截單";
+      }
+      document.querySelectorAll("[data-second-preorder]").forEach((element) => { element.hidden = false; });
+    }
     updateBadges();
     initColorHint();
     const buyQty = initBuyQty();
@@ -1240,6 +1332,9 @@
     flyToCart,
     earlyBirdPrice,
     earlyBirdActive,
+    secondPreorderActive,
+    springKitSoldOut,
+    openRestockSignup,
     priceDiscountHTMLPlain,
     EARLY_BIRD_TAGLINE,
     PREORDER_NOTE,
