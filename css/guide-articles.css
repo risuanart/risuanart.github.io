@@ -135,6 +135,20 @@
   .guide-step-media--mobile { display: none; }
 }
 
+.guide-material-intro {
+  margin-top: var(--space-4);
+}
+.guide-material-intro img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-sharp);
+}
+.guide-material-intro .chapter__step-caption:first-of-type {
+  margin-top: var(--space-3);
+}
+
 .guide-step-group__label {
   margin-top: var(--space-6);
   font-size: var(--font-size-xs, 12px);
