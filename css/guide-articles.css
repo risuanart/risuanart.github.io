@@ -28,6 +28,8 @@
   .guide-color-intro { flex-direction: column; align-items: stretch; }
   .guide-color-intro .demo-video { margin: 0 auto; }
   .guide-color-cutout { display: none; }
+  .guide-color-intro__text { text-align: center; }
+  .guide-color-order .color-swatches { justify-content: center; }
 }
 
 #sheep-la-danse-guide-page .chapter__intro,
