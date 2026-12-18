@@ -12,9 +12,21 @@
 .guide-color-intro .demo-video { margin: 0; flex: 0 0 220px; }
 .guide-color-intro__text { flex: 1; min-width: 240px; }
 .guide-color-intro__text .chapter__title { margin-top: 0; }
+.guide-color-subtitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#chun-hong .guide-color-subtitle { color: var(--swatch-artist-sheep-red-wine-red); }
+#yuan-hua-se .guide-color-subtitle { color: var(--swatch-artist-sheep-blue-lake-blue); }
+.guide-color-cutout { margin: 0; flex: 0 0 160px; min-width: 0; }
+.guide-color-cutout img { display: block; width: 100%; max-width: 160px; }
 @media (max-width: 700px) {
   .guide-color-intro { flex-direction: column; align-items: stretch; }
   .guide-color-intro .demo-video { margin: 0 auto; }
+  .guide-color-cutout { flex: 0 0 auto; max-width: 220px; margin: 0 auto; }
 }
 
 #sheep-la-danse-guide-page .chapter__intro,
