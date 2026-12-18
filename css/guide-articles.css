@@ -110,6 +110,10 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary, #767676);
 }
+.guide-color-order__hint {
+  margin-top: var(--space-1);
+  font-style: italic;
+}
 
 .guide-step-pair {
   display: flex;
