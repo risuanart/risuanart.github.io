@@ -173,8 +173,8 @@
 
   const SPRING_STOCK_OPEN = false;
   const springStockClosed = () => todayInTaipei() > "2026-12-25" && !SPRING_STOCK_OPEN;
-  const PREORDER_NOTE = springStockClosed() ? "第二批已售完" : "預購・2027 年 1/15 陸續出貨";
-  const PREORDER_NOTE_SHORT = springStockClosed() ? "第二批已售完" : "預購・1/15 出貨";
+  const PREORDER_NOTE = springStockClosed() ? "第二批已售完" : "預購・預計 2027 年 1/20 出貨";
+  const PREORDER_NOTE_SHORT = springStockClosed() ? "第二批已售完" : "預購・預計 1/20 出貨";
   function todayInTaipei() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   }
