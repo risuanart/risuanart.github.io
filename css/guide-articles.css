@@ -174,12 +174,27 @@
 }
 .guide-color-group__heading {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  text-align: center;
+}
+.guide-color-group__heading-zh {
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-base, 16px);
+  font-size: calc(var(--font-size-base, 16px) * 1.3);
   font-weight: 700;
   color: var(--color-text-primary, #1a1815);
+}
+.guide-color-group__heading-en {
+  font-family: "Open Sans", sans-serif;
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #767676);
 }
 .guide-color-group .chapter__step {
   margin-top: var(--space-4);
