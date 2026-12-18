@@ -11,13 +11,23 @@
 }
 .guide-color-intro .demo-video { margin: 0; flex: 0 0 220px; }
 .guide-color-intro__text { flex: 1; min-width: 240px; }
-.guide-color-intro__text .chapter__title { margin-top: 0; }
+.guide-color-intro__text .chapter__title {
+  margin-top: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.guide-color-intro__text .chapter__statement {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
 .guide-color-cutout { margin: 0; flex: 0 0 110px; min-width: 0; }
 .guide-color-cutout img { display: block; width: 100%; max-width: 110px; }
 @media (max-width: 700px) {
   .guide-color-intro { flex-direction: column; align-items: stretch; }
   .guide-color-intro .demo-video { margin: 0 auto; }
-  .guide-color-cutout { flex: 0 0 auto; max-width: 160px; margin: 0 auto; }
+  .guide-color-cutout { display: none; }
 }
 
 #sheep-la-danse-guide-page .chapter__intro,
@@ -233,7 +243,7 @@
 .guide-quiz__tile img {
   display: block;
   width: 82%;
-  margin: var(--space-4) auto 0;
+  margin: var(--space-3) auto 0;
   aspect-ratio: 1 / 1;
   object-fit: contain;
 }
