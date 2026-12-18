@@ -899,18 +899,17 @@
     if (!dialog) {
       dialog = document.createElement("dialog");
       dialog.id = "spring-restock-signup";
-      dialog.className = "material-offer";
+      dialog.className = "material-offer material-offer--restock";
       dialog.setAttribute("aria-labelledby", "spring-restock-title");
-      dialog.style.maxWidth = "min(26rem, calc(100vw - 2rem))";
       dialog.innerHTML = `
         <form method="dialog"><button class="material-offer__close" aria-label="關閉">×</button></form>
         <h2 id="spring-restock-title">春聯材料包補貨通知</h2>
         <p>留下 Email，現貨開賣時我們會寄信通知你。</p>
         <form data-restock-form>
           <label for="spring-restock-email">Email</label>
-          <input id="spring-restock-email" name="email" type="email" autocomplete="email" required maxlength="254" style="width:100%;min-height:44px">
+          <input id="spring-restock-email" name="email" type="email" autocomplete="email" required maxlength="254">
           <button class="material-offer__link" type="submit">登記補貨通知</button>
-          <p role="status"></p>
+          <p class="material-offer__status" role="status"></p>
         </form>`;
       document.body.append(dialog);
       const form = dialog.querySelector("[data-restock-form]");
