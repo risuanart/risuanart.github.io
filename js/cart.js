@@ -37,8 +37,8 @@
     "sand-art-extra-color": { name: "漸層沙・自選色", price: 150, category: "sand-art", tagline: "12 組漸層色任選，材料更齊全", noEarlyBird: true },
     "sand-art-sticker-only": { name: "純貼紙加購・單款", price: 0, category: "sand-art", hasVariant: false, hidden: true, noEarlyBird: true },
 
-    "sand-art-frame-15": { name: "沙畫加購相框・15×15cm", shortName: "相框 15×15cm", price: 150, category: "sand-art", hasVariant: false, tagline: "內徑 15×15cm，木質畫框，讓作品直接上牆", noEarlyBird: true },
-    "sand-art-frame-20": { name: "沙畫加購相框・20×20cm", shortName: "相框 20×20cm", price: 199, category: "sand-art", hasVariant: false, tagline: "內徑 20×20cm，木質畫框，讓作品直接上牆", noEarlyBird: true },
+    "sand-art-frame-15": { name: "沙畫加購相框・15×15cm", shortName: "相框 15×15cm", price: 150, category: "sand-art", hasVariant: false, tagline: "內徑 15×15cm，木質畫框，讓作品直接上牆", noEarlyBird: true, soldOut: true },
+    "sand-art-frame-20": { name: "沙畫加購相框・20×20cm", shortName: "相框 20×20cm", price: 199, category: "sand-art", hasVariant: false, tagline: "內徑 20×20cm，木質畫框，讓作品直接上牆", noEarlyBird: true, soldOut: true },
 
     "sand-art-24color": { name: "砂畫・24色任選組", price: 400, category: "sand-art", tagline: "24 色單組，A／B／C 任選一組", noEarlyBird: true },
     "sand-art-24color-bundle": { name: "砂畫・24色任選組（72色全組）", shortName: "72色全組", price: 950, category: "sand-art", hasVariant: false, tagline: "A＋B＋C 一次買齊 72 色，比分開買三組更划算", noEarlyBird: true },
@@ -465,7 +465,7 @@
       const items = readCart();
       let changed = false;
       for (const r of remote) {
-        if (!PRODUCTS[r.productKey]) continue;
+        if (!PRODUCTS[r.productKey] || productSoldOut(r.productKey)) continue;
         const scheme = r.scheme || "default";
         const id = [r.productKey, scheme].join("__");
         const qty = Math.min(99, Math.max(1, Number(r.qty) || 1));
@@ -517,6 +517,67 @@
   // 等 checkout.js 把「套用」按鈕的處理器掛好再執行
   window.addEventListener("load", () => setTimeout(applyPendingCoupon, 300));
 
+  // 商品標示 soldOut 時一律不能加入購物車（相框 2026-12-18 起售完）
+  function productSoldOut(productKey) {
+    return Boolean(PRODUCTS[productKey] && PRODUCTS[productKey].soldOut === true);
+  }
+
+  // 頁面上所有該商品的購買入口都改成「售完」：加入購物車、直接購買、加購清單的勾選、尺寸價格。
+  // 加購清單與商品總覽是用 JS 動態產生的，所以用 MutationObserver 補處理後來才出現的元素。
+  let soldOutStyleAdded = false;
+  function applySoldOutUi() {
+    if (!soldOutStyleAdded) {
+      soldOutStyleAdded = true;
+      const style = document.createElement("style");
+      style.textContent = `
+        .work__cta.is-sold-out, .shop-card__add.is-sold-out { background:#8a8a84 !important; border-color:#8a8a84 !important; color:#fff !important; cursor:not-allowed; opacity:1; }
+        .addon-row.is-sold-out { opacity:.55; }
+        .addon-row.is-sold-out .addon-row__qty, .addon-row.is-sold-out .addon-row__preview-link { display:none; }
+        .cart-item__soldout { margin:4px 0 0; color:#b3261e; font-size:13px; font-weight:700; }`;
+      document.head.appendChild(style);
+    }
+    document.querySelectorAll("[data-add-to-cart], [data-buy-now]").forEach((btn) => {
+      if (!productSoldOut(btn.dataset.product) || btn.classList.contains("is-sold-out")) return;
+      btn.disabled = true;
+      btn.classList.add("is-sold-out");
+      btn.setAttribute("aria-label", "售完");
+      const label = btn.querySelector(".work__cta-label");
+      if (label) label.textContent = "售完";
+      else if (btn.hasAttribute("data-buy-now")) btn.textContent = "售完";
+      else {
+        const svg = btn.querySelector("svg");
+        btn.textContent = "售完";
+        if (svg && btn.classList.contains("shop-card__add")) btn.textContent = "售完";
+      }
+    });
+    document.querySelectorAll("[data-addon-select]").forEach((checkbox) => {
+      if (!productSoldOut(checkbox.dataset.product)) return;
+      checkbox.checked = false;
+      checkbox.disabled = true;
+      const row = checkbox.closest("[data-addon-row]");
+      if (!row || row.classList.contains("is-sold-out")) return;
+      row.classList.add("is-sold-out");
+      const price = row.querySelector(".addon-row__price");
+      if (price) price.textContent = "售完";
+    });
+    document.querySelectorAll(".frame-size-picker__chip").forEach((chip) => {
+      if (!productSoldOut(chip.dataset.product)) return;
+      const price = chip.querySelector(".frame-size-picker__price");
+      if (price && price.textContent !== "售完") price.textContent = "售完";
+    });
+    // 相框頁兩種尺寸都售完時：主價格也改成「售完」，並收起數量選擇器
+    const chips = Array.from(document.querySelectorAll(".frame-size-picker__chip"));
+    if (chips.length && chips.every((chip) => productSoldOut(chip.dataset.product))) {
+      document.querySelectorAll(".work-heading__price").forEach((el) => { if (el.textContent !== "售完") el.textContent = "售完"; });
+      document.querySelectorAll(".work-heading__qty, [data-buy-qty]").forEach((el) => { el.style.display = "none"; });
+    }
+  }
+  let soldOutTimer = null;
+  function scheduleSoldOutUi() {
+    clearTimeout(soldOutTimer);
+    soldOutTimer = setTimeout(applySoldOutUi, 50);
+  }
+
   function mergeItem(items, productKey, scheme, qty) {
     const id = [productKey, scheme].join("__");
     const existing = items.find((item) => item.id === id);
@@ -530,7 +591,7 @@
   }
 
   function addItem(productKey, scheme, qty) {
-    if (!PRODUCTS[productKey]) return;
+    if (!PRODUCTS[productKey] || productSoldOut(productKey)) return;
     const items = readCart();
     mergeItem(items, productKey, scheme, qty || 1);
     writeCart(items);
@@ -547,6 +608,7 @@
     if (items.some((item) => item.metaImports?.includes(importKey))) return;
 
     for (const [key, qty] of entries) {
+      if (productSoldOut(key)) continue;
       const item = mergeItem(items, key, "default", qty);
       item.metaImports = [...(item.metaImports || []), importKey];
     }
@@ -1187,6 +1249,7 @@
       <div class="cart-item__body">
         <div class="cart-item__info">
           <a class="cart-item__name" href="${productUrl}">${product.shortName || product.name}</a>
+          ${product.soldOut ? '<p class="cart-item__soldout">已售完，無法結帳，請移除這項商品</p>' : ""}
           ${schemeSelectHTML}
           ${discountTagline}
         </div>
@@ -1303,7 +1366,9 @@
       document.querySelectorAll("[data-second-preorder]").forEach((element) => { element.hidden = false; });
     }
     updateBadges();
+    applySoldOutUi();
     initColorHint();
+    if (typeof MutationObserver === "function") new MutationObserver(scheduleSoldOutUi).observe(document.body, { childList: true, subtree: true });
     const buyQty = initBuyQty();
     initAddToCart(buyQty);
     initAddonQty();
@@ -1324,6 +1389,7 @@
     clearCart,
     cartTotal,
     thresholdInfo,
+    productSoldOut,
 
     addItem,
     importMetaItems,

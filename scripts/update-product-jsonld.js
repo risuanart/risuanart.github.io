@@ -27,8 +27,11 @@ function offerFor(pageItems, earlyBirdCutoff, today) {
     price: String(lowest.current),
   };
   if (lowest.onSale) offer.priceValidUntil = earlyBirdCutoff;
-  offer.availability = allPreorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
-  if (allPreorder) offer.availabilityStarts = PREORDER_AVAILABILITY_DATE;
+  const allSoldOut = pageItems.every((it) => it.soldOut);
+  offer.availability = allSoldOut
+    ? "https://schema.org/OutOfStock"
+    : allPreorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
+  if (allPreorder && !allSoldOut) offer.availabilityStarts = PREORDER_AVAILABILITY_DATE;
   offer.itemCondition = "https://schema.org/NewCondition";
   return offer;
 }

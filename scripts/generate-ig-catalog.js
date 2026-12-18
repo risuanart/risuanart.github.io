@@ -172,6 +172,7 @@ function collectItems() {
       salePrice: product.earlyBirdPrice || null,
       saleWindow: product.earlyBirdPrice ? saleWindow : null,
       preorder: Boolean(product.preorder),
+      soldOut: Boolean(product.soldOut),
       link,
       image,
     });
@@ -188,7 +189,7 @@ function buildMetaFeed(items) {
 
 
 
-    availability: "in stock",
+    availability: it.soldOut ? "out of stock" : "in stock",
     condition: "new",
     price: `${it.price} TWD`,
     sale_price: it.salePrice ? `${it.salePrice} TWD` : "",
@@ -225,8 +226,8 @@ function buildGoogleFeed(items) {
     id: it.id,
     title: it.title,
     description: it.description,
-    availability: it.preorder ? "preorder" : "in stock",
-    availability_date: it.preorder ? PREORDER_AVAILABILITY_DATE : "",
+    availability: it.soldOut ? "out of stock" : it.preorder ? "preorder" : "in stock",
+    availability_date: !it.soldOut && it.preorder ? PREORDER_AVAILABILITY_DATE : "",
     condition: "new",
     price: `${it.price} TWD`,
     sale_price: it.salePrice ? `${it.salePrice} TWD` : "",

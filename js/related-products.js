@@ -192,7 +192,7 @@
       const isKit = (key) => ["sand-art", "fluid-art"].includes(window.ShopNavigation.categoryFor(key));
       const explicit = section.dataset.relatedKeys;
       const keys = (explicit ? explicit.split(",").map(key => key.trim()) : Object.keys(cart.PRODUCTS))
-        .filter(key => cart.PRODUCTS[key] && key !== section.dataset.exclude && !cart.PRODUCTS[key].hidden);
+        .filter(key => cart.PRODUCTS[key] && key !== section.dataset.exclude && !cart.PRODUCTS[key].hidden && !cart.PRODUCTS[key].soldOut);
       const kits = keys.filter(isKit);
       const compatible = key => {
         if (explicit || !current?.sizeCm) return true;

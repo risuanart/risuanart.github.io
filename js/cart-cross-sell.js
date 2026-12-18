@@ -119,7 +119,7 @@
     );
 
     const pool = Object.keys(cart.PRODUCTS).filter(
-      (key) => !cart.PRODUCTS[key].hidden && !inCart.has(key)
+      (key) => !cart.PRODUCTS[key].hidden && !cart.PRODUCTS[key].soldOut && !inCart.has(key)
     );
     const shuffledPool = shuffle(pool);
 

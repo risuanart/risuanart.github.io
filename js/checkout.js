@@ -865,11 +865,14 @@
       const items = window.RisuanCart.readCart();
       const hasItems = items.length > 0;
       const soldOut = items.some(({ productKey }) => window.RisuanCart.springKitSoldOut(productKey));
-      checkoutBtn.disabled = !hasItems || soldOut;
+      // 一般商品售完（例如相框）：不換成補貨登記，只擋下結帳並提醒先移除
+      const itemSoldOut = items.some(({ productKey }) => window.RisuanCart.productSoldOut?.(productKey));
+      checkoutBtn.disabled = !hasItems || soldOut || itemSoldOut;
       checkoutBtn.hidden = soldOut;
       restock.hidden = !soldOut;
       if (soldOut) showCheckoutError("請先移除已售完的材料包，再結帳購物車裡的其他商品。");
-      else if (checkoutErrorEl?.textContent.startsWith("請先移除已售完")) hideCheckoutError();
+      else if (itemSoldOut) showCheckoutError("購物車裡有已售完的商品，請先移除後再結帳。");
+      else if (checkoutErrorEl?.textContent.startsWith("請先移除已售完") || checkoutErrorEl?.textContent.startsWith("購物車裡有已售完")) hideCheckoutError();
       if (hasItems) renderCartOffer();
     }
 
