@@ -148,6 +148,19 @@
 .guide-material-intro .chapter__step-caption:first-of-type {
   margin-top: var(--space-3);
 }
+.guide-material-intro .chapter__step-caption {
+  text-align: center;
+}
+.guide-material-intro__lead {
+  font-size: var(--font-size-lg, 1.25rem);
+  font-weight: 700;
+  color: var(--color-text-primary, #1a1815);
+}
+.guide-material-intro__label {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--color-text-primary, #1a1815);
+}
 
 .guide-step-group__label {
   margin-top: var(--space-6);
