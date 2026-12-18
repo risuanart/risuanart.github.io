@@ -22,7 +22,6 @@
     ${couponActive ? `
       <h2 id="material-offer-title">春聯材料包第二批追加預購</h2>
       <p><strong>12/25 截單</strong>，指定材料包自動享 <strong>9 折</strong>，預計 1/20 出貨。</p>
-      ${Date.now() < Date.parse("2026-12-26T00:00:00+08:00") ? "<p>12/25 前下單，購物回饋點數 <strong>2 倍</strong>。</p>" : ""}
       <a class="material-offer__link" href="/account/">登入／加入會員，領 50 點新會員禮</a>
     ` : `
       <h2 id="material-offer-title">材料包購物優惠</h2>

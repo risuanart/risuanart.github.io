@@ -614,10 +614,6 @@
     return { active, hasKit, eligible, total, discount, gap, empty: items.length === 0 };
   }
 
-  function pointsBonusMessage() {
-    return todayInTaipei() <= "2026-12-25" ? "12/25 前下單，購物回饋點數 2 倍。" : "";
-  }
-
   function thresholdMessage() {
     const info = thresholdInfo();
     if (secondPreorderActive()) return "春聯材料包第二批追加預購 9 折，12/25 截單。";
@@ -1277,7 +1273,7 @@
 
       const thresholdNote = document.getElementById("cart-threshold-note");
       if (thresholdNote) {
-        const msg = [thresholdMessage(), pointsBonusMessage()].filter(Boolean).join("");
+        const msg = thresholdMessage();
         thresholdNote.textContent = msg;
         const offerBox = thresholdNote.closest(".cart-discount__offer");
         if (offerBox) offerBox.hidden = !msg;

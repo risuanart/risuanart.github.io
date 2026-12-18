@@ -80,14 +80,6 @@
       const qtyBox = row.parentElement && row.parentElement.querySelector(".work-heading__qty");
       if (!qtyBox) return;
       qtyBox.insertAdjacentElement("afterbegin", coupon);
-      // 12/25（含）前下單，購物回饋點數加倍（後端 lib/points.js earnMultiplier 同一個日期）
-      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
-      if (today <= "2026-12-25") {
-        const bonus = document.createElement("p");
-        bonus.className = "work-heading__coupon";
-        bonus.textContent = "12/25 前下單，購物回饋點數 2 倍";
-        coupon.insertAdjacentElement("afterend", bonus);
-      }
       priceEl.dataset.couponInjected = "1";
     }
   });
