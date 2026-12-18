@@ -47,6 +47,20 @@
     $("share-giver-badge").hidden = !giver;
     $("share-gift-message-field").hidden = !giver;
     updateAccountBar();
+    keepStepInView();
+  }
+
+  // 換步驟時，如果新內容的頂端已經在畫面上方（客人原本捲到頁面下面按的按鈕），就自動捲回去，
+  // 不用自己往上滑。剛打開頁面時內容本來就在上方，不會捲動。
+  function keepStepInView() {
+    requestAnimationFrame(() => {
+      const target = Array.from(root.querySelectorAll(".share-card")).find(
+        (el) => !el.hidden && !el.classList.contains("share-preview") && el.id !== "share-feed-card"
+      );
+      if (!target) return;
+      const top = target.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.85) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   // 登入後每個畫面都顯示「目前登入哪個帳號」，點數會進這個帳號，也能直接換帳號
