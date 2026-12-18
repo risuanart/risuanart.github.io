@@ -233,7 +233,7 @@
 .guide-quiz__tile img {
   display: block;
   width: 82%;
-  margin: var(--space-3) auto 0;
+  margin: var(--space-4) auto 0;
   aspect-ratio: 1 / 1;
   object-fit: contain;
 }
