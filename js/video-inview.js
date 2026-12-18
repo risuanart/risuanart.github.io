@@ -14,7 +14,7 @@
     if (!entry.isIntersecting) return;
     if (entry.target.preload === 'none') { entry.target.preload = 'auto'; entry.target.load(); }
     preloader.unobserve(entry.target);
-  }), { root: document.querySelector('.product-page'), rootMargin: '150px 0px', threshold: 0 });
+  }), { root: document.querySelector('.product-page'), rootMargin: '700px 0px', threshold: 0 });
   const posterLoader = new IntersectionObserver(entries => entries.forEach(entry => {
     if (!entry.isIntersecting) return;
     const video = entry.target;
