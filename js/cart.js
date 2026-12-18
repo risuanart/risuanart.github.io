@@ -533,6 +533,7 @@
         .work__cta.is-sold-out, .shop-card__add.is-sold-out { background:#8a8a84 !important; border-color:#8a8a84 !important; color:#fff !important; cursor:not-allowed; opacity:1; }
         .addon-row.is-sold-out { opacity:.55; }
         .addon-row.is-sold-out .addon-row__qty, .addon-row.is-sold-out .addon-row__preview-link { display:none; }
+        .shop-card__add.is-sold-out { width:auto; height:auto; min-width:0; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.06em; line-height:1; white-space:nowrap; opacity:1 !important; }
         .cart-item__soldout { margin:4px 0 0; color:#b3261e; font-size:13px; font-weight:700; }`;
       document.head.appendChild(style);
     }
@@ -540,14 +541,14 @@
       if (!productSoldOut(btn.dataset.product) || btn.classList.contains("is-sold-out")) return;
       btn.disabled = true;
       btn.classList.add("is-sold-out");
-      btn.setAttribute("aria-label", "售完");
+      btn.setAttribute("aria-label", "SOLD OUT");
       const label = btn.querySelector(".work__cta-label");
-      if (label) label.textContent = "售完";
-      else if (btn.hasAttribute("data-buy-now")) btn.textContent = "售完";
+      if (label) label.textContent = "SOLD OUT";
+      else if (btn.hasAttribute("data-buy-now")) btn.textContent = "SOLD OUT";
       else {
         const svg = btn.querySelector("svg");
-        btn.textContent = "售完";
-        if (svg && btn.classList.contains("shop-card__add")) btn.textContent = "售完";
+        btn.textContent = "SOLD OUT";
+        if (svg && btn.classList.contains("shop-card__add")) btn.textContent = "SOLD OUT";
       }
     });
     document.querySelectorAll("[data-addon-select]").forEach((checkbox) => {
@@ -558,17 +559,17 @@
       if (!row || row.classList.contains("is-sold-out")) return;
       row.classList.add("is-sold-out");
       const price = row.querySelector(".addon-row__price");
-      if (price) price.textContent = "售完";
+      if (price) price.textContent = "SOLD OUT";
     });
     document.querySelectorAll(".frame-size-picker__chip").forEach((chip) => {
       if (!productSoldOut(chip.dataset.product)) return;
       const price = chip.querySelector(".frame-size-picker__price");
-      if (price && price.textContent !== "售完") price.textContent = "售完";
+      if (price && price.textContent !== "SOLD OUT") price.textContent = "SOLD OUT";
     });
     // 相框頁兩種尺寸都售完時：主價格也改成「售完」，並收起數量選擇器
     const chips = Array.from(document.querySelectorAll(".frame-size-picker__chip"));
     if (chips.length && chips.every((chip) => productSoldOut(chip.dataset.product))) {
-      document.querySelectorAll(".work-heading__price").forEach((el) => { if (el.textContent !== "售完") el.textContent = "售完"; });
+      document.querySelectorAll(".work-heading__price").forEach((el) => { if (el.textContent !== "SOLD OUT") el.textContent = "SOLD OUT"; });
       document.querySelectorAll(".work-heading__qty, [data-buy-qty]").forEach((el) => { el.style.display = "none"; });
     }
   }

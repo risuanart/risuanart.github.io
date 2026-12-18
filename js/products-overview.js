@@ -160,7 +160,7 @@
 
 
     const preorderNote = product.soldOut
-      ? `<p class="shop-card__preorder">售完</p>`
+      ? `<p class="shop-card__preorder">SOLD OUT</p>`
       : product.preorder && cart.PREORDER_NOTE
       ? `<p class="shop-card__preorder">${cart.PREORDER_NOTE_SHORT || cart.PREORDER_NOTE}</p>`
       : "";
