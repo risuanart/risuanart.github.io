@@ -14,8 +14,19 @@
     if (!entry.isIntersecting) return;
     if (entry.target.preload === 'none') { entry.target.preload = 'auto'; entry.target.load(); }
     preloader.unobserve(entry.target);
-  }), { root: document.querySelector('.product-page'), rootMargin: '300px 0px', threshold: 0 });
-  videos.forEach(video => { video.addEventListener('loadeddata', () => sync(video)); observer.observe(video); preloader.observe(video); });
+  }), { root: document.querySelector('.product-page'), rootMargin: '150px 0px', threshold: 0 });
+  const posterLoader = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const video = entry.target;
+    if (video.dataset.poster) { video.poster = video.dataset.poster; delete video.dataset.poster; }
+    posterLoader.unobserve(video);
+  }), { rootMargin: '400px 0px', threshold: 0 });
+  videos.forEach(video => {
+    video.addEventListener('loadeddata', () => sync(video));
+    observer.observe(video);
+    preloader.observe(video);
+    if (video.dataset.poster) posterLoader.observe(video);
+  });
   function resume() { videos.forEach(sync); }
   document.addEventListener('visibilitychange', resume);
   window.addEventListener('pageshow', resume);
