@@ -115,6 +115,20 @@
   font-style: italic;
 }
 
+.guide-share-cta {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+.guide-share-cta .guide-intro-caption {
+  margin: 0 auto var(--space-4);
+  max-width: 480px;
+}
+.guide-share-cta__link {
+  text-decoration: none;
+}
+
 .guide-step-pair {
   display: flex;
   gap: var(--space-6);
