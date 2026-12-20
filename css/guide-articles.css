@@ -117,16 +117,26 @@
 
 .guide-share-cta {
   margin-top: var(--space-10);
-  padding-top: var(--space-6);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface-neutral, #efefef);
   text-align: center;
 }
 .guide-share-cta .guide-intro-caption {
   margin: 0 auto var(--space-4);
   max-width: 480px;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 .guide-share-cta__link {
   text-decoration: none;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-6);
+  font-size: var(--font-size-base);
+}
+.guide-share-cta__link svg {
+  width: 18px;
+  height: 18px;
 }
 
 .guide-step-pair {
