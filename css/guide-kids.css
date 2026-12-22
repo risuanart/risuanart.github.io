@@ -1,0 +1,55 @@
+.guide-kids .kid-line {
+  font-size: max(19px, 1em);
+  line-height: 2.05;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.guide-kids .kid-char {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+  margin-right: .09em;
+}
+.guide-kids .kid-sound {
+  position: relative;
+  display: inline-block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  font: 500 .53em/1 "PingFang TC", "Microsoft JhengHei", sans-serif;
+  margin: 0 .52em 0 .1em;
+}
+.guide-kids .kid-sound::after {
+  content: attr(data-tone);
+  position: absolute;
+  right: -.56em;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: horizontal-tb;
+}
+.guide-kids .kid-sound[data-tone="˙"]::after {
+  top: -.45em;
+  right: 0;
+}
+.guide-kids .color-swatch__label {
+  writing-mode: horizontal-tb;
+  display: flex;
+  justify-content: center;
+}
+.guide-kids .color-swatch__label .kid-line {
+  display: flex;
+  flex-direction: column;
+  gap: .8em;
+  margin-top: .4em;
+}
+.guide-kids .guide-color-order .color-swatches {
+  gap: 18px 10px;
+  justify-content: center;
+}
+.guide-kids .guide-color-order .color-swatch { min-width: 36px; }
+.guide-kids .guide-quiz__tile .tile__overlay { padding-inline: 0; }
+.guide-kids .guide-stage > .kid-line { font-size: 22px; }
+.guide-kids .guide-step-pair .chapter__step-head { flex-wrap: wrap; }
+.guide-kids .guide-color-order__hint { font-style: normal; }
+.guide-kids .guide-safety { color: var(--color-warning); }
