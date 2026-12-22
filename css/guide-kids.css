@@ -29,8 +29,15 @@
   writing-mode: horizontal-tb;
 }
 .guide-kids .kid-sound[data-tone="˙"]::after {
-  top: -.45em;
-  right: 0;
+  content: "";
+  width: .21em;
+  height: .21em;
+  background: currentColor;
+  border-radius: 50%;
+  top: -.12em;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -100%);
 }
 .guide-kids .guide-color-order { container-type: inline-size; }
 .guide-kids .guide-color-order .color-swatches {
