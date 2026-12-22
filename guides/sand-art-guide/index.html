@@ -26,6 +26,15 @@
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
   <link rel="stylesheet" href="../../css/guide-articles.css?v=20261218-fix7">
   <style>
+    @media (min-width: 961px) {
+      .tile-row.guide-quiz__row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px 16px;
+      }
+      .guide-quiz__row .guide-quiz__tile { flex: 0 0 calc(25% - 12px); min-width: 0; }
+    }
     .chapter__steps .guide-intro-caption.guide-prep { text-align: center; }
     .guide-design-en {
       display: block;
