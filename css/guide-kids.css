@@ -32,22 +32,53 @@
   top: -.45em;
   right: 0;
 }
+.guide-kids .guide-color-order { container-type: inline-size; }
+.guide-kids .guide-color-order .color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 0;
+  padding: 0;
+  margin-top: 24px;
+}
+.guide-kids .guide-color-order .color-swatch {
+  flex: 0 0 25%;
+  min-width: 0;
+}
+.guide-kids .guide-color-order :is(.color-swatch, .color-swatch__link) { gap: 8px; }
+.guide-kids .guide-color-order .color-swatch__dot { width: 20px; height: 20px; }
 .guide-kids .color-swatch__label {
   writing-mode: horizontal-tb;
-  display: flex;
-  justify-content: center;
+  color: var(--color-text-primary);
 }
 .guide-kids .color-swatch__label .kid-line {
-  display: flex;
-  flex-direction: column;
-  gap: .8em;
-  margin-top: .4em;
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(16px, 4.7cqi, 19px);
+  white-space: nowrap;
 }
-.guide-kids .guide-color-order .color-swatches {
-  gap: 18px 10px;
-  justify-content: center;
+.guide-kids .color-swatch__label .kid-char {
+  height: 1.9em;
+  margin: 0;
+  width: 1.76em;
 }
-.guide-kids .guide-color-order .color-swatch { min-width: 36px; }
+.guide-kids .color-swatch__label .kid-sound {
+  font-size: .51em;
+  margin-inline: 0;
+  margin-block: .08em .45em;
+}
+.guide-kids .color-swatches:has(.kid-char:nth-child(3)) .kid-line {
+  font-size: clamp(16px, 4.2cqi, 19px);
+}
+@container (max-width: 383px) {
+  .guide-kids .guide-color-order .color-swatches:has(.kid-char:nth-child(3)) .color-swatch { flex-basis: 33.333%; }
+}
+@container (min-width: 280px) and (max-width: 383px) {
+  .guide-kids .color-swatches:has(.kid-char:nth-child(3)):has(> :nth-child(7):last-child) .color-swatch:nth-child(n+4) { flex-basis: 40%; }
+}
+@container (max-width: 279px) {
+  .guide-kids .guide-color-order .color-swatches:has(.kid-char:nth-child(3)) .color-swatch { flex-basis: 50%; }
+}
 .guide-kids .guide-quiz__tile .tile__overlay { padding-inline: 0; }
 .guide-kids .guide-stage > .kid-line { font-size: 22px; }
 .guide-kids .guide-step-pair .chapter__step-head { flex-wrap: wrap; }
