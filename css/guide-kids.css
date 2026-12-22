@@ -84,3 +84,14 @@
 .guide-kids .guide-step-pair .chapter__step-head { flex-wrap: wrap; }
 .guide-kids .guide-color-order__hint { font-style: normal; }
 .guide-kids .guide-safety { color: var(--color-warning); }
+.kid-order { display: none; }
+.guide-kids .guide-color-order .color-swatch__dot {
+  width: 32px;
+  height: 32px;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.guide-kids .kid-order {
+  display: block;
+  text-align: center;
+  font: 700 18px/32px "Open Sans", sans-serif;
+}

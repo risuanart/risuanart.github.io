@@ -2,6 +2,11 @@
   const root = document.querySelector('main.product-page');
   const buttons = root.querySelectorAll('.guide-lang-toggle__btn');
   const readings = {
+  "照": "ㄓㄠˋ",
+  "數": "ㄕㄨˋ",
+  "字": "ㄗˋ",
+  "順": "ㄕㄨㄣˋ",
+  "序": "ㄒㄩˋ",
   "一": "ㄧ",
   "起": "ㄑㄧˇ",
   "做": "ㄗㄨㄛˋ",
@@ -280,7 +285,7 @@
   "格裡納福": "格裡納福",
   "燈上納福": "燈上納福",
   "步驟影片分解": "看影片，跟著做",
-  "建議由左至右填色，加購色砂也請由深至淺使用。": "從左邊開始，先用深色，再用淺色。",
+  "建議由左至右填色，加購色砂也請由深至淺使用。": "照數字順序填色，先深再淺。",
   "黑": "黑",
   "墨藍": "墨藍",
   "湖藍": "湖藍",
@@ -347,7 +352,7 @@
   "這裡整理了「羊Diss舞蹈 Sheep La Danse」兩款配色的完整製作步驟，搭配包裝裡的圖示說明一起看，遇到不確定的地方可以直接重播影片對照動作。": "先看影片，再跟著做。做累了，就休息一下。",
   "過年紅配色": "過年紅配色",
   "原畫色配色": "原畫色配色",
-  "建議依照由左至右的顏色順序製作。": "從左邊開始，一個顏色接著一個做。",
+  "建議依照由左至右的顏色順序製作。": "照數字順序，一個顏色接著一個做。",
   "點擊顏色可以直接跳到該步驟。": "點一下有連結的顏色，就能看到做法。",
   "金箔": "金箔",
   "金棕": "金棕",
@@ -446,6 +451,7 @@
         } else line.append(ch);
         continue;
       }
+      if (ch === '星' && text[i - 1] === '星') sound = '˙ㄒㄧㄥ';
       if (ch === '一') {
         const next = readings[text[i + 1]];
         sound = i > 0 && text[i - 1] === text[i + 1] ? '˙ㄧ' : next?.endsWith('ˋ') ? 'ㄧˊ' : next ? 'ㄧˋ' : 'ㄧ';
@@ -467,10 +473,29 @@
   }
 
   function prepare() {
+    const firstSteps = {
+      fu: '先填滿星星，再照數字順序填色。',
+      'checked-chun': '先填花和葉子裡的白色小點，再照數字順序填色。',
+      'checked-fu': '先看圖，填好花和葉子裡的小地方，再照數字順序填色。'
+    };
+    root.querySelectorAll('.guide-color-order .color-swatches').forEach(list => {
+      list.querySelectorAll('.color-swatch__dot').forEach((dot, i) => {
+        const number = document.createElement('span');
+        number.className = 'kid-order';
+        number.textContent = String(i + 1);
+        const rgb = getComputedStyle(dot).backgroundColor.match(/[0-9.]+/g);
+        const [r, g, b] = rgb.slice(0, 3).map(v => (v / 255) ** 2.2);
+        number.style.color = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#000' : '#fff';
+        dot.append(number);
+      });
+    });
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      const value = copy[node.data.trim()];
+      const original = copy[node.data.trim()];
+      const value = node.parentElement.matches('.guide-color-order__text:not(.guide-color-order__hint)') && original
+        ? firstSteps[node.parentElement.closest('section').id] || original
+        : original;
       if (typeof value === 'string' && !node.parentElement.closest('footer,.guide-share-cta,.guide-lang-toggle')) {
         replacements.push([node, render(value === '-' ? '' : value)]);
       }
