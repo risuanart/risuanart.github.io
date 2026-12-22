@@ -21,23 +21,42 @@
   margin: 0 .52em 0 .1em;
 }
 .guide-kids .kid-sound::after {
-  content: attr(data-tone);
+  content: "";
+  width: .49em;
+  height: .34em;
+  background: currentColor;
   position: absolute;
   right: -.56em;
   top: 50%;
   transform: translateY(-50%);
   writing-mode: horizontal-tb;
 }
-.guide-kids .kid-sound[data-tone="˙"]::after {
+.guide-kids .kid-sound[data-tone=""]::after { content: none; }
+.guide-kids .kid-sound[data-tone="ˇ"]::after {
+  clip-path: polygon(0 0, 25% 0, 50% 59%, 75% 0, 100% 0, 61% 100%, 39% 100%);
+}
+.guide-kids .kid-sound[data-tone="ˊ"]::after {
+  clip-path: polygon(0 100%, 66% 0, 100% 0, 34% 100%);
+}
+.guide-kids .kid-sound[data-tone="ˋ"]::after {
+  clip-path: polygon(0 0, 34% 0, 100% 100%, 66% 100%);
+}
+.guide-kids .kid-sound[data-tone="˙"] {
+  writing-mode: horizontal-tb;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 1em;
+  text-align: center;
+}
+.guide-kids .kid-sound[data-tone="˙"]::after { content: none; }
+.guide-kids .kid-sound[data-tone="˙"]::before {
   content: "";
-  width: .21em;
-  height: .21em;
+  width: .2em;
+  height: .2em;
   background: currentColor;
   border-radius: 50%;
-  top: -.12em;
-  left: 50%;
-  right: auto;
-  transform: translate(-50%, -100%);
+  margin-bottom: .04em;
 }
 .guide-kids .guide-color-order { container-type: inline-size; }
 .guide-kids .guide-color-order .color-swatches {

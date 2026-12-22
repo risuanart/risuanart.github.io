@@ -465,6 +465,13 @@
       note.setAttribute('aria-hidden', 'true');
       const tone = sound.match(/[˙ˊˇˋ]/)?.[0] || '';
       note.textContent = sound.replace(tone, '');
+      if (tone === '˙') {
+        note.replaceChildren(...Array.from(note.textContent, symbol => {
+          const glyph = document.createElement('span');
+          glyph.textContent = symbol;
+          return glyph;
+        }));
+      }
       note.dataset.tone = tone;
       unit.append(note);
       line.append(unit);
