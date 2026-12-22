@@ -26,6 +26,23 @@
   <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
   <link rel="stylesheet" href="../../css/guide-articles.css?v=20261218-fix7">
   <style>
+    @media (min-width: 701px) {
+      .guide-stage + .guide-step-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 0;
+        align-items: start;
+      }
+      .guide-stage + .guide-step-pair .chapter__step {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+        align-self: stretch;
+        align-items: start;
+      }
+      .guide-stage + .guide-step-pair .chapter__step-photo { margin-top: 0; }
+      .guide-stage + .guide-step-pair .chapter__step:first-child .chapter__step-photo { width: 210px; }
+    }
     @media (min-width: 961px) {
       .tile-row.guide-quiz__row {
         display: flex;
