@@ -80,29 +80,31 @@
 .guide-kids .color-swatch__label .kid-line {
   display: inline-flex;
   align-items: center;
+  column-gap: .22em;
   font-size: clamp(16px, 4.7cqi, 19px);
   white-space: nowrap;
 }
 .guide-kids .color-swatch__label .kid-char {
   height: 1.9em;
   margin: 0;
-  width: 1.76em;
+  flex: none;
+  width: 1.86em;
 }
 .guide-kids .color-swatch__label .kid-sound {
   font-size: .51em;
-  margin-inline: 0;
-  margin-block: .08em .45em;
+  flex: none;
+  margin: 0 .6em 0 .08em;
 }
 .guide-kids .color-swatches:has(.kid-char:nth-child(3)) .kid-line {
-  font-size: clamp(16px, 4.2cqi, 19px);
+  font-size: clamp(16px, 3.75cqi, 19px);
 }
-@container (max-width: 383px) {
+@container (max-width: 423px) {
   .guide-kids .guide-color-order .color-swatches:has(.kid-char:nth-child(3)) .color-swatch { flex-basis: 33.333%; }
 }
-@container (min-width: 280px) and (max-width: 383px) {
+@container (min-width: 320px) and (max-width: 423px) {
   .guide-kids .color-swatches:has(.kid-char:nth-child(3)):has(> :nth-child(7):last-child) .color-swatch:nth-child(n+4) { flex-basis: 40%; }
 }
-@container (max-width: 279px) {
+@container (max-width: 319px) {
   .guide-kids .guide-color-order .color-swatches:has(.kid-char:nth-child(3)) .color-swatch { flex-basis: 50%; }
 }
 .guide-kids .guide-quiz__tile .tile__overlay { padding-inline: 0; }
