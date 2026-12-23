@@ -772,9 +772,10 @@
   }
 
   async function requestCheckout(cartItems, couponCode, quoteOnly = false) {
+    const token=cartItems.some(i=>i.productKey==="sand-art-frame-20") && window.RisuanAccount?.getToken();
     const res = await fetch(`${CHECKOUT_API_BASE}/api/start-checkout`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(token ? {Authorization:"Bearer "+token} : {}) },
       body: JSON.stringify({ cartItems, couponCode, quoteOnly }),
     });
     const data = await res.json();
@@ -866,7 +867,7 @@
       const hasItems = items.length > 0;
       const soldOut = items.some(({ productKey }) => window.RisuanCart.springKitSoldOut(productKey));
       // 一般商品售完（例如相框）：不換成補貨登記，只擋下結帳並提醒先移除
-      const itemSoldOut = items.some(({ productKey }) => window.RisuanCart.productSoldOut?.(productKey));
+      const itemSoldOut = items.some(item => window.RisuanCart.cartItemSoldOut?.(item) ?? window.RisuanCart.productSoldOut?.(item.productKey));
       checkoutBtn.disabled = !hasItems || soldOut || itemSoldOut;
       checkoutBtn.hidden = soldOut;
       restock.hidden = !soldOut;

@@ -388,18 +388,77 @@
 
   const CART_PAGE_URL = BASE_PREFIX + "cart/";
 
+  const frameKey = "sand-art-frame-20";
+  const frameId = "exclusive-20";
+  let frameToken = null;
+  let frameInCart = false;
+  let frameSequence = 0;
+  function hasReservedFrame() {
+    return frameInCart && frameToken && frameToken === window.RisuanAccount?.getToken();
+  }
+  async function refreshFrame(operation = "view") {
+    const container = document.querySelector(".cart-items");
+    if (!container) return;
+    const token = window.RisuanAccount?.getToken();
+    const seq = ++frameSequence;
+    const panel = document.getElementById("reserved-frame");
+    if (panel) panel.remove();
+    if (frameToken !== token) {
+      frameToken = null;
+      frameInCart = false;
+      updateBadges();
+      document.dispatchEvent(new CustomEvent("cart:updated"));
+    }
+    if (!token) return;
+    try {
+      const response = await fetch(CART_SYNC_API_BASE + "/api/account", {
+        method:"POST", cache:"no-store",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer "+token},
+        body:JSON.stringify({action:"exclusive-frame",operation})
+      });
+      if (!response.ok) throw Error();
+      const state = await response.json();
+      if (seq !== frameSequence || token !== window.RisuanAccount?.getToken()) return;
+      frameToken = token;
+      frameInCart = state.available && state.inCart;
+      if (state.available && !frameInCart) {
+        const box = document.createElement("div");
+        box.id = "reserved-frame";
+        box.style.cssText = "display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#f0f3eb;border-radius:12px;padding:16px;margin:0 0 20px;color:#374d39";
+        const title = document.createElement("strong");
+        title.textContent = "為你保留 · 20×20 cm 木質相框 × 1";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "加入購物車 · NT$199";
+        button.style.cssText = "background:#38523d;color:white;border:0;border-radius:24px;padding:12px 18px;cursor:pointer;font:inherit";
+        button.addEventListener("click", () => refreshFrame("add"));
+        box.append(title,button);
+        container.prepend(box);
+      }
+      updateBadges();
+      document.dispatchEvent(new CustomEvent("cart:updated"));
+    } catch {
+      if (seq === frameSequence && operation !== "view") {
+        showCartToast("購物車更新未確認，請重新整理後再試。");
+        refreshFrame();
+      }
+    }
+  }
+
   function readCart() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      const rows = Array.isArray(parsed) ? parsed : [];
+      if (!hasReservedFrame()) return rows;
+      return [...rows.filter(i=>i.productKey!==frameKey),{id:frameId,productKey:frameKey,scheme:"default",qty:1}];
     } catch (e) {
       return [];
     }
   }
 
   function writeCart(items) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items.filter(i=>i.id!==frameId)));
     updateBadges();
     document.dispatchEvent(new CustomEvent("cart:updated"));
     scheduleCartSync();
@@ -419,7 +478,7 @@
     cartSyncTimer = setTimeout(() => {
       const latestToken = window.RisuanAccount.getToken();
       if (!latestToken) return;
-      const items = readCart().map((item) => {
+      const items = readCart().filter(i=>i.id!==frameId).map((item) => {
         const product = PRODUCTS[item.productKey];
         return {
           productKey: item.productKey,
@@ -628,6 +687,7 @@
   }
 
   function removeItem(id) {
+    if (id===frameId) return refreshFrame("remove");
     writeCart(readCart().filter((i) => i.id !== id));
   }
 
@@ -1250,7 +1310,7 @@
       <div class="cart-item__body">
         <div class="cart-item__info">
           <a class="cart-item__name" href="${productUrl}">${product.shortName || product.name}</a>
-          ${product.soldOut ? '<p class="cart-item__soldout">已售完，無法結帳，請移除這項商品</p>' : ""}
+          ${item.id===frameId ? "<p>會員專屬保留 · 限 1 個</p>" : product.soldOut ? '<p class="cart-item__soldout">已售完，無法結帳，請移除這項商品</p>' : ""}
           ${schemeSelectHTML}
           ${discountTagline}
         </div>
@@ -1269,6 +1329,10 @@
         </div>
       </div>
     `;
+    if(item.id===frameId) {
+      li.querySelector("[data-qty-input]").readOnly=true;
+      li.querySelectorAll("[data-qty-increase],[data-qty-decrease]").forEach(btn=>btn.disabled=true);
+    }
     const qtyInput = li.querySelector("[data-qty-input]");
     li.querySelector("[data-qty-decrease]").addEventListener("click", () => setQty(item.id, item.qty - 1));
     li.querySelector("[data-qty-increase]").addEventListener("click", () => setQty(item.id, item.qty + 1));
@@ -1377,6 +1441,11 @@
     initBuyNow(buyQty);
     initCartPreview();
     renderCartPage();
+    if (document.querySelector(".cart-items")) {
+      window.addEventListener("risuan:account-changed",()=>refreshFrame());
+      window.addEventListener("pageshow",event=>{if(event.persisted) refreshFrame();});
+      refreshFrame();
+    }
   }
 
   if (document.readyState === "loading") {
@@ -1391,6 +1460,9 @@
     cartTotal,
     thresholdInfo,
     productSoldOut,
+    cartItemSoldOut(item) {
+      return !(item.id===frameId && item.productKey===frameKey && hasReservedFrame()) && productSoldOut(item.productKey);
+    },
 
     addItem,
     importMetaItems,
