@@ -655,6 +655,7 @@
             body: JSON.stringify({ action: "booking-cancel-request", bookingId: li.dataset.bookingId, note }),
           });
           await loadBookings();
+          window.dispatchEvent(new Event("risuan:plan-refresh"));
         } catch (err) {
           msgEl.textContent = err.message;
           msgEl.className = "account-booking-item__msg is-error";

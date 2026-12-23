@@ -721,6 +721,41 @@ function normalizeInstagram(value) {
     return !isKidClassLabel(label) && (label.includes("沙畫春聯") ||
       (kolType === "standard" && label.includes("流動畫春聯")));
   }
+  let activePlan=null;
+  const planBox=document.createElement("div");
+  planBox.style.cssText="margin:0 0 1rem;padding:1rem;background:#edf3e9;color:#324b37;border-radius:12px;line-height:1.7";
+  planBox.hidden=true;
+  planBox.innerHTML='<strong></strong><label style="display:block"><input type="checkbox" style="width:auto;appearance:auto"> 使用 1 堂，免付訂金</label><p></p>';
+  const usePlan=planBox.querySelector("input");
+  const totalBox=document.getElementById("booking-total");
+
+  usePlan.addEventListener("change",updateTotal);
+  window.addEventListener("risuan:plan",event=>{
+    if(kolRequest) return;
+    activePlan=event.detail;
+    usePlan.checked=false;
+    updateTotal();
+  });
+  function showPlanChoice(eligible) {
+    if(kolRequest || !totalBox) return;
+    if(activePlan && !planBox.isConnected) totalBox.before(planBox);
+    if(!activePlan) planBox.remove();
+    planBox.hidden=!activePlan;
+    const left=activePlan?.remaining||0;
+    usePlan.disabled=!eligible || !left;
+    if(usePlan.disabled) usePlan.checked=false;
+    planBox.querySelector("strong").textContent="我的多堂課程 · 可預約 "+left+" 堂";
+    planBox.querySelector("label").style.display=usePlan.disabled?"none":"block";
+    planBox.querySelector("p").textContent=!left?"目前沒有可用堂數，請依一般流程支付預約金。":
+      !eligible?"限本人單人、單堂 $1,600 以內，無加購。自由創作可選自選主題油畫，媒材請私訊討論。":
+      usePlan.checked?"已選擇方案，送出後保留 1 堂，現場免補款。請使用登入的會員信箱。":"未勾選將按一般單堂價格付款。";
+    totalBox.style.display=usePlan.checked?"none":"";
+    const notes=document.querySelector(".booking-payment-note");
+    if(notes) notes.style.display=usePlan.checked?"none":"";
+    if(!submitBtn.disabled || submitBtn.querySelector("span").textContent!=="處理中…")
+      submitBtn.querySelector("span").textContent=usePlan.checked?"確認預約並保留 1 堂":"確認並前往付款";
+  }
+
   function updateTotal() {
     const hasPet=attendeeExtras.some((n,i)=>Number(n)>0&&String(attendeeCourseAt(i)||'').startsWith('寵物油畫'));
     const notice=document.getElementById('pet-addon-notice');notice.hidden=!hasPet;notice.style.display=hasPet?'block':'none';
@@ -799,6 +834,7 @@ function normalizeInstagram(value) {
       const savedRow = linesEl.querySelector('.booking-total__row--saved .price-text');
       if (savedRow) savedRow.textContent = '-' + formatMoney(savedTotal);
     }
+    showPlanChoice(!groupMode && headcount===1 && pieces.length===1 && !petSum && sum>0 && sum<=1600);
     const deposit = kolCode ? sum : Math.min(DEPOSIT_AMOUNT * pieces.length, sum);
     document.body.classList.toggle('is-kol-free', Boolean(kolCode) && sum === 0);
     if (kolCode && kolType !== "alumni") { const label = submitBtn.querySelector('span'); if (label && label.textContent !== '處理中…') label.textContent = sum === 0 ? '確認預約（免付款）' : '確認預約並支付加做費'; }
@@ -808,7 +844,7 @@ function normalizeInstagram(value) {
       totalPriceEl.textContent = formatMoney(sum);
     }
     totalDepositEl.textContent = formatMoney(deposit);
-    if (window.RisuanBookingPoints) window.RisuanBookingPoints.setDeposit(kolCode ? 0 : deposit);
+    if (window.RisuanBookingPoints) window.RisuanBookingPoints.setDeposit(kolCode || usePlan.checked ? 0 : deposit);
     totalBalanceEl.textContent = formatMoney(sum - deposit);
     const piecesEl = document.getElementById('booking-total-pieces');
     if (piecesEl) {
@@ -1317,8 +1353,11 @@ function normalizeInstagram(value) {
     if (kolCode) payload.inviteCode = kolCode;
     // 登入會員折抵預約金的點數（後端會再驗證可用點數與上限）
     const pointsToUse = window.RisuanBookingPoints ? window.RisuanBookingPoints.getPointsToUse() : 0;
-    const accountToken = pointsToUse > 0 && window.RisuanAccount ? window.RisuanAccount.getToken() : null;
-    if (pointsToUse > 0 && accountToken) payload.pointsToUse = pointsToUse;
+    const accountToken = (usePlan.checked || pointsToUse > 0) && window.RisuanAccount ? window.RisuanAccount.getToken() : null;
+    if(usePlan.checked) {
+      if(!accountToken || !activePlan) return showError("請重新登入會員後預約");
+      payload.usePackage=true;
+    } else if (pointsToUse > 0 && accountToken) payload.pointsToUse = pointsToUse;
 
     submitBtn.disabled = true;
     submitBtn.querySelector("span").textContent = "處理中…";
@@ -1326,13 +1365,27 @@ function normalizeInstagram(value) {
     try {
       const res = await fetch(`${API_BASE}/api/course-booking?action=create`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(payload.pointsToUse ? { Authorization: "Bearer " + accountToken } : {}) },
+        headers: { "Content-Type": "application/json", ...(payload.usePackage || payload.pointsToUse ? { Authorization: "Bearer " + accountToken } : {}) },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "建立預約失敗，請稍後再試一次");
       clearContactDraft();
 
+      if (payload.usePackage && !data.packageReserved) throw Error("未能確認扣堂，請先查看會員中心。");
+      if (data.packageReserved) {
+        formView.hidden=true;
+        resultView.hidden=false;
+        resultView.replaceChildren();
+        const title=document.createElement("h2"),message=document.createElement("p"),link=document.createElement("a");
+        title.textContent="預約成功";
+        message.textContent=data.date+" "+data.time+" · "+pieces.join("、")+"，已保留 1 堂，免付訂金。";
+        link.href="/account/";
+        link.textContent="查看我的多堂課程 →";
+        resultView.append(title,message,link);
+        resultView.scrollIntoView();
+        return;
+      }
       if (data.free) {
         window.location.href = `${window.location.origin}/booking/?bookingId=${encodeURIComponent(data.bookingId)}`;
         return;
@@ -1343,7 +1396,7 @@ function normalizeInstagram(value) {
     } catch (err) {
       showError(`預約發生問題：${err.message}`);
       submitBtn.disabled = false;
-      submitBtn.querySelector("span").textContent = kolCode && kolType !== "alumni" ? (document.body.classList.contains("is-kol-free") ? "確認預約（免付款）" : "確認預約並支付加做費") : "確認並前往付款";
+      submitBtn.querySelector("span").textContent = usePlan.checked ? "確認預約並保留 1 堂" : kolCode && kolType !== "alumni" ? (document.body.classList.contains("is-kol-free") ? "確認預約（免付款）" : "確認預約並支付加做費") : "確認並前往付款";
     }
   });
 
