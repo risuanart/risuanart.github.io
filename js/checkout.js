@@ -16,6 +16,7 @@
 
   const cartCollapseBar = document.querySelector(".cart-collapse");
   const cartCollapseTotal = cartCollapseBar.querySelector(".cart-collapse__total");
+  const shippingRefreshHintEl = document.getElementById("shipping-refresh-hint");
   function maxRedeemablePoints(order, method) {
     if (!order) return availablePoints;
     return Math.max(0, Math.min(availablePoints, Math.floor(order.itemsTotal - 1)));
@@ -612,6 +613,8 @@
 
     if (method) document.getElementById("confirm-shipping-method").value = method;
     renderConfirmTotals(order, method);
+
+    if (shippingRefreshHintEl) shippingRefreshHintEl.hidden = false;
   }
 
   function readOrderAccess(id) {
@@ -735,6 +738,31 @@
     Object.entries(data).forEach(([name,value]) => { const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;mapForm.appendChild(input); });
     document.body.appendChild(mapForm); mapForm.submit();
   });
+
+  // 2026-12-25新增：客人反映選完超商門市、跳回結帳頁後沒有門市資訊
+  // 也沒有付款按鈕（已知會發生，原因還沒完全確定，但不是特定瀏覽器
+  // 造成的，也無法穩定重現）。這裡補一個不會整頁reload、只重新抓
+  // 訂單資料並重畫送貨方式區塊的按鈕，客人已經打好但還沒送出的
+  // 姓名/手機/Email欄位不會被清空（只有這支fetch+renderShippingState，
+  // 不是loadAndShowConfirm整個流程）。
+  async function refreshShippingState() {
+    if (!currentOrder) return;
+    try {
+      const accessToken = readOrderAccess(currentOrder.orderId);
+      const memberToken = window.RisuanAccount?.getToken();
+      const res = await fetch(`${CHECKOUT_API_BASE}/api/account?orderId=${encodeURIComponent(currentOrder.orderId)}`, {
+        cache: 'no-store', headers: { ...(accessToken ? { 'X-Order-Access': accessToken } : {}), ...(memberToken ? { Authorization: 'Bearer '+memberToken } : {}) },
+      });
+      const order = await res.json();
+      if (!res.ok) throw new Error(order.error || "找不到這筆訂單");
+      currentOrder = order;
+      if (order.cvsStore && order.cvsStore.CVSStoreID) isHomeConfirmed = false;
+      renderShippingState(currentOrder, isHomeConfirmed);
+    } catch (err) {
+      showCheckoutError(`重新整理訂單失敗：${err.message}`);
+    }
+  }
+  document.getElementById("refresh-shipping-btn")?.addEventListener("click", refreshShippingState);
 
   function showCheckoutError(message) {
     if (!checkoutErrorEl) return;
