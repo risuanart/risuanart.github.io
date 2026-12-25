@@ -34,20 +34,20 @@
     "sand-art-na-fu-lantern": { earlyBirdTagline: "EARLY BIRD · 早鳥優惠價", name: "春聯砂畫材料包・燈上納福 Lit in Na Fu", shortName: "燈上納福 Lit in Na Fu", price: 630, earlyBirdPrice: 530, category: "sand-art", hasVariant: false, tagline: "（待補）", isNew: true, preorder: true, sizeCm: 15 },
     "fluid-art-canvas-kit": { name: "空白畫布＋字貼＋架高杯", price: 0, category: "fluid-art", hasVariant: false, hidden: true, noEarlyBird: true },
 
-    "sand-art-extra-color": { name: "漸層沙・自選色", price: 150, category: "sand-art", tagline: "12 組漸層色任選，材料更齊全", noEarlyBird: true },
+    "sand-art-extra-color": { name: "漸層沙・自選色", price: 150, category: "sand-art", tagline: "12 組漸層色任選，材料更齊全", noEarlyBird: true, soldOut: true },
     "sand-art-sticker-only": { name: "純貼紙加購・單款", price: 0, category: "sand-art", hasVariant: false, hidden: true, noEarlyBird: true },
 
     "sand-art-frame-15": { name: "沙畫加購相框・15×15cm", shortName: "相框 15×15cm", price: 150, category: "sand-art", hasVariant: false, tagline: "內徑 15×15cm，木質畫框，讓作品直接上牆", noEarlyBird: true, soldOut: true },
     "sand-art-frame-20": { name: "沙畫加購相框・20×20cm", shortName: "相框 20×20cm", price: 199, category: "sand-art", hasVariant: false, tagline: "內徑 20×20cm，木質畫框，讓作品直接上牆", noEarlyBird: true, soldOut: true },
 
-    "sand-art-24color": { name: "砂畫・24色任選組", price: 400, category: "sand-art", tagline: "24 色單組，A／B／C 任選一組", noEarlyBird: true },
-    "sand-art-24color-bundle": { name: "砂畫・24色任選組（72色全組）", shortName: "72色全組", price: 950, category: "sand-art", hasVariant: false, tagline: "A＋B＋C 一次買齊 72 色，比分開買三組更划算", noEarlyBird: true },
+    "sand-art-24color": { name: "砂畫・24色任選組", price: 400, category: "sand-art", tagline: "24 色單組，A／B／C 任選一組", noEarlyBird: true, soldOut: true },
+    "sand-art-24color-bundle": { name: "砂畫・24色任選組（72色全組）", shortName: "72色全組", price: 950, category: "sand-art", hasVariant: false, tagline: "A＋B＋C 一次買齊 72 色，比分開買三組更划算", noEarlyBird: true, soldOut: true },
 
-    "sand-art-metallic": { name: "沙畫加購色沙・金屬色（鉑金／香檳銀）", price: 45, category: "sand-art", tagline: "鉑金、香檳銀單色任選，或選雙色組一起買", noEarlyBird: true },
+    "sand-art-metallic": { name: "沙畫加購色沙・金屬色（鉑金／香檳銀）", price: 45, category: "sand-art", tagline: "鉑金、香檳銀單色任選，或選雙色組一起買", noEarlyBird: true, soldOut: true },
 
-    "sand-art-metallic-duo": { name: "沙畫加購色沙・鉑金＋香檳銀雙色組", shortName: "鉑金＋香檳銀雙色組", price: 80, category: "sand-art", hasVariant: false, tagline: "兩色一起買，比分開買單色更划算", hidden: true, noEarlyBird: true },
+    "sand-art-metallic-duo": { name: "沙畫加購色沙・鉑金＋香檳銀雙色組", shortName: "鉑金＋香檳銀雙色組", price: 80, category: "sand-art", hasVariant: false, tagline: "兩色一起買，比分開買單色更划算", hidden: true, noEarlyBird: true, soldOut: true },
 
-    "sand-art-metallic-trio": { name: "金箔碎片・金／銀／玫瑰金箔三色組", shortName: "金箔碎片三色組", price: 85, category: "sand-art", hasVariant: false, tagline: "金、銀、玫瑰金箔，三色一組", noEarlyBird: true },
+    "sand-art-metallic-trio": { name: "金箔碎片・金／銀／玫瑰金箔三色組", shortName: "金箔碎片三色組", price: 85, category: "sand-art", hasVariant: false, tagline: "金、銀、玫瑰金箔，三色一組", noEarlyBird: true, soldOut: true },
 
     "sand-art-craft-knife": { name: "沙畫加購筆刀", price: 60, category: "sand-art", hasVariant: false, tagline: "刻細節線條用，材料包附的夾子偏向輔助固定", noEarlyBird: true },
 
