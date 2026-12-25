@@ -407,7 +407,7 @@
       frameToken = null;
       frameInCart = false;
       updateBadges();
-      document.dispatchEvent(new CustomEvent("cart:updated"));
+      notifyCartUpdated(false);
     }
     if (!token) return;
     try {
@@ -436,7 +436,7 @@
         container.prepend(box);
       }
       updateBadges();
-      document.dispatchEvent(new CustomEvent("cart:updated"));
+      notifyCartUpdated(operation === "add" || operation === "remove");
     } catch {
       if (seq === frameSequence && operation !== "view") {
         showCartToast("購物車更新未確認，請重新整理後再試。");
@@ -457,15 +457,19 @@
     }
   }
 
-  function writeCart(items) {
+  function notifyCartUpdated(edited) {
+    document.dispatchEvent(new CustomEvent("cart:updated", { detail: { edited } }));
+  }
+
+  function writeCart(items, edited = true) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items.filter(i=>i.id!==frameId)));
     updateBadges();
-    document.dispatchEvent(new CustomEvent("cart:updated"));
+    notifyCartUpdated(edited);
     scheduleCartSync();
   }
 
   function clearCart() {
-    writeCart([]);
+    writeCart([], false);
   }
 
   const CART_SYNC_API_BASE = "https://risuan-checkout.vercel.app";
@@ -536,7 +540,7 @@
           changed = true;
         }
       }
-      if (changed) writeCart(items);
+      if (changed) writeCart(items, false);
     } catch (e) {
     } finally {
       cartRestoring = false;

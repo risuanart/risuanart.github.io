@@ -927,10 +927,10 @@
     });
 
     updateButtonState();
-    document.addEventListener("cart:updated", () => {
+    document.addEventListener("cart:updated", (event) => {
       couponQuote = null;
       updateButtonState();
-      scheduleResync();
+      if (event.detail?.edited === true) scheduleResync();
     });
     window.addEventListener("storage", () => {
       if (!couponQuote) return updateButtonState();
