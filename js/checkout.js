@@ -16,6 +16,16 @@
 
   const cartCollapseBar = document.querySelector(".cart-collapse");
   const cartCollapseTotal = cartCollapseBar.querySelector(".cart-collapse__total");
+  // 2026-12-25新增：IG/LINE等App內建瀏覽器，在「跳去7-11電子地圖選
+  // 門市、再跳回官網」這種跨網域來回導向時，常常會把導回的頁面開在
+  // 另一個分頁/卡片，導致使用者看到的還是跳出去之前那個舊分頁，門市
+  // 資訊沒更新、結帳按鈕也不會出現（實際客訴案例：客人完整走完選店
+  // 流程，但確認頁的聯絡資訊有保留、送貨方式卻沒顯示已選門市）。這個
+  // UA判斷只用來顯示提醒，不擋任何功能，避免誤判時影響正常瀏覽器。
+  function isInAppBrowser() {
+    return /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
+  }
+  const inAppBrowserNotice = document.getElementById("in-app-browser-notice");
   function maxRedeemablePoints(order, method) {
     if (!order) return availablePoints;
     return Math.max(0, Math.min(availablePoints, Math.floor(order.itemsTotal - 1)));
@@ -674,6 +684,7 @@
     const isPaid = ["paid", "shipment_created"].includes(order.status);
     paymentComplete.hidden = !isPaid;
     form.hidden = isPaid;
+    if (inAppBrowserNotice) inAppBrowserNotice.hidden = isPaid || !isInAppBrowser();
     if (isPaid) {
       currentOrder = order;
       loadingEl.hidden = true;
