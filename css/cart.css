@@ -1594,16 +1594,6 @@
 
 }
 
-.confirm-browser-notice {
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sharp);
-  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
-  color: var(--color-warning);
-  font-size: var(--font-size-sm);
-  line-height: 1.6;
-}
-
 
 
 .confirm-store[hidden] {
