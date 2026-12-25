@@ -240,7 +240,6 @@
   const errorEl = document.getElementById("confirm-error");
   const contentEl = document.getElementById("confirm-content");
   const form = document.getElementById("confirm-form");
-  const confirmPayEl = document.querySelector(".confirm-pay");
   const backToCartBtn = document.getElementById("confirm-back-to-cart");
 
   const customerSection = document.getElementById("customer-section");
@@ -509,6 +508,12 @@
   customerPhoneInput.addEventListener("input", syncReceiverSameAsCustomer);
   customerEmailInput.addEventListener("input", syncReceiverSameAsCustomer);
   form.addEventListener("submit", (event) => {
+    if (!currentShippingMethod) {
+      event.preventDefault();
+      showCheckoutError("請先選擇超商取貨門市，或填寫宅配地址，再送出訂單。");
+      shippingSection.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (currentShippingMethod === "cvs") receiverSameCheckbox.checked = pickupModeSelf.checked;
     syncReceiverSameAsCustomer();
     const invalidPart = [customerLastNameInput, customerFirstNameInput].find(input => !/\p{L}/u.test(input.value));
@@ -607,7 +612,6 @@
     syncPointsLimit(order, method);
 
     updateReceiverSectionVisibility();
-    confirmPayEl.hidden = !method;
 
     if (!orderSheet.hidden) renderOrderSheet(order, method);
 
