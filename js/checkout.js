@@ -30,7 +30,16 @@
   const FREE_SHIPPING_THRESHOLDS = { cvs: 1300, home: 3000 };
   function renderFreeShipping(hint, netItemsTotal, method) {
     if (!method) {
-      hint.textContent = `商品折抵後，超商滿 ${formatMoney(FREE_SHIPPING_THRESHOLDS.cvs)}、宅配滿 ${formatMoney(FREE_SHIPPING_THRESHOLDS.home)} 免運。`;
+      // 2026-12-25修正：購物車頁（還沒選送貨方式）原本不管金額多少都只顯示
+      // 固定那句「商品折抵後，超商滿$1,300...」，即使商品已經早就超過兩種
+      // 門檻的免運金額也不會變化，客人以為滿額免運沒生效（其實結帳頁算出
+      // 的運費本身是對的，只有購物車頁這個提示文字沒有即時反映）。改成直接
+      // 用目前金額分別判斷兩種送貨方式各自的免運狀態。
+      const cvsRemaining = FREE_SHIPPING_THRESHOLDS.cvs - netItemsTotal;
+      const homeRemaining = FREE_SHIPPING_THRESHOLDS.home - netItemsTotal;
+      const cvsText = cvsRemaining > 0 ? `超商取貨還差 ${formatMoney(cvsRemaining)} 免運` : "超商取貨已達免運門檻";
+      const homeText = homeRemaining > 0 ? `宅配還差 ${formatMoney(homeRemaining)} 免運` : "宅配已達免運門檻";
+      hint.textContent = `${cvsText}；${homeText}。`;
       return;
     }
     const threshold = FREE_SHIPPING_THRESHOLDS[method];
@@ -941,6 +950,12 @@
     initCartEditView();
     const orderId = new URLSearchParams(window.location.search).get("orderId");
     if (orderId) {
+      // 2026-12-25修正：從綠界門市地圖跳回來時（網址帶著?orderId=），原本
+      // 購物車清單（cart-edit-view）要等loadAndShowConfirm()裡的API fetch
+      // 回來才會被collapseCartEditView()藏起來，手機網路慢的時候這中間會
+      // 閃一下完整的購物車商品列表，客人回報「跳回時一直閃」就是這個。
+      // 這裡在發API請求之前就先同步藏起來，不用等資料回來。
+      cartEditView.hidden = true;
       loadAndShowConfirm(orderId);
     } else {
       showCartEditView();
