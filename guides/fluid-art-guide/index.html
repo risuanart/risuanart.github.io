@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>流動畫製作指南｜九個步驟輕鬆上手｜日宣繪畫室</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=ABeeZee&family=Poppins:wght@700&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/colors.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/tokens.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/base.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/home.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/products.css?v=20261121-fix2">
+  <link rel="stylesheet" href="../../css/cart.css?v=20261121-fix3">
+  <link rel="stylesheet" href="../../css/enterprise.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/hub-blocks.css?v=20261124-summary-fix">
+  <link rel="stylesheet" href="../../css/page-title-en.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/site-menu.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/site-footer.css?v=20261121-fix">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/promo-bar.css?v=20261121-fix">
+  <link rel="stylesheet" href="../../css/guide-articles.css?v=20261218-fix7">
+  <link rel="stylesheet" href="../../css/guide-kids.css?v=20261223-textgap">
+  <style>
+    .chapter[id] { scroll-margin-top: calc(var(--ptpl-topbar-height, var(--editorial-header-height)) + var(--space-4)); }
+    .chapter__steps .guide-intro-caption.guide-prep { text-align: center; }
+    strong.guide-safety { color: var(--color-warning); font-weight: 700; }
+    .guide-stage {
+      margin: 0 0 -12px;
+      padding-top: 28px;
+      border-top: 1px solid #e5e5e5;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: .06em;
+    }
+    .guide-stage > span[lang="en"] {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .14em;
+      color: var(--color-text-secondary);
+    }
+    .guide-stage:first-child { margin-top: var(--space-6); border-top: none; padding-top: 0; }
+    #sheep-la-danse-guide-page .chapter__step-photo--icon {
+      aspect-ratio: 4 / 3;
+    }
+    .fluid-single-step { max-width: 420px; margin: var(--space-6) auto 0; }
+  </style>
+</head>
+<body>
+  <div class="promo-bar" id="promo-bar">
+    <div class="promo-bar__track">
+      <span class="promo-bar__msg is-active">材料包開放預購中</span>
+      <span class="promo-bar__msg">折抵後超商滿 NT$1,300、宅配滿 NT$3,000 免運</span>
+      <span class="promo-bar__msg">追蹤 Instagram @ri.suan_art・掌握最新開課消息</span>
+    </div>
+  </div>
+
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="ambient-grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <button type="button" class="site-header__menu-toggle" id="menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="site-menu" aria-label="開啟選單">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-header__nav" aria-label="主選單">
+      <a href="../../booking/">線上預約課程</a>
+      <a href="../../products/">材料包</a>
+      <a href="../../faq/">預約須知</a>
+      <a href="../../gallery/">學員作品</a>
+      <a href="../../products/shop/">SHOP</a>
+    </nav>
+    <a class="site-header__title" href="../../" aria-label="回到首頁"><img src="../../assets/images/logo-risuan拷貝.png" alt="日宣繪畫室"></a>
+    <div class="cart-badge-wrap">
+      <button type="button" class="cart-badge" aria-haspopup="true" aria-expanded="false" aria-label="購物車，目前 0 件">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-badge__count">0</span>
+      </button>
+      <div class="cart-preview" hidden>
+        <ul class="cart-preview__list"></ul>
+        <p class="cart-preview__empty">購物車是空的</p>
+        <p class="cart-preview__total"></p>
+        <div class="cart-preview__actions">
+          <a class="cart-preview__view" href="../../cart/">查看購物車</a>
+          <button type="button" class="cart-preview__continue">繼續選購</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="site-menu-backdrop" id="site-menu-backdrop"></div>
+  <nav class="site-menu" id="site-menu" aria-label="全站選單" data-menu-base="../../"></nav>
+
+  <main class="product-page work" id="sheep-la-danse-guide-page">
+
+    <section class="chapter fade-in">
+      <h1 class="chapter__title"><span class="page-title-en" aria-hidden="true">FLUID ART GUIDE</span>流動畫製作指南</h1>
+      <div class="chapter__intro guides-page-intro">
+<p class="guide-intro-caption">歡迎掃碼進來！<br>準備好畫布和顏料，我們就可以開始囉！</p>
+<p class="guide-intro-caption guide-intro-caption--en">Welcome! Get your canvas and paint ready.</p>
+<p class="guide-intro-caption">這裡整理了流動畫的製作順序與注意事項，並搭配重點操作影片，幫助你更容易掌握製作技巧。不管手上拿到的是哪一款顏色，製作步驟都是一樣的。</p>
+<p class="guide-intro-caption guide-intro-caption--en">Explore the step-by-step process for making fluid art, with tips and short videos for each stage. The steps are the same no matter which color kit you have.</p>
+<p class="guide-intro-caption">可以搭配包裝內的圖示說明一起閱讀。</p>
+<p class="guide-intro-caption guide-intro-caption--en">Use this guide alongside the illustrated instructions in your kit.</p>
+</div>
+      <div class="guide-lang-toggle">
+        <div class="guide-lang-toggle__track" role="group" aria-label="切換步驟說明語言">
+          <button type="button" class="guide-lang-toggle__btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="guide-lang-toggle__btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="guide-lang-toggle__btn" data-lang="kids" aria-label="注音兒童版" aria-pressed="false">ㄅㄆㄇ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter fade-in delay-1" id="fluid-art">
+      <div class="chapter__steps fade-in delay-2">
+
+        <h3 class="guide-stage">開始之前<span lang="en">BEFORE YOU START</span></h3>
+        <p class="guide-intro-caption guide-prep">先鋪好桌布，在畫布下方墊好兩個杯子。顏料如果沾到衣服很難清洗，建議穿著不怕弄髒的衣物。<br>戴手套可以防髒，不戴手套操作會比較順手，完成後儘速洗手即可，顏料乾燥後會比較難清潔。<br><strong class="guide-safety">如有手部飾品或美甲，建議先脫除或戴手套隔離，避免染色風險。</strong></p>
+        <p class="guide-intro-caption guide-intro-caption--en guide-prep">Cover your table first and prop the canvas up on two cups. Paint stains are hard to wash out of clothing, so wear something you don't mind getting dirty.<br>Gloves help keep your hands clean, though working without them is easier — just wash up soon after you finish, since dried paint is harder to clean off.<br><strong class="guide-safety">If you're wearing rings or have nail art, consider removing them or wearing gloves to avoid staining.</strong></p>
+
+        <div class="guide-step-pair">
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">01</span><span class="chapter__step-title">擦 CLEAN</span></p>
+            <p class="chapter__step-caption">先用酒精棉片擦拭畫布，讓顏料能更均勻附著。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Wipe the canvas with an alcohol wipe first, so the paint adheres more evenly.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">02</span><span class="chapter__step-title">墊 PROP</span></p>
+            <p class="chapter__step-caption">將兩個杯子放在畫布下方墊高，方便後續拿取與晃動。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Place two cups under the canvas to prop it up, making it easier to lift and tilt later.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-step-pair">
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">03</span><span class="chapter__step-title">搖 SHAKE</span></p>
+            <p class="chapter__step-caption">使用前請將顏料充分搖勻，避免色粉沉澱。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Shake each paint bottle well before use, to prevent the pigment from settling.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">04</span><span class="chapter__step-title">倒 POUR</span></p>
+            <p class="chapter__step-caption">沿杯緣倒入透明杯，最後倒的顏色最明顯。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Pour each color down the side of the clear cup. The last color poured will show up the most.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="guide-stage">一起動手做<span lang="en">LET’S GET STARTED</span></h3>
+
+        <div class="guide-step-pair">
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">05</span><span class="chapter__step-title">倒 DRAW</span></p>
+            <p class="chapter__step-caption">把顏料倒入畫布上，自由移動杯子創造喜歡的線條。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Pour the paint onto the canvas, moving the cup freely to create the lines you like.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">06</span><span class="chapter__step-title">補 ADD</span></p>
+            <p class="chapter__step-caption">可依喜好補倒其他顏料，調整畫布色彩比例。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Add more paint as you like, to adjust the color balance on the canvas.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-step-pair">
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">07</span><span class="chapter__step-title">流 FLOW</span></p>
+            <p class="chapter__step-caption">拿起畫布輕輕傾斜晃動，讓顏料自然流動覆蓋。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Lift the canvas and tilt it gently, so the paint flows naturally to cover the surface.</p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+              <p class="chapter__step-caption">示範影片製作中</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            </div>
+          </div>
+          <div class="chapter__step">
+            <p class="chapter__step-head"><span class="chapter__step-num">08</span><span class="chapter__step-title">乾 DRY</span></p>
+            <p class="chapter__step-caption">放回杯上待停止滴落，移至白紙風乾 24 小時。<br><strong class="guide-safety">請勿直接放在塑膠桌布上隔夜陰乾，滴到顏料的塑膠桌布放置過久可能會沾黏桌面；晾乾後也請避免與其他畫作、流動畫堆疊在一起，以免沾黏。</strong></p>
+            <p class="chapter__step-caption chapter__step-caption--en">Set it back on the cups until it stops dripping, then move it onto plain paper to air-dry for 24 hours.<br><strong class="guide-safety">Don't leave it directly on a plastic tablecloth overnight — paint drips can stick to the table if left too long. Once dry, avoid stacking it with other paintings or fluid art pieces.</strong></p>
+            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+              <svg class="step-icon-hourglass" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M7 3c0 3.8 2.3 6 5 7 2.7 1 5 3.2 5 7M17 3c0 3.8-2.3 6-5 7-2.7 1-5 3.2-5 7"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--1" cx="12" cy="11" r="0.85" stroke="none"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--2" cx="11.3" cy="11" r="0.85" stroke="none"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--3" cx="12.7" cy="11" r="0.85" stroke="none"/></svg>
+              <p class="chapter__step-caption">靜置約 24 小時<br>等待顏料完全乾燥</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Rest for about 24 hours<br>until fully dry</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter__step fluid-single-step">
+          <p class="chapter__step-head"><span class="chapter__step-num">09</span><span class="chapter__step-title">貼 STICK</span></p>
+          <p class="chapter__step-caption">確認全乾後貼上透明水晶貼，再撕除膠膜。</p>
+          <p class="chapter__step-caption chapter__step-caption--en">Once it's completely dry, apply the clear crystal sticker, then peel off the film.</p>
+          <div class="chapter__step-photo chapter__step-photo--icon fade-in">
+            <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
+            <p class="chapter__step-caption">示範影片製作中</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="guide-share-cta fade-in">
+        <p class="guide-share-cta__title">分享你的成品<span class="guide-share-cta__title-en">Share Your Piece</span></p>
+        <p class="guide-intro-caption">謝謝訂購支持我們！用下單的 Email 登入，上傳成品照，寫下給我們的鼓勵或建議。<br>每則分享可以得到 10 點回饋點數，寫得特別用心的，我們還會額外加點。<br>（1 點＝NT$1，可折抵日後購物或課程預約金）<br>歡迎標記 IG <a href="https://instagram.com/ri.suan_art" target="_blank" rel="noopener">@ri.suan_art</a>！</p>
+        <p class="guide-intro-caption guide-intro-caption--en">Thanks so much for your support!<br>Log in with the email you used to order, upload a photo of your finished piece, and leave us some feedback or encouragement.<br>Each share earns you 10 reward points — extra points if you really put thought into it.<br>(1 point = NT$1, which you can use toward future purchases or class deposits.)<br>Tag us on IG <a href="https://instagram.com/ri.suan_art" target="_blank" rel="noopener">@ri.suan_art</a>!</p>
+        <a class="work__cta work__cta--primary guide-share-cta__link" href="../../share/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>立即分享</a>
+      </div>
+    </section>
+
+    <footer class="preview-footer">
+      <div class="preview-footer__inner">
+        <div class="preview-footer__col">
+          <p class="preview-footer__heading">INFO</p>
+          <nav class="preview-footer__links">
+            <a href="../../products/shop/">商品總覽</a>
+            <a href="../../products/#wholesale">大量採購／企業訂製</a>
+            <a href="../../account/">我的帳號</a>
+            <a href="../../privacy/">隱私權政策</a>
+            <a href="../../shopping-info/">購物須知與退換貨政策</a>
+            <a href="../../access/">到訪資訊</a>
+            <a href="../../recruit/">徵才公告</a>
+          </nav>
+        </div>
+        <div class="preview-footer__col">
+          <p class="preview-footer__heading">ABOUT</p>
+          <p class="preview-footer__about">提供多媒材手作及繪畫課程、手作材料包、企業／團體活動，滿足不同的創作需求。</p>
+          <div class="preview-footer__social">
+            <a href="https://instagram.com/ri.suan_art" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
+            </a>
+            <a href="mailto:risuan.art@gmail.com" aria-label="Email">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="preview-footer__bottom">
+          <span>© 日宣繪畫室 2026</span>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script src="../../js/cart.js?v=20261218-soldout2"></script>
+  <script src="../../js/site-header-scroll.js?v=20261121-fix"></script>
+  <script src="../../js/account-auth.js?v=20261121-fix"></script>
+  <script src="../../js/account-widget.js?v=20261121-fix"></script>
+  <script src="../../js/scroll-reveal.js?v=20261121-fix"></script>
+  <script src="../../js/site-menu.js?v=20261121-fix"></script>
+  <script src="../../js/video-inview.js?v=20261218-perf"></script>
+  <script src="/js/promo-bar.js?v=20261121-fix"></script>
+  <script src="../../js/guide-kids.js?v=20261223-palette"></script>
+</body>
+</html>
