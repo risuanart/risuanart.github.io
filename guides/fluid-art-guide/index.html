@@ -94,6 +94,8 @@
     .fluid-tip .chapter__step-photo { max-width: 360px; }
     .fluid-extra { margin-top: var(--space-10); padding-top: var(--space-6); border-top: 1px solid #e5e5e5; text-align: center; }
     .fluid-extra .guide-intro-caption { max-width: 560px; margin-left: auto; margin-right: auto; }
+    .fluid-extra__columns { display: flex; flex-wrap: wrap; gap: var(--space-6); max-width: 800px; margin: var(--space-4) auto 0; text-align: left; }
+    .fluid-extra__columns .guide-intro-caption { flex: 1 1 260px; max-width: none; margin: 0; }
   </style>
 </head>
 <body>
@@ -237,8 +239,14 @@
         <div class="fluid-extra fade-in">
           <p class="chapter__statement guide-quiz__question">延伸技巧：兩種倒法比較</p>
           <p class="chapter__statement guide-quiz__question guide-quiz__question--en">Extra Technique: Two Pouring Methods</p>
-          <p class="guide-intro-caption">正式開始倒 DRAW 之前，可以先看看這兩種倒法：技法1「貼近畫布倒」會有較大的色塊；技法2「騰空倒」線條比較明顯。效果不同，沒有標準答案，可以依照自己喜歡的風格選擇。</p>
-          <p class="guide-intro-caption guide-intro-caption--en">Before you start pouring onto the canvas, take a look at these two techniques: Technique 1 (pour close to the canvas) makes larger color blocks; Technique 2 (pour from higher up) makes lines more distinct. Neither is "correct" — pick whichever style you like.</p>
+          <p class="guide-intro-caption">正式開始倒 DRAW 之前，可以先看看這兩種倒法：</p>
+          <p class="guide-intro-caption guide-intro-caption--en">Before you start pouring onto the canvas, take a look at these two techniques:</p>
+          <div class="fluid-extra__columns">
+            <p class="guide-intro-caption">技法1「貼近畫布倒」會有較大的色塊。</p>
+            <p class="guide-intro-caption">技法2「騰空倒」線條比較明顯。效果不同，沒有標準答案，可以依照自己喜歡的風格選擇。</p>
+            <p class="guide-intro-caption guide-intro-caption--en">Technique 1 (pour close to the canvas) makes larger color blocks.</p>
+            <p class="guide-intro-caption guide-intro-caption--en">Technique 2 (pour from higher up) makes lines more distinct. Neither is "correct" — pick whichever style you like.</p>
+          </div>
           <div class="chapter__step-photo fade-in" style="max-width:800px;margin:var(--space-5) auto 0">
             <video poster="../../assets/images/products/fluid-art-guide/draw-two-techniques-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/draw-two-techniques.mp4" data-autoplay muted controls playsinline aria-label="兩種倒法技巧比較示範影片，左邊技法1貼近畫布倒、右邊技法2騰空倒"></video>
           </div>
