@@ -52,7 +52,23 @@
     #sheep-la-danse-guide-page .chapter__step-photo--icon {
       aspect-ratio: 4 / 3;
     }
+    #sheep-la-danse-guide-page .chapter__step-photo:not(.chapter__step-photo--icon) {
+      aspect-ratio: 16 / 9;
+      max-width: 480px;
+    }
     .fluid-single-step { max-width: 420px; margin: var(--space-6) auto 0; }
+    .fluid-demo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-6);
+      margin-top: var(--space-5);
+    }
+    .fluid-demo-grid__item { flex: 1 1 320px; max-width: 480px; text-align: center; }
+    .fluid-demo-grid .chapter__step-photo { margin: 0 auto; }
+    .fluid-tip { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px dashed rgba(0, 0, 0, 0.12); }
+    .fluid-tip__label { font-size: var(--font-size-xs); font-weight: 700; letter-spacing: 0.06em; color: var(--color-text-secondary); text-transform: uppercase; }
+    .fluid-tip .chapter__step-photo { max-width: 360px; }
   </style>
 </head>
 <body>
@@ -118,14 +134,36 @@
           <button type="button" class="guide-lang-toggle__btn" data-lang="kids" aria-label="注音兒童版" aria-pressed="false">ㄅㄆㄇ</button>
         </div>
       </div>
+
+      <p class="chapter__statement guide-quiz__question" style="margin-top:48px">完整示範影片</p>
+      <p class="chapter__statement guide-quiz__question guide-quiz__question--en" style="margin-top:48px">Full Demo Videos</p>
+      <div class="fluid-demo-grid fade-in">
+        <div class="fluid-demo-grid__item">
+          <div class="chapter__step-photo fade-in">
+            <video poster="../../assets/images/products/fluid-art-guide/draw-full-main-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/draw-full-main.mp4" controls playsinline aria-label="大畫布完整示範影片"></video>
+          </div>
+          <p class="chapter__step-caption">大畫布完整示範</p>
+          <p class="chapter__step-caption chapter__step-caption--en">Full demo — main canvas</p>
+        </div>
+        <div class="fluid-demo-grid__item">
+          <div class="chapter__step-photo fade-in">
+            <video poster="../../assets/images/products/fluid-art-guide/draw-full-mini-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/draw-full-mini.mp4" controls playsinline aria-label="迷你畫布完整示範影片"></video>
+          </div>
+          <p class="chapter__step-caption">迷你畫布完整示範</p>
+          <p class="chapter__step-caption chapter__step-caption--en">Full demo — mini canvas</p>
+        </div>
+      </div>
     </section>
 
     <section class="chapter fade-in delay-1" id="fluid-art">
       <div class="chapter__steps fade-in delay-2">
 
         <h3 class="guide-stage">開始之前<span lang="en">BEFORE YOU START</span></h3>
-        <p class="guide-intro-caption guide-prep">先鋪好桌布，在畫布下方墊好兩個杯子。顏料如果沾到衣服很難清洗，建議穿著不怕弄髒的衣物。<br>戴手套可以防髒，不戴手套操作會比較順手，完成後儘速洗手即可，顏料乾燥後會比較難清潔。<br><strong class="guide-safety">如有手部飾品或美甲，建議先脫除或戴手套隔離，避免染色風險。</strong></p>
-        <p class="guide-intro-caption guide-intro-caption--en guide-prep">Cover your table first and prop the canvas up on two cups. Paint stains are hard to wash out of clothing, so wear something you don't mind getting dirty.<br>Gloves help keep your hands clean, though working without them is easier — just wash up soon after you finish, since dried paint is harder to clean off.<br><strong class="guide-safety">If you're wearing rings or have nail art, consider removing them or wearing gloves to avoid staining.</strong></p>
+        <p class="guide-intro-caption guide-prep">先鋪好桌布，在畫布下方墊好兩個杯子。顏料如果沾到衣服很難清洗，建議穿著不怕弄髒的衣物。<br>穿圍裙、戴手套可以防髒，如需活動方便也可以選擇不配戴，完成後儘速洗手即可，顏料乾燥後會比較難清潔。<br><strong class="guide-safety">如有手部飾品或美甲，建議先脫除或戴手套隔離，避免染色風險。</strong></p>
+        <p class="guide-intro-caption guide-intro-caption--en guide-prep">Cover your table first and prop the canvas up on two cups. Paint stains are hard to wash out of clothing, so wear something you don't mind getting dirty.<br>An apron and gloves help keep you clean — if you'd rather move freely you can skip them, just wash up soon after you finish, since dried paint is harder to clean off.<br><strong class="guide-safety">If you're wearing rings or have nail art, consider removing them or wearing gloves to avoid staining.</strong></p>
+        <div class="chapter__step-photo fade-in" style="margin:var(--space-5) auto 0">
+          <video poster="../../assets/images/products/fluid-art-guide/prep-gloves-apron-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/prep-gloves-apron.mp4" data-autoplay muted loop playsinline aria-label="穿圍裙戴手套示範"></video>
+        </div>
 
         <div class="guide-step-pair">
           <div class="chapter__step">
@@ -140,12 +178,18 @@
           </div>
           <div class="chapter__step">
             <p class="chapter__step-head"><span class="chapter__step-num">02</span><span class="chapter__step-title">墊 PROP</span></p>
-            <p class="chapter__step-caption">將兩個杯子放在畫布下方墊高，方便後續拿取與晃動。</p>
-            <p class="chapter__step-caption chapter__step-caption--en">Place two cups under the canvas to prop it up, making it easier to lift and tilt later.</p>
-            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
-              <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
-              <p class="chapter__step-caption">示範影片製作中</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+            <p class="chapter__step-caption">將兩個杯子放在畫布下方墊高，方便後續拿取與晃動；小畫布則放在大畫布正中央，一起墊高。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Place two cups under the canvas to prop it up, making it easier to lift and tilt later. Put the mini canvas right in the center of the main one, propped up together.</p>
+            <div class="chapter__step-photo fade-in">
+              <video poster="../../assets/images/products/fluid-art-guide/prop-cups-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/prop-cups.mp4" data-autoplay muted loop playsinline aria-label="用紙杯墊高畫布示範"></video>
+            </div>
+            <div class="fluid-tip">
+              <p class="fluid-tip__label">小技巧<span lang="en"> · Tip</span></p>
+              <p class="chapter__step-caption">沒有多的杯子嗎？也可以把紙條捲成小圈，墊在迷你畫布下方。</p>
+              <p class="chapter__step-caption chapter__step-caption--en">No spare cup? Roll a strip of paper into a small ring to prop up the mini canvas instead.</p>
+              <div class="chapter__step-photo fade-in">
+                <video poster="../../assets/images/products/fluid-art-guide/prop-mini-strip-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/prop-mini-strip.mp4" data-autoplay muted loop playsinline aria-label="紙條捲圈墊高迷你畫布示範"></video>
+              </div>
             </div>
           </div>
         </div>
@@ -163,12 +207,12 @@
           </div>
           <div class="chapter__step">
             <p class="chapter__step-head"><span class="chapter__step-num">04</span><span class="chapter__step-title">倒 POUR</span></p>
-            <p class="chapter__step-caption">沿杯緣倒入透明杯，最後倒的顏色最明顯。</p>
-            <p class="chapter__step-caption chapter__step-caption--en">Pour each color down the side of the clear cup. The last color poured will show up the most.</p>
+            <p class="chapter__step-caption">沿杯緣倒入透明杯，最後倒的顏色最明顯。大畫布的顏料總用量約 1.5 個塑膠杯，小畫布約 1/3 個塑膠杯。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Pour each color down the side of the clear cup. The last color poured will show up the most. The main canvas uses about 1.5 cups of paint in total; the mini canvas uses about 1/3 cup.</p>
             <div class="chapter__step-photo chapter__step-photo--icon fade-in">
               <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
-              <p class="chapter__step-caption">示範影片製作中</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+              <p class="chapter__step-caption">請參考上方完整示範影片</p>
+              <p class="chapter__step-caption chapter__step-caption--en">See the full demo videos above</p>
             </div>
           </div>
         </div>
@@ -182,18 +226,26 @@
             <p class="chapter__step-caption chapter__step-caption--en">Pour the paint onto the canvas, moving the cup freely to create the lines you like.</p>
             <div class="chapter__step-photo chapter__step-photo--icon fade-in">
               <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
-              <p class="chapter__step-caption">示範影片製作中</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+              <p class="chapter__step-caption">請參考上方完整示範影片</p>
+              <p class="chapter__step-caption chapter__step-caption--en">See the full demo videos above</p>
+            </div>
+            <div class="fluid-tip">
+              <p class="fluid-tip__label">兩種倒法比較<span lang="en"> · Two Pouring Techniques</span></p>
+              <p class="chapter__step-caption">技法1：貼近畫布倒，會有較大的色塊；技法2：騰空倒，線條比較明顯。可以看影片比較兩種效果。</p>
+              <p class="chapter__step-caption chapter__step-caption--en">Technique 1: pour close to the canvas for larger color blocks. Technique 2: pour from higher up for more distinct lines. Watch the video to compare the two.</p>
+              <div class="chapter__step-photo fade-in">
+                <video poster="../../assets/images/products/fluid-art-guide/draw-two-techniques-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/draw-two-techniques.mp4" controls playsinline aria-label="兩種倒法技巧比較示範影片"></video>
+              </div>
             </div>
           </div>
           <div class="chapter__step">
             <p class="chapter__step-head"><span class="chapter__step-num">06</span><span class="chapter__step-title">補 ADD</span></p>
-            <p class="chapter__step-caption">可依喜好補倒其他顏料，調整畫布色彩比例。</p>
-            <p class="chapter__step-caption chapter__step-caption--en">Add more paint as you like, to adjust the color balance on the canvas.</p>
+            <p class="chapter__step-caption">可依喜好補倒其他顏料，調整畫布色彩比例，直至滿意為止。</p>
+            <p class="chapter__step-caption chapter__step-caption--en">Add more paint as you like, to adjust the color balance on the canvas until you're happy with it.</p>
             <div class="chapter__step-photo chapter__step-photo--icon fade-in">
               <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
-              <p class="chapter__step-caption">示範影片製作中</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+              <p class="chapter__step-caption">請參考上方完整示範影片</p>
+              <p class="chapter__step-caption chapter__step-caption--en">See the full demo videos above</p>
             </div>
           </div>
         </div>
@@ -205,18 +257,24 @@
             <p class="chapter__step-caption chapter__step-caption--en">Lift the canvas and tilt it gently, so the paint flows naturally to cover the surface.</p>
             <div class="chapter__step-photo chapter__step-photo--icon fade-in">
               <svg class="step-icon-video" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.3 21 7.5v9l-5-2.8"/></svg>
-              <p class="chapter__step-caption">示範影片製作中</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Demo video coming soon</p>
+              <p class="chapter__step-caption">請參考上方完整示範影片</p>
+              <p class="chapter__step-caption chapter__step-caption--en">See the full demo videos above</p>
+            </div>
+            <div class="fluid-tip">
+              <p class="fluid-tip__label">小技巧<span lang="en"> · Tip</span></p>
+              <p class="chapter__step-caption">邊角沒蓋滿嗎？可以用手指輕輕推動顏料，補滿邊緣的空白處。</p>
+              <p class="chapter__step-caption chapter__step-caption--en">If the edges aren't fully covered, gently nudge the paint with a finger to fill in the gaps.</p>
+              <div class="chapter__step-photo fade-in">
+                <video poster="../../assets/images/products/fluid-art-guide/flow-finger-edge-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/flow-finger-edge.mp4" data-autoplay muted loop playsinline aria-label="用手指推動顏料補滿邊角示範"></video>
+              </div>
             </div>
           </div>
           <div class="chapter__step">
             <p class="chapter__step-head"><span class="chapter__step-num">08</span><span class="chapter__step-title">乾 DRY</span></p>
-            <p class="chapter__step-caption">放回杯上待停止滴落，移至白紙風乾 24 小時。<br><strong class="guide-safety">請勿直接放在塑膠桌布上隔夜陰乾，滴到顏料的塑膠桌布放置過久可能會沾黏桌面；晾乾後也請避免與其他畫作、流動畫堆疊在一起，以免沾黏。</strong></p>
-            <p class="chapter__step-caption chapter__step-caption--en">Set it back on the cups until it stops dripping, then move it onto plain paper to air-dry for 24 hours.<br><strong class="guide-safety">Don't leave it directly on a plastic tablecloth overnight — paint drips can stick to the table if left too long. Once dry, avoid stacking it with other paintings or fluid art pieces.</strong></p>
-            <div class="chapter__step-photo chapter__step-photo--icon fade-in">
-              <svg class="step-icon-hourglass" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M7 3c0 3.8 2.3 6 5 7 2.7 1 5 3.2 5 7M17 3c0 3.8-2.3 6-5 7-2.7 1-5 3.2-5 7"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--1" cx="12" cy="11" r="0.85" stroke="none"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--2" cx="11.3" cy="11" r="0.85" stroke="none"/><circle class="step-icon-hourglass__grain step-icon-hourglass__grain--3" cx="12.7" cy="11" r="0.85" stroke="none"/></svg>
-              <p class="chapter__step-caption">靜置約 24 小時<br>等待顏料完全乾燥</p>
-              <p class="chapter__step-caption chapter__step-caption--en">Rest for about 24 hours<br>until fully dry</p>
+            <p class="chapter__step-caption">將畫布連同紙杯一起移到陰涼處，放回杯上待停止滴落，陰乾一個晚上。建議在下方墊上廢紙，避免顏料意外掉落、沾黏桌面。<br><strong class="guide-safety">請勿直接放在塑膠桌布上隔夜陰乾，滴到顏料的塑膠桌布放置過久可能會沾黏桌面；晾乾後也請避免與其他畫作、流動畫堆疊在一起，以免沾黏。</strong></p>
+            <p class="chapter__step-caption chapter__step-caption--en">Move the canvas with its cups to a cool, shaded spot and let it air-dry overnight until it stops dripping. Lay down some scrap paper underneath to catch any drips.<br><strong class="guide-safety">Don't leave it directly on a plastic tablecloth overnight — paint drips can stick to the table if left too long. Once dry, avoid stacking it with other paintings or fluid art pieces.</strong></p>
+            <div class="chapter__step-photo fade-in">
+              <video poster="../../assets/images/products/fluid-art-guide/dry-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/dry.mp4" data-autoplay muted loop playsinline aria-label="移至陰涼處風乾示範"></video>
             </div>
           </div>
         </div>
