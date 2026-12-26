@@ -173,8 +173,8 @@
 
   const SPRING_STOCK_OPEN = false;
   const springStockClosed = () => todayInTaipei() > "2026-12-25" && !SPRING_STOCK_OPEN;
-  const PREORDER_NOTE = springStockClosed() ? "第二批已售完" : "預購・預計 2027 年 1/20 出貨";
-  const PREORDER_NOTE_SHORT = springStockClosed() ? "第二批已售完" : "預購・預計 1/20 出貨";
+  const PREORDER_NOTE = springStockClosed() ? "預購結束，待之後現貨" : "預購・預計 2027 年 1/20 出貨";
+  const PREORDER_NOTE_SHORT = springStockClosed() ? "預購結束，待現貨" : "預購・預計 1/20 出貨";
   function todayInTaipei() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
   }
@@ -1073,7 +1073,7 @@
     replacement.type = "button";
     replacement.className = "work__cta";
     replacement.style.cssText = "width:auto;max-width:100%;min-height:44px;white-space:normal";
-    replacement.textContent = "售完・我有興趣";
+    replacement.textContent = "預購結束・我有興趣";
     replacement.addEventListener("click", openRestockSignup);
     button.replaceWith(replacement);
     return true;
@@ -1424,7 +1424,7 @@
     if (springStockClosed()) {
       const promo = document.querySelector(".promo-bar__msg");
       if (promo?.textContent.trim() === "材料包開放預購中") {
-        promo.textContent = "第二批春聯材料包已售完・可登記補貨通知";
+        promo.textContent = "春聯材料包預購結束・可登記補貨通知";
       }
     }
     if (secondPreorderActive()) {
