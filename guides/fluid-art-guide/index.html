@@ -61,9 +61,23 @@
       object-fit: contain;
     }
     .fluid-single-step { max-width: 420px; margin: var(--space-6) auto 0; }
-    .guide-step-trio { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: stretch; }
-    .guide-step-trio .chapter__step { display: flex; flex-direction: column; flex: 1 1 240px; min-width: 220px; }
-    .guide-step-trio .chapter__step-photo { margin-top: auto; }
+    .guide-step-trio-wrap {
+      position: relative;
+      width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+    }
+    .guide-step-trio {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 var(--content-pad, 20px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+      align-items: stretch;
+    }
+    .guide-step-trio .chapter__step { display: flex; flex-direction: column; flex: 1 1 280px; min-width: 260px; }
+    .guide-step-trio .chapter__step-photo { margin-top: auto; max-width: none; }
     .guide-step-trio-label { width: 100%; text-align: center; font-size: var(--font-size-xs, 12px); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-secondary, #767676); margin: 0 0 -8px; }
     .guide-intro-caption a, .chapter__step-caption a { text-decoration: underline; text-underline-offset: 2px; }
     .fluid-demo-grid {
@@ -232,6 +246,7 @@
 
         <h3 class="guide-stage">一起動手做<span lang="en">LET’S GET STARTED</span></h3>
 
+        <div class="guide-step-trio-wrap">
         <div class="guide-step-trio fade-in">
           <p class="guide-step-trio-label">倒 POUR＋倒 DRAW＋流 FLOW 是一組連續動作<span lang="en"> · Pour + Draw + Flow are one continuous move</span></p>
           <div class="chapter__step">
@@ -260,6 +275,7 @@
               <video poster="../../assets/images/products/fluid-art-guide/flow-main-poster.jpg" preload="none" src="../../assets/videos/products/fluid-art-guide/flow-main.mp4" data-autoplay muted loop playsinline aria-label="傾斜畫布讓顏料流動示範"></video>
             </div>
           </div>
+        </div>
         </div>
 
         <div class="guide-step-pair">
