@@ -607,7 +607,7 @@
       if (ch === '一') {
         const next = readings[text[i + 1]];
         const nextIsFourthTone = next?.endsWith('ˋ') || text[i + 1] === '個';
-        sound = nextIsFourthTone ? 'ㄧˊ' : next ? 'ㄧˋ' : 'ㄧ';
+        sound = text[i - 1] === '之' ? 'ㄧ' : nextIsFourthTone ? 'ㄧˊ' : next ? 'ㄧˋ' : 'ㄧ';
       }
       if (ch === '不' && readings[text[i + 1]]?.endsWith('ˋ')) sound = 'ㄅㄨˊ';
       const unit = document.createElement('span');
