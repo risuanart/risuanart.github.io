@@ -26,7 +26,7 @@ function normalizeInstagram(value) {
       { name: "珍珠光", image: "../assets/images/products/fluid-art/fluid-art-light-main-pearl.jpg" },
       { name: "極光紅", image: "../assets/images/products/fluid-art/fluid-art-light-main-frost.jpg" },
     ],
-    "沙畫春聯限定班（45分鐘）": [
+    "沙畫春聯限定班（1.5小時）": [
       { name: "福星 Starry Fu", image: "../assets/images/products/sand-art-fu/sand-art-fu-combo-1.png" },
       { name: "春結 Chun Tied", image: "../assets/images/products/sand-art-chun/sand-art-chun-combo-1.png" },
       { name: "花財 Cai in Bloom", image: "../assets/images/products/sand-art-cai/sand-art-cai-combo-1.png" },
@@ -42,7 +42,7 @@ function normalizeInstagram(value) {
   };
   const SPRING_ADDON_CHOICES = {
     "流動畫春聯限定班（45分鐘）": { label: "流動畫春聯限定班（加購第二幅）", price: 680 },
-    "沙畫春聯限定班（45分鐘）": { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
+    "沙畫春聯限定班（1.5小時）": { label: "沙畫春聯限定班（加購第二幅）", price: 680 },
   };
   const COURSE_DESIGNS_OVERRIDE = PAGE_CONFIG.courseDesigns || SPRING_COURSE_DESIGNS;
   const ADDON_CHOICES_OVERRIDE = PAGE_CONFIG.addonChoices || SPRING_ADDON_CHOICES;
@@ -166,14 +166,14 @@ function normalizeInstagram(value) {
     { label: "串珠課程－手鍊", price: 850 },
     { label: "抽象畫", price: 1800 },
     { label: "流動畫春聯限定班（45分鐘）", price: 980 },
-    { label: "沙畫春聯限定班（45分鐘）", price: 980 },
+    { label: "沙畫春聯限定班（1.5小時）", price: 980 },
     { label: "羊Diss春聯限定班（3小時）", price: 1580 },
   ];
   const COURSE_PRICE = Object.fromEntries(COURSE_CATALOG.map((c) => [c.label, c.price]));
   if (ADDON_CHOICES_OVERRIDE) Object.values(ADDON_CHOICES_OVERRIDE).forEach((a) => { COURSE_PRICE[a.label] = a.price; });
   const BASE_GROUP_PRICE_TIERS = {
     "流動畫春聯限定班（45分鐘）": { 1: 980, 2: 900, 4: 850 },
-    "沙畫春聯限定班（45分鐘）": { 1: 980, 2: 900, 4: 850 },
+    "沙畫春聯限定班（1.5小時）": { 1: 980, 2: 900, 4: 850 },
     "羊Diss春聯限定班（3小時）": { 1: 1580, 2: 1450, 4: 1370 },
   };
   function tieredPrice(label, qty) {
@@ -330,10 +330,10 @@ function normalizeInstagram(value) {
 
   const NORMAL_MAX_QTY = 4;
   const GROUP_QTY = 6;
-  const GROUP_COURSE = "沙畫春聯限定班（45分鐘）";
+  const GROUP_COURSE = "沙畫春聯限定班（1.5小時）";
   let groupMode = false;
   let groupType = null;
-  const GROUP_ADULT_COURSES = ["流動畫春聯限定班（45分鐘）", "沙畫春聯限定班（45分鐘）", "羊Diss春聯限定班（3小時）"];
+  const GROUP_ADULT_COURSES = ["流動畫春聯限定班（45分鐘）", "沙畫春聯限定班（1.5小時）", "羊Diss春聯限定班（3小時）"];
   const isKidGroup = () => groupMode && groupType === "kid";
   const isAdultGroup = () => groupMode && groupType === "adult";
   let groupAdultCourse = null;
@@ -622,7 +622,7 @@ function normalizeInstagram(value) {
     const headcount = currentQty();
     const base = COURSE_PRICE[lockedCourse] || 0;
     const paid = invitePrice(lockedCourse, headcount);
-    const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && (kolType === "family" || isKidClassLabel(selectedSlotLabel)) ? "親子班・春聯沙畫班（45分鐘）" : lockedCourse);
+    const name = isKidGroup() ? "親子班・春聯沙畫班（揪團）" : (!groupMode && (kolType === "family" || isKidClassLabel(selectedSlotLabel)) ? "親子班・春聯沙畫班（1.5小時）" : lockedCourse);
     const priceHtml = paid < base
       ? `<s class="price-discount__original">${formatMoney(base)}</s> <span class="price-discount__final">${formatMoney(paid)}</span>`
       : formatMoney(paid);
@@ -696,7 +696,7 @@ function normalizeInstagram(value) {
   let kolMaxGuests = 0;
   let kolType = "";
   let alumniPrices = null;
-  const KOL_SAND_COURSE = "沙畫春聯限定班（45分鐘）";
+  const KOL_SAND_COURSE = "沙畫春聯限定班（1.5小時）";
   const KOL_FLUID_COURSE = "流動畫春聯限定班（45分鐘）";
 
   function isKolFreeCourse(course) {
@@ -1127,19 +1127,19 @@ function normalizeInstagram(value) {
     const mk = (date, time, label, remaining) => ({ date, time, label, remaining, capacity: 8 });
     return [
       mk("2026-12-27", "10:00", "流動畫春聯限定班（45分鐘）", 4),
-      mk("2027-01-02", "14:00", "親子班・春聯沙畫班（45分鐘）", 4),
+      mk("2027-01-02", "14:00", "親子班・春聯沙畫班（1.5小時）", 4),
       mk("2027-01-10", "14:00", "流動畫春聯限定班（45分鐘）", 0),
       mk("2027-01-17", "14:00", "羊Diss春聯限定班（3小時）", 4),
-      mk("2027-01-23", "10:00", "沙畫春聯限定班（45分鐘）", 4),
-      mk("2027-01-24", "14:00", "親子班・春聯沙畫班（45分鐘）", 4),
-      mk("2027-01-30", "14:00", "沙畫春聯限定班（45分鐘）", 4),
+      mk("2027-01-23", "10:00", "沙畫春聯限定班（1.5小時）", 4),
+      mk("2027-01-24", "14:00", "親子班・春聯沙畫班（1.5小時）", 4),
+      mk("2027-01-30", "14:00", "沙畫春聯限定班（1.5小時）", 4),
       mk("2027-01-31", "10:00", "流動畫春聯限定班（45分鐘）", 4),
       mk("2027-01-05", "10:00", "", 4),
       mk("2027-01-05", "14:00", "", 4),
     ];
   }
   function previewGroupOptions() {
-    return { label: "親子班・春聯沙畫班（自行揪團，6份開班）", qty: 6, course: "沙畫春聯限定班（45分鐘）",
+    return { label: "親子班・春聯沙畫班（自行揪團，6份開班）", qty: 6, course: "沙畫春聯限定班（1.5小時）",
       slots: [{ date: "2027-01-05", time: "10:00" }, { date: "2027-01-05", time: "14:00" }, { date: "2027-01-06", time: "10:00" }, { date: "2027-01-09", time: "14:00" }] };
   }
 
