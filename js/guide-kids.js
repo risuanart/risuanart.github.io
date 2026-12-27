@@ -606,7 +606,8 @@
       if (ch === '星' && text[i - 1] === '星') sound = '˙ㄒㄧㄥ';
       if (ch === '一') {
         const next = readings[text[i + 1]];
-        sound = next?.endsWith('ˋ') ? 'ㄧˊ' : next ? 'ㄧˋ' : 'ㄧ';
+        const nextIsFourthTone = next?.endsWith('ˋ') || text[i + 1] === '個';
+        sound = nextIsFourthTone ? 'ㄧˊ' : next ? 'ㄧˋ' : 'ㄧ';
       }
       if (ch === '不' && readings[text[i + 1]]?.endsWith('ˋ')) sound = 'ㄅㄨˊ';
       const unit = document.createElement('span');
