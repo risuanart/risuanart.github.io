@@ -231,13 +231,36 @@
 }
 
 .account-order-list,
-.account-booking-list {
+.account-booking-list,
+.account-guide-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.account-guide-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 20%, transparent);
+  border-radius: var(--radius-sharp);
+  font-size: var(--font-size-sm);
+}
+
+.account-guide-item__name {
+  color: var(--color-text-primary);
+}
+
+.account-guide-item__link {
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-interactive);
+  text-decoration: underline;
 }
 
 .account-order-item {

@@ -202,6 +202,7 @@
         <button type="button" class="account-page__nav-item is-active" data-panel="points" aria-current="page">我的點數</button>
         <button type="button" class="account-page__nav-item" data-panel="profile">基本資料</button>
         <button type="button" class="account-page__nav-item" data-panel="orders">我的訂單</button>
+        <button type="button" class="account-page__nav-item" data-panel="guides">我的材料包</button>
         <button type="button" class="account-page__nav-item" data-panel="bookings">課程預約紀錄</button>
       </nav>
 
@@ -326,6 +327,14 @@
           <h2 class="chapter__title">我的訂單</h2>
           <p id="account-append-result" role="status" hidden></p>
           <ul class="account-order-list" id="account-order-list">
+            <li class="account-page__empty">載入中…</li>
+          </ul>
+        </section>
+
+        <section class="account-page__pane" id="account-pane-guides" hidden>
+          <h2 class="chapter__title">我的材料包</h2>
+          <p class="sub">依你購買過的材料包，列出對應的製作指南，點擊會另開新分頁。</p>
+          <ul class="account-guide-list" id="account-guide-list">
             <li class="account-page__empty">載入中…</li>
           </ul>
         </section>

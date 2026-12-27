@@ -70,6 +70,7 @@
 
     const orderListEl = document.getElementById("account-order-list");
     const bookingListEl = document.getElementById("account-booking-list");
+    const guideListEl = document.getElementById("account-guide-list");
     const pointsBalanceEl = document.getElementById("account-points-balance");
     const pointsReservationEl = document.getElementById("account-points-reservation");
     const pointsListEl = document.getElementById("account-points-list");
@@ -295,6 +296,27 @@
           .join("");
       } catch (err) {
         orderListEl.innerHTML = `<li class="account-page__empty">訂單載入失敗：${escapeHtml(err.message)}</li>`;
+      }
+    }
+
+    async function loadGuides() {
+      try {
+        const data = await window.RisuanAccount.apiFetch("/api/account?action=my-guides");
+        if (!data.guides || data.guides.length === 0) {
+          guideListEl.innerHTML = `<li class="account-page__empty">目前購買的商品沒有對應的製作指南</li>`;
+          return;
+        }
+        guideListEl.innerHTML = data.guides
+          .map(
+            (g) => `
+          <li class="account-guide-item">
+            <span class="account-guide-item__name">${escapeHtml(g.name)}</span>
+            <a class="account-guide-item__link" href="${escapeHtml(g.guideUrl)}" target="_blank" rel="noopener">查看製作指南</a>
+          </li>`
+          )
+          .join("");
+      } catch (err) {
+        guideListEl.innerHTML = `<li class="account-page__empty">指南載入失敗：${escapeHtml(err.message)}</li>`;
       }
     }
 
@@ -758,6 +780,7 @@
       fillProfileForm(customer);
       loadOrders();
       showAppendResult();
+      loadGuides();
       loadBookings();
       loadPoints();
     }

@@ -415,7 +415,7 @@
     const email = emailInput.value.trim();
     const note = noteInput.value.trim();
     if (!window.validFullName(name)) { showError("請填寫與證件相符的收件人完整姓名，勿使用稱謂或暱稱。"); nameInput.focus(); return; }
-    if (!name || !phone) { showError("請填寫收件人姓名與手機"); return; }
+    if (!name || !phone || !email) { showError("請填寫收件人姓名、手機與 Email"); return; }
     if (!currentShippingMethod) { showError("請選擇送貨方式"); return; }
 
     submitBtn.disabled = true;
