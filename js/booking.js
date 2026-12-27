@@ -912,6 +912,9 @@ function normalizeInstagram(value) {
     const match = String(label || "").match(/([\d.]+)\s*小時/);
     const parsed = match ? Number(match[1]) : NaN;
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    const minMatch = String(label || "").match(/([\d.]+)\s*分鐘/);
+    const minParsed = minMatch ? Number(minMatch[1]) / 60 : NaN;
+    if (Number.isFinite(minParsed) && minParsed > 0) return minParsed;
     if (isKidClassLabel(label) || String(label || "").includes("揪團")) return 1.5;
     return DEFAULT_SLOT_DURATION_HOURS;
   }
