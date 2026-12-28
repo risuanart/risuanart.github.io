@@ -1071,7 +1071,7 @@
     const replacement = document.createElement("button");
     replacement.dataset.springRestockButton = "";
     replacement.type = "button";
-    replacement.className = "work__cta";
+    replacement.className = "work__cta work__cta--primary";
     replacement.style.cssText = "width:auto;max-width:100%;min-height:44px;white-space:normal";
     replacement.textContent = "預購結束・我有興趣";
     replacement.addEventListener("click", openRestockSignup);

@@ -897,7 +897,7 @@
 
     const restock = document.createElement("button");
     restock.type = "button";
-    restock.className = "work__cta";
+    restock.className = "work__cta work__cta--primary";
     restock.textContent = "春聯材料包預購結束・我有興趣";
     restock.hidden = true;
     restock.addEventListener("click", window.RisuanCart.openRestockSignup);
