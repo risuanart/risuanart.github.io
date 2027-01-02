@@ -528,7 +528,26 @@
     const invalidPart = [customerLastNameInput, customerFirstNameInput].find(input => !/\p{L}/u.test(input.value));
     const field = invalidPart || (!window.validFullName(customerNameHidden.value) ? customerFirstNameInput :
       !receiverSameCheckbox.checked && !window.validFullName(receiverNameInput.value) ? receiverNameInput : null);
-    if (!field) return;
+    if (!field) {
+      const customer = customerNameHidden.value.trim();
+      const receiver = receiverSameCheckbox.checked ? customer : receiverNameInput.value.trim();
+      const message = window.nameRules.lengthIssue(receiver, currentShippingMethod);
+      if (message) {
+        event.preventDefault();
+        const target = receiverSameCheckbox.checked ? customerFirstNameInput : receiverNameInput;
+        target.setCustomValidity(message);
+        target.reportValidity();
+        target.setCustomValidity("");
+        return;
+      }
+      if (!window.nameRules.confirmName(customer) || (customer !== receiver && !window.nameRules.confirmName(receiver))) {
+        event.preventDefault();
+        return;
+      }
+      document.getElementById("confirmed-customer-name").value = customer;
+      document.getElementById("confirmed-receiver-name").value = receiver;
+      return;
+    }
     event.preventDefault();
     field.setCustomValidity("請填寫與證件相符的完整姓名，勿使用稱謂或暱稱。");
     field.reportValidity();

@@ -1335,7 +1335,9 @@ function normalizeInstagram(value) {
     const contactNote = kolType === "family" ? `到場人數：${rawNote}` : rawNote;
     const combinedNote = [designNotes, contactNote].filter(Boolean).join("　｜　");
 
+    if (!kolCode && !window.nameRules.confirmName(fullName.value.trim())) { fullName.focus(); return; }
     const payload = {
+      confirmedCustomerName: fullName.value.trim(),
       companionEmails:Array.from(document.querySelectorAll('[name="companionEmail"]')).map(e=>e.value.trim()).filter(Boolean),
       slotId: slotIdInput.value,
       courses: pieces,
